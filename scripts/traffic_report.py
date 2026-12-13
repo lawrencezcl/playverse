@@ -66,7 +66,6 @@ if not (EMAIL and KEY and ACCOUNT and D1_UUID):
                      "or create .cf.env next to the repo root")
 
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "reports")
 STATE = os.path.join(OUT_DIR, "traffic_history.json")
 
