@@ -6,6 +6,9 @@
 npm i playwright-core                    # 仅首次；复用系统 Chrome
 python3 -m http.server 8765 &            # 仓库根目录起本地服务
 node tests/e2e.js                        # 任一断言失败即 exit 1
+
+# 对线上跑同一套断言（发布后回归）
+E2E_BASE=https://threejsgame.com node tests/e2e.js
 ```
 
 覆盖范围：

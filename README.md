@@ -20,6 +20,7 @@
 ```
 freejs-games/
 ├── index.html                 # 单页门户（Hero / 统计 / 分类 / 热门 / 运营位 / 游戏库 / 关于 / 隐私政策）
+├── 404.html                   # 品牌化 404（真实 404 状态码 + noindex，防软 404 污染索引）
 ├── _headers                   # Cloudflare Pages 响应头（CSP / HSTS / 缓存策略）
 ├── _redirects                 # C 档旧详情页 301 → 代表条目（保 SEO 权重）
 ├── assets/
@@ -36,21 +37,27 @@ freejs-games/
 │   └── games.prefilter.bak.json  # 清洗前原始留档（本地保留，不入库）
 ├── games/                     # 604 个静态详情页（SEO 抓取用，可被索引）
 ├── category/                  # 12 个分类静态页
+├── tests/
+│   ├── e2e.js                 # 41 条浏览器断言（本地或线上，E2E_BASE 切换）
+│   └── README.md              # 测试说明与用例清单
 └── scripts/
     ├── collect.py             # GitHub 采集（需 gh 登录）
     ├── clean_data.py          # 清洗·去重·分层·封面注入·运营位数据（幂等，可重复跑）
     ├── seo.py                 # 详情页 / 分类页 / sitemap / 结构化数据 / 首页游戏索引
+    ├── build_dist.sh          # 生成 dist/ 上传载荷（只含运行时必需文件）
+    ├── verify_live.py         # 线上冒烟验收（36 项：头/数据/深链/404/重定向）
     ├── build.py               # 旧构建链路（已被 clean_data.py 取代，保留兼容）
     ├── refine.py              # 旧过滤规则（已被 clean_data.py 取代）
-    └── deploy_cf.py           # Cloudflare Direct Upload 备用通道（需 CF 凭证；正常走 Git 集成）
+    └── deploy_cf.py           # 旧版直传通道（multipart 接口，已由 wrangler 取代）
 ```
 
 ## 本地预览
 
 ```bash
-cd freejs-games
-python3 -m http.server 8899
-# 打开 http://localhost:8899
+npm install          # 仅装 playwright-core（跑测试用）
+npm run serve        # = python3 -m http.server 8765（与 e2e.js 默认 BASE 对齐）
+# 打开 http://127.0.0.1:8765
+npm test             # 本地 41 条浏览器断言
 ```
 
 ## 从原始数据重建（完整链路）
@@ -96,30 +103,52 @@ python3 scripts/seo.py          # → games/*.html / category/*.html / sitemap.x
 
 ## 发布
 
-### 正常路径：push 触发 Cloudflare Pages Git 集成
+> ⚠️ **本项目在 Cloudflare Pages 上是 Direct Upload（无 Git 集成）**：`pages/projects` 返回的
+> `source` 为 `null`，`git push` **不会**触发线上更新。上线必须执行下面的直传命令。
+
+### 唯一有效路径：wrangler Direct Upload
+
 ```bash
-python3 scripts/clean_data.py && python3 scripts/seo.py   # 重建数据与静态页
-git add -A && git commit -m "..." && git push origin main  # Pages 自动构建部署到 threejsgame.com
+npm run deploy
+# 等价于：
+#   sh scripts/build_dist.sh
+#   wrangler pages deploy dist --project-name=playverse --branch=main --commit-dirty=true
 ```
 
-### 备用路径：Direct Upload（需凭证）
+认证二选一（本机实测用 Global Key 可行）：
+
 ```bash
-export CF_EMAIL=... CF_KEY=... CF_ACCOUNT=... CF_PROJECT=playverse
-python3 scripts/deploy_cf.py
+# A. Global API Key（legacy）
+export CLOUDFLARE_EMAIL='lawrencezcl@gmail.com'
+export CLOUDFLARE_API_KEY='<global api key>'
+# B. Scoped API Token（推荐，权限只需 Account:Read + Cloudflare Pages:Edit）
+export CLOUDFLARE_API_TOKEN='<token>'
+```
+
+目标项目：`playverse`（account `93ea6fabc5fb21ec27efdcf73a632a91`，自定义域 `threejsgame.com` + `www.threejsgame.com`）。
+
+### 上线后必做验收
+
+```bash
+python3 scripts/verify_live.py                        # 线上 36 项冒烟（头/数据/深链/404/301）
+E2E_BASE=https://threejsgame.com node tests/e2e.js    # 线上浏览器 41 条断言
 ```
 
 ### 回滚
-1. **止血（1–3 分钟）**：Cloudflare Dashboard → Pages → Deployments → 上一个 Success 部署 → Rollback。
-2. **根治（3–10 分钟）**：`git revert <bad-commit> && git push origin main`——Pages 回滚只改线上，main 仍是坏版本，下次 push 会重新部署坏版本，两步必须都做。
+1. **止血（1–3 分钟）**：Dashboard → Pages → `playverse` → Deployments → 上一个 Success → Rollback。
+2. **根治**：修正后重新 `npm run deploy`（Direct Upload 项目没有"下次 push 自动重部署坏版本"问题，但 `dist/` 是构建产物、不入库，务必先修源码再重建）。
 
-### 质量门禁（当前实测）
+### 质量门禁（当前实测，2026-12-13 线上）
+
 | 项 | 门槛 | 实测 |
 |---|---|---|
-| `data/games.js` gzip | ≤ 102,400 B | **87,798 B** ✅ |
-| 首屏传输 | < 1 MB | ≈ 517 KB（本地未 gzip）；线上 gzip 后 ≈ 150 KB ✅ |
+| `data/games.js` gzip | ≤ 102,400 B | **87,789 B** ✅ |
+| 首屏传输（线上） | < 1 MB | **198 KB** ✅ |
 | 首屏请求不含 `games-extra.js` | 必须 | ✅ 仅懒加载 |
 | P0 缺陷 | 0 | **0** ✅ |
-| E2E 断言 | 全通过 | **41/41** ✅ |
+| E2E 断言（线上 chrome） | 全通过 | **41/41** ✅ |
+| 线上冒烟（`verify_live.py`） | 全通过 | **36/36** ✅ |
+| 未知路径 | 真 404 + noindex | ✅ 已补 `404.html`（原为软 404 回落首页） |
 | C 档旧详情页 301 | 覆盖 100% | 4/4 ✅ |
 | 死链率 | < 5% | 失效链接已转「仅源码」，214 条不计入可玩 ✅ |
 

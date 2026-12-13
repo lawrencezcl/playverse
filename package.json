@@ -1,0 +1,17 @@
+{
+  "name": "playverse",
+  "version": "1.1.0",
+  "private": true,
+  "description": "PLAYVERSE - curated Three.js / JavaScript browser-game portal serving threejsgame.com (static, zero-backend, Cloudflare Pages).",
+  "scripts": {
+    "data": "python3 scripts/clean_data.py && python3 scripts/seo.py",
+    "build": "sh scripts/build_dist.sh",
+    "serve": "python3 -m http.server 8765",
+    "test": "node tests/e2e.js",
+    "test:live": "python3 scripts/verify_live.py",
+    "deploy": "sh scripts/build_dist.sh && wrangler pages deploy dist --project-name=playverse --branch=main --commit-dirty=true"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

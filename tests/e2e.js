@@ -16,7 +16,7 @@
  */
 const { chromium } = require('playwright-core');
 
-const BASE = 'http://127.0.0.1:8765';
+const BASE = process.env.E2E_BASE || 'http://127.0.0.1:8765';
 const EMBED_ID = 76954504;    // has embed flag -> iframe path
 const PLAIN_ID = 17446152;    // no embed flag -> handoff path
 

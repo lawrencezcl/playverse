@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>页面走丢了 404 | PLAYVERSE</title>
+<meta name="description" content="这个页面不存在或已下线。回到 PLAYVERSE 首页，或用搜索找到你想玩的开源 JS 小游戏。" />
+<meta name="robots" content="noindex, follow" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/style.css" />
+<style>
+  body{min-height:100vh;display:flex;flex-direction:column}
+  .nf-main{flex:1;display:grid;place-items:center;padding:64px 0 88px}
+  .nf-card{max-width:680px;width:100%;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:56px 40px;box-shadow:var(--shadow)}
+  .nf-code{font-family:'Barlow Condensed','Inter',sans-serif;font-size:96px;line-height:1;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,var(--brand),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .nf-title{font-size:26px;font-weight:800;margin-bottom:10px}
+  .nf-desc{color:var(--muted);font-size:15px;margin-bottom:28px}
+  .nf-form{display:flex;gap:10px;max-width:460px;margin:0 auto 28px}
+  .nf-input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font-size:15px;outline:none}
+  .nf-input:focus{border-color:var(--brand)}
+  .nf-btn{height:46px;padding:0 24px;border-radius:12px;border:0;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--pink))}
+  .nf-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px}
+  .nf-links a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:13.5px;transition:.18s}
+  .nf-links a:hover{color:var(--text);border-color:var(--brand)}
+  .nf-home{display:inline-flex;align-items:center;gap:8px;color:var(--brand-2);font-weight:700;font-size:15px}
+  .nf-home:hover{text-decoration:underline}
+  @media(max-width:640px){
+    .nf-card{padding:40px 22px}
+    .nf-code{font-size:72px}
+    .nf-title{font-size:21px}
+    .nf-form{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">▶</span>
+      <span class="brand-name">PLAYVERSE</span>
+    </a>
+  </div>
+</header>
+
+<main class="nf-main">
+  <div class="wrap">
+    <div class="nf-card">
+      <div class="nf-code">404</div>
+      <h1 class="nf-title">这个页面走丢了</h1>
+      <p class="nf-desc">链接可能已失效，或这款游戏已经下线。用搜索快速找到想玩的游戏，或直接回首页逛逛。</p>
+
+      <form class="nf-form" action="/" method="get" role="search">
+        <input class="nf-input" type="search" name="s" placeholder="搜索游戏名、玩法或标签…" aria-label="搜索游戏" />
+        <button class="nf-btn" type="submit">搜索</button>
+      </form>
+
+      <div class="nf-links">
+        <a href="/category/action">动作</a>
+        <a href="/category/puzzle">益智</a>
+        <a href="/category/racing">竞速</a>
+        <a href="/category/shooter">射击</a>
+        <a href="/category/rpg">角色扮演</a>
+        <a href="/category/casual">休闲</a>
+      </div>
+
+      <a class="nf-home" href="/">← 回到首页，看全部 12000+ 款游戏</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

@@ -16,3 +16,6 @@ scripts/shot_test.py
 *.pem
 node_modules/
 .DS_Store
+# upload payload produced by scripts/build_dist.sh (never versioned)
+dist/
+
