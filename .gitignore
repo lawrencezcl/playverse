@@ -1,3 +1,6 @@
 data/games.full.json
 data/games.json
 data/collect.stats.json
+data/shot.log
+scripts/shot_test.py
+.wrangler/

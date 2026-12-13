@@ -139,6 +139,15 @@ section{padding:66px 0}
 .card-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:.35s}
 .game-card:hover .card-cover img{transform:scale(1.06)}
 .cov-fallback{width:100%;height:100%;display:grid;place-items:center;font-size:44px;font-weight:800;font-family:'Barlow Condensed'}
+/* designed cover for games without a captured frame */
+.cov-designed{overflow:hidden;position:relative}
+.cov-design-inner{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;isolation:isolate}
+.cov-design-inner::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1px);background-size:16px 16px;opacity:.5;z-index:-1}
+.cov-glyph{font-size:2.5em;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));transform:rotate(-8deg)}
+.cov-initials{font-family:'Barlow Condensed';font-size:2.2em;font-weight:800;letter-spacing:1px;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.35)}
+.cov-shine{position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(20deg);pointer-events:none}
+.trend-card .cov-fallback.cov-designed .cov-glyph{font-size:2em}
+.modal-cover .cov-fallback.cov-designed .cov-glyph{font-size:3em}
 .cover-badge{position:absolute;top:9px;right:9px;background:rgba(8,10,18,.78);backdrop-filter:blur(6px);font-size:11px;font-weight:600;color:#fff;padding:4px 9px;border-radius:999px;display:flex;align-items:center;gap:3px}
 .play-badge{position:absolute;bottom:9px;left:9px;background:linear-gradient(135deg,var(--brand-2),#00b89f);color:#04231f;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.4px}
 .card-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:6px;flex:1}

@@ -23,6 +23,14 @@ def main():
         clean.append(g)
     games = clean
 
+    # embed local screenshot covers if available
+    cover_map = {}
+    cover_path = os.path.join(DATA, "covers.json")
+    if os.path.exists(cover_path):
+        cover_map = json.load(open(cover_path, encoding="utf-8"))
+    for g in games:
+        g["cover"] = cover_map.get(str(g["id"]), "")
+
     # ensure consistent ordering: playable first, then stars
     games.sort(key=lambda g: ((1 if g.get("playUrl") else 0) * 100000 + g.get("stars", 0)), reverse=True)
 

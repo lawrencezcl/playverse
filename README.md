@@ -9,16 +9,31 @@ freejs-games/
 ├── index.html              # 单页门户（Hero / 分类 / 热门榜 / 游戏库 / 关于）
 ├── assets/
 │   ├── style.css           # 深色霓虹大屏风格样式
-│   └── app.js              # 筛选、搜索、排序、详情弹窗、随机玩法
+│   ├── app.js              # 筛选、搜索、排序、详情弹窗、随机玩法
+│   └── covers/             # 真实游戏截图封面（自动挑选最精彩一帧，WebP/JPEG）
 ├── data/
-│   ├── games.js            # 站点直接加载的数据（window.GAMES_DATA）
+│   ├── games.js            # 站点直接加载的数据（含 cover 字段，window.GAMES_DATA）
 │   ├── games.json          # 结构化数据源（清洗后）
 │   ├── games.full.json     # 采集原始全量备份
+│   ├── covers.json         # 游戏ID -> 封面文件 映射
 │   └── summary.json        # 统计摘要
 └── scripts/
     ├── collect.py          # GitHub 开源游戏采集（需 gh 登录）
     ├── refine.py           # 过滤引擎/教程/工具，保留真游戏
-    └── build.py            # 生成 games.js 与统计
+    ├── screenshot_games.py # 无头浏览器批量截图 + 精彩帧挑选 + 裁切压缩
+    ├── build.py            # 生成 games.js（内嵌封面映射）与统计
+    └── deploy_cf.py        # Cloudflare Pages 部署（备用）
+```
+
+## 封面图机制
+
+- **有在线地址的游戏**：用无头浏览器真实打开，模拟点击/按键进入游戏状态，连截多帧，
+  以「色彩丰富度 + 非空白占比」自动打分挑出最精彩的一帧，裁成 16:9 并压缩成小图，
+  存到 `assets/covers/{id}.jpg`，通过 `games.js` 里的 `cover` 字段引用。
+- **无在线地址 / 截图失败的游戏**：用「分类主题色 + 大图标 + 名称缩写」生成的设计感封面兜底，
+  不依赖任何外部图床。
+- 重新截图：`python3 scripts/screenshot_games.py --limit 1200 --concurrency 8`（需 Python Playwright + Chrome），
+  之后 `python3 scripts/build.py` 重新生成数据。
 ```
 
 ## 本地预览

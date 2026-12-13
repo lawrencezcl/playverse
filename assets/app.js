@@ -20,10 +20,7 @@
     '其他':     { icon: '🎲', color: '#8b93b5' }
   };
 
-  // cover: try GitHub social preview, fallback to generated gradient
-  function coverURL(g) {
-    return 'https://opengraph.githubassets.com/1/' + g.fullName;
-  }
+  // cover: prefer a real captured gameplay frame; fall back to a designed gradient cover
   function hashStr(s) {
     var h = 0, i;
     for (i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; }
@@ -34,8 +31,10 @@
     ['#5b8cff', '#00e0c6'], ['#ff4d8d', '#7c5cff'], ['#8bd450', '#00a86b'],
     ['#ff7a45', '#ffcb45'], ['#c56cff', '#5b8cff']
   ];
-  function fallbackStyle(name) {
-    var p = GRADS[hashStr(name) % GRADS.length];
+  function catColor(cat) { return (CAT_META[cat] || CAT_META['其他']).color; }
+  function catIcon(cat) { return (CAT_META[cat] || CAT_META['其他']).icon; }
+  function fallbackStyle(g) {
+    var p = GRADS[hashStr(g.name) % GRADS.length];
     return 'background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')';
   }
   function initials(name) {
@@ -43,10 +42,26 @@
     return (w[0] || name).slice(0, 2).toUpperCase();
   }
 
-  function imgTag(g, cls) {
-    var fallback = '<div class="cov-fallback" style="' + fallbackStyle(g.name) + '">' + initials(g.name) + '</div>';
-    return '<img src="' + coverURL(g) + '" alt="' + escapeAttr(g.name) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'" />' +
-      '<div class="cov-fallback" style="' + fallbackStyle(g.name) + ';display:none">' + initials(g.name) + '</div>';
+  function hasCover(g) { return !!(g.cover); }
+
+  function imgTag(g) {
+    if (hasCover(g)) {
+      // real captured gameplay frame (covers were auto-selected as the most vibrant)
+      return '<img src="assets/covers/' + g.cover + '" alt="' + escapeAttr(g.name) +
+        '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" />' +
+        '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + ';display:none">' + designedFace(g) + '</div>';
+    }
+    // no screenshot: designed cover with category colour, big icon and title
+    return '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + '">' + designedFace(g) + '</div>';
+  }
+
+  function designedFace(g) {
+    var color = catColor(g.category);
+    return '<div class="cov-design-inner" style="--accent:' + color + '">' +
+      '<span class="cov-glyph">' + catIcon(g.category) + '</span>' +
+      '<span class="cov-initials">' + escapeAttr(initials(g.name)) + '</span>' +
+      '<span class="cov-shine"></span>' +
+      '</div>';
   }
 
   function escapeAttr(s) {
