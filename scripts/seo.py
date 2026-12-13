@@ -46,7 +46,12 @@ def cover_src(g):
     return ("/assets/covers/" + g["cover"]) if g.get("cover") else "/assets/og-cover.png"
 
 def game_url(g):
-    return SITE + "/games/g-%s.html" % g["id"]
+    # Cloudflare Pages serves /games/g-<id> from games/g-<id>.html and 308-redirects the .html form.
+    # Use extensionless canonical URLs everywhere for clean, non-duplicated indexing.
+    return SITE + "/games/g-%s" % g["id"]
+
+def cat_url(slug):
+    return SITE + "/category/%s" % slug
 
 def stars_fmt(n):
     return (("%.1fk" % (n / 1000)).replace(".0k", "k")) if n >= 1000 else str(n)
@@ -172,10 +177,10 @@ def category_pages(games):
         doc = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>%s</title><meta name="description" content="%s"/>
-<meta name="robots" content="index,follow"/><link rel="canonical" href="%s/category/%s.html"/>
+<meta name="robots" content="index,follow"/><link rel="canonical" href="%s"/>
 <meta property="og:type" content="website"/><meta property="og:title" content="%s"/>
 <meta property="og:description" content="%s"/><meta property="og:image" content="%s/assets/og-cover.png"/>
-<meta property="og:url" content="%s/category/%s.html"/>
+<meta property="og:url" content="%s"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
 <script type="application/ld+json">%s</script>
 <style>%s</style></head><body>
@@ -185,15 +190,15 @@ def category_pages(games):
 <div class="wrap"><div class="grid">%s</div></div>
 <footer><div class="wrap">© threejsgame.com · 游戏版权归各自作者所有 · 开源项目导航站</div></footer>
 </body></html>""" % (
-            esc(title), esc(description), SITE, slug, esc(title), esc(description), SITE, SITE, slug,
+            esc(title), esc(description), cat_url(slug), esc(title), esc(description), SITE, cat_url(slug),
             json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
-                        "description": description, "url": SITE + "/category/" + slug + ".html",
+                        "description": description, "url": cat_url(slug),
                         "numberOfItems": len(items)}, ensure_ascii=False),
             CAT_CSS, esc(cat), esc(cat), esc(description), len(items), "".join(cards)
         )
         path = os.path.join(ROOT, "category", slug + ".html")
         open(path, "w", encoding="utf-8").write(doc)
-        urls.append((SITE + "/category/" + slug + ".html", TODAY))
+        urls.append((cat_url(slug), TODAY))
     return urls
 
 # ---------- game detail pages ----------
@@ -252,7 +257,7 @@ def game_pages(games, top_n=200):
 <script type="application/ld+json">%s</script>
 <style>%s</style></head><body>
 <header><div class="wrap"><a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a></div></header>
-<div class="wrap"><div class="crumb"><a href="/">首页</a> / <a href="/category/%s.html">%s</a> / %s</div>
+<div class="wrap"><div class="crumb"><a href="/">首页</a> / <a href="/category/%s">%s</a> / %s</div>
 <img class="cover" src="%s" alt="%s 游戏画面截图" loading="lazy"/>
 <h1>%s</h1><div class="tags">%s</div>
 <p class="desc">%s</p>
@@ -324,9 +329,9 @@ def inject_index(games, top):
     # crawlable static index: link to category pages + top game pages
     idx = []
     for cat, slug in CAT_SLUG.items():
-        idx.append('<li><a href="/category/%s.html">%s Three.js 小游戏</a></li>' % (slug, esc(cat)))
+        idx.append('<li><a href="/category/%s">%s Three.js 小游戏</a></li>' % (slug, esc(cat)))
     for g in sorted(games, key=lambda x: -x["stars"])[:150]:
-        idx.append('<li><a href="/games/g-%s.html">%s</a> — %s</li>' % (
+        idx.append('<li><a href="/games/g-%s">%s</a> — %s</li>' % (
             g["id"], esc(g["name"]), esc(desc_of(g))[:90]))
     idxblock = "<ul>" + "".join(idx) + "</ul>"
     s = re.sub(r"(<!-- SEO:INDEX:START -->).*?(<!-- SEO:INDEX:END -->)",
