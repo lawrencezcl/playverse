@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Disallow nothing essential; site is fully crawlable
+Sitemap: https://threejsgame.com/sitemap.xml

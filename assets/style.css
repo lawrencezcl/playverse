@@ -229,3 +229,7 @@ section{padding:66px 0}
 @media(max-width:460px){
   .game-grid,.trend-row{grid-template-columns:1fr}
 }
+
+/* SEO crawlable index — visually hidden but present in DOM/accessibility tree */
+.seo-index{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.seo-index ul{list-style:none}

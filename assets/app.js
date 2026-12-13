@@ -287,6 +287,22 @@
     document.querySelector('.modal-close').addEventListener('click', closeModal);
     el('modalOverlay').addEventListener('click', function (e) { if (e.target === el('modalOverlay')) closeModal(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+    // ---- deep links: ?g=<id> opens a game, ?s=<term> pre-runs a search ----
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var gParam = params.get('g');
+      if (gParam) {
+        var target = GAMES.find(function (x) { return x.id === +gParam; });
+        if (target) openModal(target.id);
+      }
+      var sParam = params.get('s');
+      if (sParam) {
+        el('heroSearch').value = sParam;
+        el('inlineSearch').value = sParam;
+        doSearch(sParam);
+      }
+    } catch (e) { /* deep link is best-effort */ }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
