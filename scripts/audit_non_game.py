@@ -270,18 +270,30 @@ def main():
                  if any(e in ("name", "name-kw") for e in lib)}
     final = dict(name_drop)
     final.update({k: v for k, v in MANUAL_DROP.items()})
+
+    # Round 3: the long tail. 604 entries the regex flagged only on description
+    # were read one by one and recorded in data/non_game_manual_tail.json with a
+    # per-entry reason. Same rule as MANUAL_DROP -- a description mentioning
+    # "library" is not evidence, so this list is the evidence.
+    tail_path = os.path.join(DATA, "non_game_manual_tail.json")
+    tail_reasons = {}
+    if os.path.exists(tail_path):
+        tail_reasons = {str(k): v for k, v in
+                        json.load(open(tail_path, encoding="utf-8")).items()}
+        final.update(tail_reasons)
     for k in MANUAL_KEEP:
         final.pop(k, None)
     for k in name_drop:
         if k in MANUAL_KEEP:
             final.pop(k, None)
 
-    out_ids = {str(k): v for k, v in sorted(final.items())}
+    out_ids = {str(k): v for k, v in sorted(final.items(), key=lambda kv: int(kv[0]))}
     open(os.path.join(DATA, "non_game_ids.json"), "w", encoding="utf-8").write(
         json.dumps(out_ids, ensure_ascii=False, indent=1))
     core_hit = sum(1 for k in final if k in core_ids)
     print(f"non_game_ids: {len(final)} (core {core_hit}) -> data/non_game_ids.json")
-    print(f"  名称判定 {len(name_drop)} + 人工复核 {len(MANUAL_DROP)} - 人工保留 "
+    print(f"  名称判定 {len(name_drop)} + core 人工复核 {len(MANUAL_DROP)} + "
+          f"长尾逐条复核 {len(tail_reasons)} - 人工保留 "
           f"{len([k for k in MANUAL_KEEP if k not in final])}")
 
 
