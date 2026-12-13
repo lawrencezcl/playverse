@@ -41,10 +41,11 @@ print("extra split: %d games -> %d chunks" % (len(games), n))
 PY
 
 # Content-hash cache buster.
-# app.js / style.css keep fixed filenames, so the edge may serve a stale copy
-# after a deploy (seen in practice: age=408 on an old app.js while index.html
-# was already new). Bumping ?v= from the file contents makes every deploy
-# self-invalidating — no manual version bump to forget.
+# app.js / style.css / data/games.js keep FIXED filenames, and the zone's
+# "Browser Cache TTL" (4h) overrides whatever max-age _headers asks for — so a
+# deploy can leave a browser running old JS against new HTML (seen in practice:
+# age=408 HIT on a stale app.js). Deriving ?v= from the file contents makes
+# every deploy self-invalidating: no manual version to forget.
 python3 - <<'PY'
 import hashlib, pathlib, re
 
@@ -53,14 +54,19 @@ for f in ("assets/app.js", "assets/style.css"):
     h.update(pathlib.Path(f).read_bytes())
 v = h.hexdigest()[:8]
 
-pat = re.compile(r"(assets/(?:app\.js|style\.css))\?v=[^\"']*")
+# 1) rewrite the ?v= already present on the versioned assets
+pat_asset = re.compile(r"(assets/(?:app\.js|style\.css))\?v=[^\"']*")
+# 2) data/games.js has no query yet — add one. app.js reuses this same ?v= for
+#    data/extra/chunk-NN.js (fixed names, same 4h TTL problem).
+pat_data = re.compile(r'(src=)"data/games\.js"')
+
 for page in ("dist/index.html", "dist/404.html"):
     p = pathlib.Path(page)
     s = p.read_text(encoding="utf-8")
-    new, n = pat.subn(lambda m: f"{m.group(1)}?v={v}", s)
-    if n:
-        p.write_text(new, encoding="utf-8")
-    print(f"{page}: {n} reference(s) -> v={v}")
+    s, n1 = pat_asset.subn(lambda m: "%s?v=%s" % (m.group(1), v), s)
+    s, n2 = pat_data.subn(lambda m: '%s"data/games.js?v=%s"' % (m.group(1), v), s)
+    p.write_text(s, encoding="utf-8")
+    print("%s: assets x%d, games.js x%d -> v=%s" % (page, n1, n2, v))
 PY
 
 FILES=$(find dist -type f | wc -l | tr -d ' ')

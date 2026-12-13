@@ -17,7 +17,7 @@
  */
 const ALLOWED = new Set([
   'page_view', 'game_expose', 'game_click', 'search', 'filter_change',
-  'game_detail_view', 'play_start', 'play_end', 'redirect_go', 'external_jump',
+  'game_detail_view', 'shot_view', 'play_start', 'play_end', 'redirect_go', 'external_jump',
   'favorite_add', 'favorite_remove', 'recent_play', 'ad_expose', 'ad_click',
   'outbound_click', 'game_report_dead', 'error',
 ]);

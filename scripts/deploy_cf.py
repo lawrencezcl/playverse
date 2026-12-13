@@ -12,6 +12,8 @@ one whose custom domain matches CF_DOMAIN (default threejsgame.com).
 
 Usage:
     python3 scripts/deploy_cf.py --dry-run       # show what would be uploaded
+    python3 scripts/deploy_cf.py --dir dist      # deploy the built dist/ payload (default)
+    python3 scripts/deploy_cf.py --dir .         # deploy the repo root (dev only)
     python3 scripts/deploy_cf.py                 # auto-discover + deploy
 """
 import os, sys, json, hashlib, mimetypes, urllib.request, urllib.error
@@ -23,10 +25,27 @@ ACCOUNT = os.environ.get("CF_ACCOUNT", "") or os.environ.get("CLOUDFLARE_ACCOUNT
 PROJECT = os.environ.get("CF_PROJECT", "")
 DOMAIN = os.environ.get("CF_DOMAIN", "threejsgame.com")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _src_root():
+    """Upload source. `dist/` is the real payload: it is the only tree that has
+    data/extra/chunk-NN.js, and shipping the repo root would publish the 6.3 MB
+    games-extra.js next to it."""
+    argv = sys.argv
+    for i, a in enumerate(argv):
+        if a == "--dir" and i + 1 < len(argv):
+            return os.path.abspath(argv[i + 1])
+        if a.startswith("--dir="):
+            return os.path.abspath(a.split("=", 1)[1])
+    default = os.path.join(ROOT, "dist")
+    return default if os.path.isdir(default) else ROOT
+
+
+SRC = _src_root()
 API = "https://api.cloudflare.com/client/v4"
 
 # never upload these
-SKIP_DIRS = {".git", ".wrangler", "node_modules", "__pycache__", ".venv"}
+SKIP_DIRS = {".git", ".wrangler", "node_modules", "__pycache__", ".venv", "dist"}
 SKIP_FILES = {
     "data/games.full.json", "data/games.json", "data/games.prefilter.bak.json",
     "data/collect.stats.json", "data/shot.log", ".DS_Store", ".gitignore",
@@ -115,11 +134,11 @@ def discover_project():
 
 def collect_files():
     out = []
-    for dirpath, dirnames, filenames in os.walk(ROOT):
+    for dirpath, dirnames, filenames in os.walk(SRC):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for fn in filenames:
             ap = os.path.join(dirpath, fn)
-            rel = os.path.relpath(ap, ROOT).replace(os.sep, "/")
+            rel = os.path.relpath(ap, SRC).replace(os.sep, "/")
             if rel in SKIP_FILES or rel.startswith(SKIP_PREFIX):
                 continue
             if fn == ".DS_Store" or fn.endswith((".pyc", ".log", ".bak")):
@@ -221,6 +240,7 @@ def upload(files):
 
 
 def main():
+    print(f"upload source: {SRC}")
     files = collect_files()
     if "--dry-run" in sys.argv:
         for rel, p in files:

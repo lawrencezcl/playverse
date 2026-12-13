@@ -11,7 +11,7 @@
  * Covers: first-paint budget (no 6MB extra bundle), single game_click denominator,
  * handoff 承接 semantics (redirect_go vs external_jump), 8s timeout fallback,
  * favorites/history persistence + LRU, ?g/?s/?play deep links, empty search state,
- * XSS payloads, CSP-friendly cover fallback, 18-event field contract, ops slots,
+ * XSS payloads, CSP-friendly cover fallback, 19-event field contract, ops slots,
  * ad fallbacks, and flush mechanics.
  */
 const { chromium } = require('playwright-core');
@@ -303,6 +303,51 @@ const names = evs => evs.map(e => e.e);
     check('R-06 达到阈值触发 flush 落地', log.length > 0, `${log.length} 条已落库`);
     const pub = log.concat(await getQueue(page)).every(e => e.uid && e.sid && e.ts);
     check('R-06 公共属性 uid/sid/ts 齐全', pub, '');
+    await page.close();
+  }
+
+  // ---------- T10: cover lightbox (v1.4) ----------
+  {
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'load' });
+    await sleep(500);
+
+    // ⤢ on a card opens the full-frame viewer without opening the detail dialog
+    await page.locator('.card-zoom').first().click();
+    await sleep(350);
+    const shotVisible = await page.locator('#shotLayer').isVisible();
+    const modalHidden = await page.locator('#modalOverlay').isHidden();
+    check('看大图 卡片 ⤢ 打开全屏大图', shotVisible && modalHidden, `shot=${shotVisible} modalHidden=${modalHidden}`);
+
+    const src = await page.locator('#shotImg').getAttribute('src');
+    check('看大图 大图指向封面原图', /^assets\/covers\/.+\.(jpg|png|webp)$/.test(src || ''), String(src));
+
+    const evs = await getEvents(page);
+    const sv = evs.filter(e => e.e === 'shot_view').pop();
+    check('看大图 报 shot_view 且带 game_id', !!sv && typeof sv.game_id === 'number', JSON.stringify(sv || {}));
+
+    // double-tap / double-click zooms in
+    await page.locator('#shotStage').dblclick({ position: { x: 420, y: 260 } });
+    await sleep(300);
+    const tf = await page.locator('#shotFrame').evaluate(n => n.style.transform || '');
+    check('看大图 双击放大生效', /scale\(2\.6/.test(tf), tf || 'no transform');
+
+    const before = await page.locator('#shotCount').innerText();
+    await page.keyboard.press('ArrowRight');
+    await sleep(250);
+    const after = await page.locator('#shotCount').innerText();
+    check('看大图 ←→ 翻页切换下一张', before !== after && /\d+ \/ \d+/.test(after), `${before} -> ${after}`);
+
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    check('看大图 ESC 关闭', await page.locator('#shotLayer').isHidden(), '');
+
+    // the detail dialog cover is also a zoom target
+    await page.locator('.game-card').first().click();
+    await sleep(350);
+    await page.locator('#modalZoom').click();
+    await sleep(300);
+    check('看大图 详情封面可放大', await page.locator('#shotLayer').isVisible(), '');
     await page.close();
   }
 

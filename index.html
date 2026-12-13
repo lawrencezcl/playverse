@@ -269,6 +269,27 @@
   </div>
 </div>
 
+<!-- ===== Cover lightbox (v1.4): full-frame screenshot viewer ===== -->
+<div class="shot-layer" id="shotLayer" hidden>
+  <div class="shot-bar">
+    <div class="shot-info">
+      <b id="shotName"></b>
+      <span id="shotMeta"></span>
+    </div>
+    <div class="shot-tools">
+      <span class="shot-count" id="shotCount"></span>
+      <button class="shot-btn shot-btn-play" id="shotPlay" type="button">▶ 开一局</button>
+      <button class="shot-btn shot-close" id="shotClose" type="button" aria-label="关闭大图">✕</button>
+    </div>
+  </div>
+  <div class="shot-stage" id="shotStage">
+    <div class="shot-frame" id="shotFrame"><img id="shotImg" alt="" draggable="false" /></div>
+  </div>
+  <button class="shot-nav shot-prev" id="shotPrev" type="button" aria-label="上一张">‹</button>
+  <button class="shot-nav shot-next" id="shotNext" type="button" aria-label="下一张">›</button>
+  <p class="shot-hint">双击放大 · 双指缩放 · 拖动看细节 · ← → 换一张</p>
+</div>
+
 <!-- ===== In-site player layer (#/play/<id>) ===== -->
 <div class="player-layer" id="playerLayer" hidden>
   <div class="player-toolbar">

@@ -6,13 +6,14 @@
   var ALL = GAMES.slice();                 // working set, grows as tail chunks load
   var PAGE_SIZE = 30;
 
-  // ---- event dictionary (R-06): 18 events, PM v1.2 final. Keys are stable contract.
+  // ---- event dictionary (R-06): 19 events (v1.4 adds shot_view). Keys are stable contract.
   // Field contract: game_id / keyword / duration_sec / mode / embed / end_reason.
   // Metrics: 承接率 = (play_start + redirect_go) / game_click  (redirect_go fires on
   // entering the handoff page = still on-site; external_jump = actually leaving).
   var EVENTS = {
     page_view: '页面加载完成', game_expose: '卡片进入视口', game_click: '点击开始游戏/试玩按钮',
     search: '搜索提交', filter_change: '筛选/排序变更', game_detail_view: '打开详情弹窗',
+    shot_view: '打开封面大图',
     play_start: '站内 iframe 试玩开始', play_end: '试玩结束',
     redirect_go: '进入中转页(站内承接)', external_jump: '中转页点继续前往(跳走)',
     favorite_add: '收藏', favorite_remove: '取消收藏', recent_play: '写入最近游玩',
@@ -262,9 +263,12 @@
     // shop card it reads like machine output and eats a third of the artwork.
     // Cards now carry name + taxonomy only; the long copy lives in the modal.
     var eng = g.engine ? '<span class="card-eng">' + escapeAttr(g.engine) + '</span>' : '';
+    // ⤢ opens the full-frame screenshot. Covers are 16:9 real gameplay captures
+    // that the card crops to 1.5:1, so most of the frame is invisible in the grid.
+    var zoom = hasCover(g) ? '<button class="card-zoom" data-zoom="' + g.id + '" title="看大图" aria-label="看大图">⤢</button>' : '';
     return '<article class="game-card" data-id="' + g.id + '">' +
       '<div class="card-cover">' + imgTag(g) +
-      '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + '</div>' +
+      '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + zoom + '</div>' +
       '<div class="card-body">' +
       '<div class="card-title">' + escapeAttr(g.name) + '</div>' +
       '<div class="card-foot"><span class="card-cat">' + escapeAttr(g.category) + '</span>' + eng + '</div>' +
@@ -294,8 +298,14 @@
     el('loadMore').style.display = state.shown < list.length ? 'inline-block' : 'none';
     grid.querySelectorAll('.game-card').forEach(function (c) {
       c.addEventListener('click', function (e) {
-        if (e.target.closest('.card-fav')) return;
+        if (e.target.closest('.card-fav') || e.target.closest('.card-zoom')) return;
         openModal(+c.dataset.id);
+      });
+    });
+    grid.querySelectorAll('.card-zoom').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        Shot.open(+b.dataset.zoom);
       });
     });
     grid.querySelectorAll('.card-fav').forEach(function (b) {
@@ -422,7 +432,15 @@
     // NOTE: opening the detail card is NOT a game_click. game_click is reserved for
     // the "start/play" button so that 承接率 = (play_start+redirect_go)/game_click stays <= 100%.
     Tracker.push('game_detail_view', { game_id: g.id });
-    el('modalCover').innerHTML = imgTag(g); bindCoverErrors(el('modalCover'));
+    el('modalCover').innerHTML = imgTag(g) +
+      (hasCover(g) ? '<button class="cover-zoom" id="modalZoom" type="button">⤢ 看大图</button>' : '');
+    bindCoverErrors(el('modalCover'));
+    // the cover itself is a button: tapping a screenshot should enlarge it,
+    // not do nothing (it used to be inert dead space in the dialog)
+    el('modalCover').classList.toggle('zoomy', hasCover(g));
+    el('modalCover').onclick = hasCover(g) ? function () { Shot.open(g.id); } : null;
+    var mz = el('modalZoom');
+    if (mz) mz.addEventListener('click', function (e) { e.stopPropagation(); Shot.open(g.id); });
     var tags = '<span>' + escapeAttr(g.category) + '</span><span class="eng">' + escapeAttr(g.engine) + '</span>' +
       (g.language ? '<span>' + escapeAttr(g.language) + '</span>' : '') +
       (g.license && g.license !== 'NOASSERTION' ? '<span>' + escapeAttr(g.license) + '</span>' : '');
@@ -456,6 +474,167 @@
     el('modalFavLabel').textContent = on ? '已收藏' : '收藏';
   }
   function closeModal() { el('modalOverlay').hidden = true; document.body.style.overflow = ''; }
+
+  // ============ Shot (v1.4): full-frame cover viewer ============
+  // Covers are 480x270 captures of the *actual running game*, but the grid crops
+  // them to 1.5:1 and shrinks them to a ~180px tile on a phone -- which throws
+  // away exactly what makes someone tap: the picture. ⤢ (or the modal cover)
+  // opens the full frame with double-tap / pinch zoom and ←/→ paging.
+  var Shot = (function () {
+    var pool = [], at = 0, scale = 1, tx = 0, ty = 0;
+    var pts = {}, pinchDist = 0, pinchScale = 1;
+    var lastTapAt = 0, tapMoved = false, downX = 0, downY = 0, backToModal = false;
+    var MAX_SCALE = 4;
+
+    function L() { return el('shotLayer'); }
+    function F() { return el('shotFrame'); }
+    function S() { return el('shotStage'); }
+
+    function clampPan() {
+      var f = F(); if (!f) return;
+      var r = f.getBoundingClientRect();
+      if (!r.width) return;
+      var w = r.width / scale, h = r.height / scale;     // untransformed size
+      var mx = (w * scale - w) / 2, my = (h * scale - h) / 2;
+      tx = Math.min(mx, Math.max(-mx, tx));
+      ty = Math.min(my, Math.max(-my, ty));
+      if (scale <= 1.02) { tx = 0; ty = 0; }
+    }
+    function apply() {
+      clampPan();
+      var f = F(); if (!f) return;
+      f.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + scale.toFixed(3) + ')';
+      L().classList.toggle('zoomed', scale > 1.02);
+    }
+    function reset() { scale = 1; tx = 0; ty = 0; F() && F().style.removeProperty('transform'); L().classList.remove('zoomed'); }
+
+    function render() {
+      var g = pool[at]; if (!g) return;
+      el('shotName').textContent = g.name;
+      el('shotMeta').textContent = g.category + ' · ★ ' + stars(g.stars) + (g.engine ? ' · ' + g.engine : '');
+      var img = el('shotImg');
+      img.alt = g.name + ' 游戏画面';
+      img.src = 'assets/covers/' + g.cover;
+      el('shotCount').textContent = (at + 1) + ' / ' + pool.length;
+      el('shotPrev').disabled = at <= 0;
+      el('shotNext').disabled = at >= pool.length - 1;
+      reset();
+      Tracker.push('shot_view', { game_id: g.id, mode: 'lightbox' });
+    }
+
+    function open(id) {
+      var g = FavHist.byId(id);
+      if (!g) return;
+      if (!g.cover) { toast('这款游戏还没有截图'); return; }
+      // Page through the list the visitor is actually looking at (same order as the grid).
+      var list = filtered().filter(hasCover), i = -1;
+      for (var k = 0; k < list.length; k++) if (list[k].id === id) { i = k; break; }
+      if (i === -1) { pool = [g]; at = 0; } else { pool = list; at = i; }
+      backToModal = !el('modalOverlay').hidden;
+      L().hidden = false;
+      document.body.style.overflow = 'hidden';
+      render();
+      el('shotClose').focus();
+    }
+    function close() {
+      if (L().hidden) return;
+      L().hidden = true;
+      reset();
+      el('shotImg').removeAttribute('src');
+      document.body.style.overflow = backToModal ? 'hidden' : '';
+    }
+    function go(d) {
+      var n = at + d;
+      if (n < 0 || n >= pool.length) { return; }
+      at = n; render();
+    }
+    function zoomAt(cx, cy, next) {
+      next = Math.min(MAX_SCALE, Math.max(1, next));
+      var f = F(), r = f.getBoundingClientRect();
+      if (!r.width) { scale = next; apply(); return; }
+      var ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2);
+      if (scale <= 1.02 && next > 1.02) { tx = ox * (1 - next); ty = oy * (1 - next); }
+      else { var k = next / scale; tx *= k; ty *= k; }
+      scale = next;
+      if (scale <= 1.02) { tx = 0; ty = 0; }
+      apply();
+    }
+    function toggleZoom(cx, cy) {
+      if (scale > 1.02) { scale = 1; tx = 0; ty = 0; apply(); }
+      else { zoomAt(cx, cy, 2.6); }
+    }
+
+    function two() { var a = [], k; for (k in pts) if (pts.hasOwnProperty(k)) a.push(pts[k]); return a; }
+    function dist2() { var a = two(); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+
+    function onDown(e) {
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (two().length === 2) { pinchDist = dist2(); pinchScale = scale; }
+      tapMoved = false; downX = e.clientX; downY = e.clientY;
+      try { S().setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    function onMove(e) {
+      var p = pts[e.pointerId]; if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (Math.abs(e.clientX - downX) > 8 || Math.abs(e.clientY - downY) > 8) tapMoved = true;
+      p.x = e.clientX; p.y = e.clientY;
+      if (two().length >= 2) {
+        if (pinchDist > 0) { scale = Math.min(MAX_SCALE, Math.max(1, pinchScale * (dist2() / pinchDist))); apply(); }
+        return;
+      }
+      if (scale > 1.02) { tx += dx; ty += dy; apply(); }
+    }
+    function onUp(e) {
+      var had = !!pts[e.pointerId];
+      var panning = scale > 1.02;
+      delete pts[e.pointerId];
+      if (two().length < 2) pinchDist = 0;
+      if (!had) return;
+      if (panning) return;
+      var dx = e.clientX - downX, dy = e.clientY - downY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { go(dx < 0 ? 1 : -1); return; }
+      if (tapMoved) return;
+      var now = Date.now();
+      if (now - lastTapAt < 320) { lastTapAt = 0; toggleZoom(e.clientX, e.clientY); }
+      else lastTapAt = now;
+    }
+    function onWheel(e) {
+      if (L().hidden) return;
+      e.preventDefault();
+      var next = scale * (e.deltaY < 0 ? 1.18 : 1 / 1.18);
+      var r = F().getBoundingClientRect();
+      zoomAt(r.left + r.width / 2, r.top + r.height / 2, next);
+    }
+
+    function bind() {
+      var st = S();
+      st.addEventListener('pointerdown', onDown);
+      st.addEventListener('pointermove', onMove);
+      st.addEventListener('pointerup', onUp);
+      st.addEventListener('pointercancel', onUp);
+      st.addEventListener('wheel', onWheel, { passive: false });
+      el('shotClose').addEventListener('click', close);
+      el('shotPrev').addEventListener('click', function () { go(-1); });
+      el('shotNext').addEventListener('click', function () { go(1); });
+      el('shotPlay').addEventListener('click', function () {
+        var g = pool[at]; if (!g) return;
+        close(); playGame(g.id);
+      });
+      // Only the empty backdrop closes. The stage itself must NOT close: a
+      // double-tap on it emits `click` too, which would dismiss the viewer
+      // instead of zooming into the screenshot.
+      L().addEventListener('click', function (e) { if (e.target === L()) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (L().hidden) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+        else if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, scale * 1.3);
+        else if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, scale / 1.3);
+      });
+    }
+    return { open: open, close: close, bind: bind, isOpen: function () { return !L().hidden; } };
+  })();
+
 
   // ============ Embed / Player (R-01): #/play/<id>, iframe with sandbox + timeout fallback ============
   var Player = (function () {
@@ -647,11 +826,19 @@
   // and pulled in as the user scrolls, so the whole catalogue is reachable.
   var DataLoader = (function () {
     var loaded = 0, loading = false, exhausted = false;
+    // Chunks are fixed filenames too, and the zone's Browser Cache TTL (4h)
+    // beats whatever _headers asks for -- so a stale chunk could be paired with
+    // fresh JS. Reuse the ?v= build_dist.sh stamped on this very script tag.
+    var ASSET_V = (function () {
+      var tag = document.querySelector('script[src*="assets/app.js"]');
+      var m = tag && (tag.getAttribute('src') || '').match(/[?&]v=([^&]+)/);
+      return m ? m[1] : '';
+    })();
     function loadNext(cb) {
       if (loading || exhausted) { cb && cb(); return; }
       loading = true;
       var n = loaded + 1;
-      var name = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js';
+      var name = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
       var s = document.createElement('script');
       s.src = name;
       s.onload = function () {
@@ -844,9 +1031,10 @@
       syncModalFav(); updateFavCount(); toast(added ? '❤️ 已收藏' : '已取消收藏');
     });
 
+    Shot.bind();
+
     // player events
-    el('playerBack').addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '', route()); });
-    el('playerClose').addEventListener('click', function () { location.hash = ''; route(); });
+    el('playerBack').addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '', route()); });    el('playerClose').addEventListener('click', function () { location.hash = ''; route(); });
     el('playerNewTab').addEventListener('click', Player.newTab);
     el('playerFav').addEventListener('click', function () {
       if (!Player.active) return;
@@ -887,6 +1075,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (Shot.isOpen()) { Shot.close(); return; }
       closeModal(); Drawer.close();
       if (!el('playerLayer').hidden) { location.hash = ''; route(); }
       if (!el('handoffLayer').hidden) { location.hash = ''; route(); }
