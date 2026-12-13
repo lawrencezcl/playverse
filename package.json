@@ -9,6 +9,8 @@
     "serve": "python3 -m http.server 8765",
     "test": "node tests/e2e.js",
     "test:live": "python3 scripts/verify_live.py",
+    "d1:setup": "python3 scripts/d1_setup.py",
+    "report": "python3 scripts/report.py",
     "deploy": "sh scripts/build_dist.sh && wrangler pages deploy dist --project-name=playverse --branch=main --commit-dirty=true"
   },
   "devDependencies": {

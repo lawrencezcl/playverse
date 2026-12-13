@@ -76,7 +76,7 @@
     var uid = Storage.get('pv_uid', '');
     if (!uid) { uid = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); Storage.set('pv_uid', uid); }
     var sid = 's-' + Date.now().toString(36);
-    var ENDPOINT = ''; // pluggable: set to GA4/Umami/Pages-Function endpoint later; empty => localStorage only
+    var ENDPOINT = '/api/collect'; // Pages Function -> D1 (functions/api/collect.js); '' => localStorage only
     var lastDedup = {};
     var flushedOnce = {};
 
@@ -101,20 +101,23 @@
     function flush() {
       if (!queue.length) return;
       var batch = queue.slice(); queue = []; Storage.set(Q_KEY, queue);
-      if (ENDPOINT) {
-        try {
-          var payload = JSON.stringify({ events: batch });
-          if (navigator.sendBeacon) {
-            if (navigator.sendBeacon(ENDPOINT, payload)) return;
-          }
-          fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(function () {});
-        } catch (e) { /* keep endpoint-less behaviour */ }
-      }
-      // No endpoint: events remain exportable from pv_tracker_q history is cleared;
-      // for MVP we keep a rolling local log for CSV export.
+      // Always keep the rolling local log first: exportCSV() reads it, and it is
+      // the fallback when the collector is unreachable (offline / blocker / 5xx).
       var log = Storage.get('pv_tracker_log', []);
       log = log.concat(batch); if (log.length > 1000) log = log.slice(-1000);
       Storage.set('pv_tracker_log', log);
+      if (!ENDPOINT) return;
+      try {
+        var payload = JSON.stringify({
+          events: batch,
+          ctx: { path: location.pathname + location.hash }
+        });
+        if (navigator.sendBeacon) {
+          // string body goes out as text/plain — same-origin, so no preflight
+          if (navigator.sendBeacon(ENDPOINT, payload)) return;
+        }
+        fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(function () {});
+      } catch (e) { /* local log already persisted above */ }
     }
     function exportCSV() {
       var log = Storage.get('pv_tracker_log', []);
@@ -136,6 +139,8 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
     return { push: push, flush: flush, exportCSV: exportCSV, events: EVENTS };
   })();
+  // Debug handle: lets QA force a flush and inspect the queue / collector endpoint.
+  window.__pvTracker = Tracker;
 
   // ============ Favorites + History (R-02): pv_favs / pv_recent ============
   // pv_favs: hard cap 200 -> REJECT new writes + toast (protects explicit intent)

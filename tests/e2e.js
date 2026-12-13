@@ -49,9 +49,18 @@ const names = evs => evs.map(e => e.e);
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 
+  // Playwright's route() does NOT intercept navigator.sendBeacon (it is a "ping"
+  // request), so a live run would write real rows into production D1. Disable
+  // the beacon in the page itself: flush() writes the local log BEFORE shipping,
+  // so all queue/flush assertions still hold.
+  await ctx.addInitScript(() => { navigator.sendBeacon = () => true; });
+
   // Make every third-party game iframe "load" instantly so play_start is deterministic.
   await ctx.route('**/*', async route => {
     const url = route.request().url();
+    // Never let a test run write into the production D1 collector.
+    // (E2E_BASE=https://threejsgame.com would otherwise pollute real analytics.)
+    if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
     if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
     const t = route.request().resourceType();
     if (t === 'document' || t === 'subdocument' || t === 'script' || t === 'stylesheet' || t === 'xhr' || t === 'fetch') {

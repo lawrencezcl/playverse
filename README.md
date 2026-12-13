@@ -88,6 +88,34 @@ python3 scripts/seo.py          # → games/*.html / category/*.html / sitemap.x
 - 采集策略：localStorage 队列，**10 条 / 30 秒 / pagehide** 三路径 flush；无端点时落地本地日志，可导出 CSV。
 - 计时口径：`play_start` 仅在 iframe **load 成功**后触发；`duration_sec` 秒级保留 1 位小数，`visibilitychange` / `blur` 暂停时长**扣除**，>30 分钟截断并标 `cap=true`；`end_reason ∈ {user_exit, route_leave, page_hide, play_error}`。
 - 指标定义：**站内承接率 = (play_start + redirect_go) / game_click**；`external_jump`（点继续前往跳走）**不计入**承接。
+- **数据落点（v1.2）**：`POST /api/collect`（Pages Function）→ **D1 `playverse_analytics`**。原生无第三方依赖，详见下节。
+
+### 数据落点：Pages Functions + D1
+
+```
+浏览器 Tracker ──sendBeacon(text/plain)──▶ /api/collect ──D1 batch──▶ events 表
+                                                    │
+                          GET /api/stats?token=… ───┘   （只读看板 JSON）
+```
+
+- `functions/api/collect.js`：事件名白名单（与 `EVENTS` 同步）、单请求 ≤50 条 / ≤64KB、跨站来源拒绝、`day` 与 `created_at` 用**服务端时钟**（客户端 `ts` 仅保留排序，防回填）、非列化字段落 `extra` JSON。
+- `functions/api/stats.js`：`handoff_rate` / `play_rate` / 次日留存 / Top 游戏 / Top 搜索词；`env.STATS_TOKEN` 保护，未配置则整体拒绝。
+- `assets/app.js` 的 `Tracker.flush()` **双写**：先落本地 `pv_tracker_log`（CSV 导出与离线兜底），再上报。有端点时不写本地日志的旧行为已修复。
+- 单条 SQL 绑定参数受 D1 上限约束（100/query），故按 **17 列 × 5 行 = 85 参数**分批 `batch` 提交。
+
+```bash
+# 建表（幂等）
+CF_KEY=... python3 scripts/d1_setup.py
+# 出报表（Markdown，直连 D1，不依赖站点）
+CF_KEY=... python3 scripts/report.py --days 7
+# 线上看板
+curl "https://threejsgame.com/api/stats?token=<STATS_TOKEN>&days=7"
+```
+
+**绑定关系**（已在 Pages 项目 `playverse` 的生产/预览环境配置）：
+`DB` → D1 `0da87bbf-5a8c-4a48-beac-00a8ce82b9b4`；环境变量 `STATS_TOKEN`。
+
+> 测试注意：`tests/e2e.js` 会拦截 `/api/collect` 并返回 204，避免 E2E 流量污染生产统计。
 - 上报端点可插拔：`Tracker` 内 `ENDPOINT` 留空即纯本地；填入 GA4 / Umami / Pages Function 端点即自动 `sendBeacon` 上报，前端代码无需改动。
 
 ### 变现（R-03）
@@ -154,9 +182,11 @@ E2E_BASE=https://threejsgame.com node tests/e2e.js    # 线上浏览器 41 条�
 
 ## 已知技术债
 - `style.css` 中卡片封面渐变依赖内联 `style`，因此 CSP 必须保留 `style-src 'unsafe-inline'`；后续应迁到 CSS 类。
-- `app.js` 为单文件 IIFE（约 800 行），模块未物理拆分（Favorites / Tracker / Player / Handoff / AdSlots / Ops / DataLoader 已逻辑分离）。
+- `app.js` 为单文件 IIFE（约 850 行），模块未物理拆分（Favorites / Tracker / Player / Handoff / AdSlots / Ops / DataLoader 已逻辑分离）。
 - `embed` 判定为**静态域名白名单启发式**（非运行时 X-Frame/CSP 探测，浏览器跨域无法读取响应头），因此必然存在「判定可嵌入但实际被拒」的情况——由 8 秒超时降级到中转页兜底。
-- 埋点无服务端聚合，看板需导出 CSV 后用表格工具透视；接入 GA4/Umami 端点后可自动化。
+- ~~埋点无服务端聚合，看板需导出 CSV 后用表格工具透视~~ → **已在 v1.2 解决**（Functions + D1 + `scripts/report.py`）。
+- 事件表无 TTL：D1 免费额度 5GB，按当前量级长期够用；若日事件量破百万再考虑按日归档到 R2。
+- `/assets/*` 的 CDN 缓存以文件名固定为前提，版本靠构建时内容哈希 `?v=` 兜底；若要真正 immutable 缓存，需把文件名也做哈希。
 
 ## 采集（可选）
 ```bash
