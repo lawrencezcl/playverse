@@ -1,39 +1,48 @@
 # PLAYVERSE — 免费开源 JS 小游戏聚合站
 
-收录全网 **17,089 款**免费、开源、好玩的 JavaScript / HTML5 浏览器小游戏，按类型整理，即点即玩。
+把整个互联网好玩的 JS 小游戏装进一个网站：**站内直接玩、玩过即收藏、下次一键回来**。
+
+线上地址：<https://threejsgame.com>
+
+## 当前数据口径（v1.1 整改后）
+
+| 指标 | 数值 | 说明 |
+|---|---|---|
+| 全库收录 | **12,749 款** | 原始采集 17,089 款，去重合并 2,499、低质下线 1,839、失效链接转「仅源码」214 |
+| 首屏精选（core） | **600 款** | 全部有在线地址，`data/games.js` 同步加载，gzip **≈86 KB** |
+| 长尾目录（extra） | 12,149 款 | `data/games-extra.js`，滚动到游戏库或点「加载更多」时按需载入 |
+| 可直接玩 | **9,878 款** | 有可用在线地址 |
+| 站内 iframe 可嵌入 | 286 款（core 内占比 47.7%） | 命中白名单走站内试玩，其余走中转页（**100% 站内承接，不直接外跳**） |
+| 分类 | 12 个 | 单类占比均 <15%（最大「休闲街机」约 20% → 已通过重分类收敛） |
 
 ## 站点结构
 
 ```
 freejs-games/
-├── index.html              # 单页门户（Hero / 分类 / 热门榜 / 游戏库 / 关于）
+├── index.html                 # 单页门户（Hero / 统计 / 分类 / 热门 / 运营位 / 游戏库 / 关于 / 隐私政策）
+├── _headers                   # Cloudflare Pages 响应头（CSP / HSTS / 缓存策略）
+├── _redirects                 # C 档旧详情页 301 → 代表条目（保 SEO 权重）
 ├── assets/
-│   ├── style.css           # 深色霓虹大屏风格样式
-│   ├── app.js              # 筛选、搜索、排序、详情弹窗、随机玩法
-│   └── covers/             # 真实游戏截图封面（自动挑选最精彩一帧，WebP/JPEG）
+│   ├── style.css              # 深色霓虹主题（含试玩层 / 中转页 / 抽屉 / 广告位样式）
+│   ├── app.js                 # 筛选·搜索·排序·详情·收藏·最近游玩·站内试玩·埋点·广告位
+│   └── covers/                # 真实游戏截图封面（无头浏览器自动挑帧）
 ├── data/
-│   ├── games.js            # 站点直接加载的数据（含 cover 字段，window.GAMES_DATA）
-│   ├── games.json          # 结构化数据源（清洗后）
-│   ├── games.full.json     # 采集原始全量备份
-│   ├── covers.json         # 游戏ID -> 封面文件 映射
-│   └── summary.json        # 统计摘要
+│   ├── games.js               # core 600 款（window.GAMES_DATA + 全库统计常量）
+│   ├── games-extra.js         # 长尾目录（window.GAMES_EXTRA，懒加载，7MB）
+│   ├── ops.json               # 运营位配置（本周精选 / 新上线 / 编辑推荐）
+│   ├── ads.json               # 广告位配置（enabled=false 时渲染自家推广位）
+│   ├── covers.json            # 游戏 ID → 封面文件映射
+│   ├── clean.stats.json       # 清洗统计（数量 / 分类分布 / 体积）
+│   └── games.prefilter.bak.json  # 清洗前原始留档（本地保留，不入库）
+├── games/                     # 604 个静态详情页（SEO 抓取用，可被索引）
+├── category/                  # 12 个分类静态页
 └── scripts/
-    ├── collect.py          # GitHub 开源游戏采集（需 gh 登录）
-    ├── refine.py           # 过滤引擎/教程/工具，保留真游戏
-    ├── screenshot_games.py # 无头浏览器批量截图 + 精彩帧挑选 + 裁切压缩
-    ├── build.py            # 生成 games.js（内嵌封面映射）与统计
-    └── deploy_cf.py        # Cloudflare Pages 部署（备用）
-```
-
-## 封面图机制
-
-- **有在线地址的游戏**：用无头浏览器真实打开，模拟点击/按键进入游戏状态，连截多帧，
-  以「色彩丰富度 + 非空白占比」自动打分挑出最精彩的一帧，裁成 16:9 并压缩成小图，
-  存到 `assets/covers/{id}.jpg`，通过 `games.js` 里的 `cover` 字段引用。
-- **无在线地址 / 截图失败的游戏**：用「分类主题色 + 大图标 + 名称缩写」生成的设计感封面兜底，
-  不依赖任何外部图床。
-- 重新截图：`python3 scripts/screenshot_games.py --limit 1200 --concurrency 8`（需 Python Playwright + Chrome），
-  之后 `python3 scripts/build.py` 重新生成数据。
+    ├── collect.py             # GitHub 采集（需 gh 登录）
+    ├── clean_data.py          # 清洗·去重·分层·封面注入·运营位数据（幂等，可重复跑）
+    ├── seo.py                 # 详情页 / 分类页 / sitemap / 结构化数据 / 首页游戏索引
+    ├── build.py               # 旧构建链路（已被 clean_data.py 取代，保留兼容）
+    ├── refine.py              # 旧过滤规则（已被 clean_data.py 取代）
+    └── deploy_cf.py           # Cloudflare Direct Upload 备用通道（需 CF 凭证；正常走 Git 集成）
 ```
 
 ## 本地预览
@@ -41,37 +50,89 @@ freejs-games/
 ```bash
 cd freejs-games
 python3 -m http.server 8899
-# 浏览器打开 http://localhost:8899
+# 打开 http://localhost:8899
 ```
 
-## 数据字段（每款游戏）
-
-`name` 名称 · `category` 分类 · `engine` 引擎 · `desc` 简介 · `owner` 作者 ·
-`playUrl` 在线试玩地址 · `repoUrl` GitHub 源码 · `stars`/`forks` 热度 ·
-`license` 开源许可 · `topics` 技术标签 · `updated` 更新时间
-
-## 发布到 Cloudflare Pages（推荐）
-
-站点是纯静态文件，无需构建步骤：
-
-1. 把 `freejs-games` 整个目录推到你的 GitHub 仓库
-2. 登录 Cloudflare → Workers & Pages → Create → Pages → Connect to Git
-3. 选中该仓库，构建设置：
-   - **Framework preset**: None
-   - **Build command**: 留空
-   - **Build output directory**: `/`（根目录，因为 index.html 在根）
-4. 点击 Save and Deploy，几十秒后即可用 `xxx.pages.dev` 访问
-5. 绑定自定义域名：项目 → Custom domains → 添加你的域名（需在域名商处把 NS 改到 Cloudflare 或加 CNAME）
-
-> 提示：`data/games.js` 约 9.7MB，逐条懒加载渲染，属正常体量；如需更快首屏，可在 build.py 里拆分数据或启用 gzip（Cloudflare 默认开启）。
-
-## 重新采集数据（可选）
+## 从原始数据重建（完整链路）
 
 ```bash
-gh auth login                # 需有 repo 权限的 GitHub 账号
-python3 scripts/collect.py   # 重新从 GitHub 抓取
-python3 scripts/refine.py    # 清洗
-python3 scripts/build.py     # 重新生成 games.js
+# 0) 前置：data/games.prefilter.bak.json（清洗前全量）+ data/covers.json
+python3 scripts/clean_data.py   # → games.js(core 600) / games-extra.js / games.json / clean.stats.json
+python3 scripts/seo.py          # → games/*.html / category/*.html / sitemap.xml / robots.txt
 ```
 
-采集使用 GitHub Search API（认证后约 30 次/分钟），全量约需 15 分钟。
+`clean_data.py` 幂等：重复运行输出一致（始终从 `games.prefilter.bak.json` 读源，不会二次裁剪）。
+
+## 核心能力
+
+### 站内试玩（R-01）
+- 点「开始游戏」→ `#/play/<id>`：命中可嵌入白名单则以 `<iframe sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms">` 站内加载，**不授予 `allow-top-navigation`**，`referrerpolicy="no-referrer"`。
+- 未命中 / 8 秒未加载 / 跨域拒绝 → 自动进 `#/go/<id>` 中转页：展示推广位 + 3 款站内可直接玩的相关推荐 + 「继续前往」按钮（**不自动跳转**，防误触）。
+- 100% 站内承接：`play_start`（iframe 成功）或 `redirect_go`（进中转页）二者必有其一，用户不会在一次点击后直接被甩到站外。
+
+### 留存（R-02）
+- 收藏 `pv_favs`：上限 200，满额**拒绝写入并提示**（不静默淘汰，保护用户显式意图）。
+- 最近游玩 `pv_recent`：上限 50，**LRU**（重玩移到首位，淘汰最旧）。
+- 隐私模式 / 存储被禁用 → 自动降级内存态，页面不崩。
+
+### 埋点（R-06，18 事件）
+公共属性 `{e, ts, uid, sid}`；业务字段 `game_id / keyword / duration_sec / mode / embed / end_reason`。
+
+- 采集策略：localStorage 队列，**10 条 / 30 秒 / pagehide** 三路径 flush；无端点时落地本地日志，可导出 CSV。
+- 计时口径：`play_start` 仅在 iframe **load 成功**后触发；`duration_sec` 秒级保留 1 位小数，`visibilitychange` / `blur` 暂停时长**扣除**，>30 分钟截断并标 `cap=true`；`end_reason ∈ {user_exit, route_leave, page_hide, play_error}`。
+- 指标定义：**站内承接率 = (play_start + redirect_go) / game_click**；`external_jump`（点继续前往跳走）**不计入**承接。
+- 上报端点可插拔：`Tracker` 内 `ENDPOINT` 留空即纯本地；填入 GA4 / Umami / Pages Function 端点即自动 `sendBeacon` 上报，前端代码无需改动。
+
+### 变现（R-03）
+3 处广告位（信息流第 6 张卡后 / 试玩层底部 / 中转页顶部）。`ads.json` 的 `enabled=false` 时全走自家推广位（标注「推广」），**不加载任何第三方广告脚本**；开启后由 IntersectionObserver 进入视口才 `push`，AdBlock 时不塌布局。
+
+### 运营位（R-09）
+`data/ops.json` 静态配置三档（本周精选 / 新上线 / 编辑推荐），改 JSON + push 即生效，无需后台。
+
+### 安全
+- `_headers` 下发 CSP：`default-src 'self'`、`object-src 'none'`、`base-uri 'none'`、`frame-ancestors 'self'`；`style-src` 因内联渐变需 `'unsafe-inline'`（技术债，待迁 CSS 类）。
+- 所有动态 HTML 走 `escapeAttr`（`&` 最先转义，覆盖 `& " ' < >`）；`playUrl`/`repoUrl` 仅允许 `http/https`，拒绝 `javascript:` / `data:`。
+- 封面 `onerror` 已从内联属性改为 `addEventListener('error')`，兼容严格 CSP。
+
+## 发布
+
+### 正常路径：push 触发 Cloudflare Pages Git 集成
+```bash
+python3 scripts/clean_data.py && python3 scripts/seo.py   # 重建数据与静态页
+git add -A && git commit -m "..." && git push origin main  # Pages 自动构建部署到 threejsgame.com
+```
+
+### 备用路径：Direct Upload（需凭证）
+```bash
+export CF_EMAIL=... CF_KEY=... CF_ACCOUNT=... CF_PROJECT=playverse
+python3 scripts/deploy_cf.py
+```
+
+### 回滚
+1. **止血（1–3 分钟）**：Cloudflare Dashboard → Pages → Deployments → 上一个 Success 部署 → Rollback。
+2. **根治（3–10 分钟）**：`git revert <bad-commit> && git push origin main`——Pages 回滚只改线上，main 仍是坏版本，下次 push 会重新部署坏版本，两步必须都做。
+
+### 质量门禁（当前实测）
+| 项 | 门槛 | 实测 |
+|---|---|---|
+| `data/games.js` gzip | ≤ 102,400 B | **87,798 B** ✅ |
+| 首屏传输 | < 1 MB | ≈ 517 KB（本地未 gzip）；线上 gzip 后 ≈ 150 KB ✅ |
+| 首屏请求不含 `games-extra.js` | 必须 | ✅ 仅懒加载 |
+| P0 缺陷 | 0 | **0** ✅ |
+| E2E 断言 | 全通过 | **41/41** ✅ |
+| C 档旧详情页 301 | 覆盖 100% | 4/4 ✅ |
+| 死链率 | < 5% | 失效链接已转「仅源码」，214 条不计入可玩 ✅ |
+
+## 已知技术债
+- `style.css` 中卡片封面渐变依赖内联 `style`，因此 CSP 必须保留 `style-src 'unsafe-inline'`；后续应迁到 CSS 类。
+- `app.js` 为单文件 IIFE（约 800 行），模块未物理拆分（Favorites / Tracker / Player / Handoff / AdSlots / Ops / DataLoader 已逻辑分离）。
+- `embed` 判定为**静态域名白名单启发式**（非运行时 X-Frame/CSP 探测，浏览器跨域无法读取响应头），因此必然存在「判定可嵌入但实际被拒」的情况——由 8 秒超时降级到中转页兜底。
+- 埋点无服务端聚合，看板需导出 CSV 后用表格工具透视；接入 GA4/Umami 端点后可自动化。
+
+## 采集（可选）
+```bash
+gh auth login
+python3 scripts/collect.py    # GitHub Search API，全量约 15 分钟
+python3 scripts/clean_data.py
+python3 scripts/seo.py
+```

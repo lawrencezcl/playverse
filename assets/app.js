@@ -1,9 +1,27 @@
-/* ============ PLAYVERSE — app logic ============ */
+/* ============ PLAYVERSE — app logic (v2, R-01~R-11) ============ */
 (function () {
   'use strict';
 
-  var GAMES = (window.GAMES_DATA || []);
+  var GAMES = (window.GAMES_DATA || []);   // CORE: premium playable (first paint)
+  var EXTRA = (window.GAMES_EXTRA || []);  // EXTRA: rest of catalog (lazy)
+  var ALL = GAMES.slice();                 // working set, grows when EXTRA is loaded
   var PAGE_SIZE = 30;
+
+  // ---- event dictionary (R-06): 18 events, PM v1.2 final. Keys are stable contract.
+  // Field contract: game_id / keyword / duration_sec / mode / embed / end_reason.
+  // Metrics: 承接率 = (play_start + redirect_go) / game_click  (redirect_go fires on
+  // entering the handoff page = still on-site; external_jump = actually leaving).
+  var EVENTS = {
+    page_view: '页面加载完成', game_expose: '卡片进入视口', game_click: '点击开始游戏/试玩按钮',
+    search: '搜索提交', filter_change: '筛选/排序变更', game_detail_view: '打开详情弹窗',
+    play_start: '站内 iframe 试玩开始', play_end: '试玩结束',
+    redirect_go: '进入中转页(站内承接)', external_jump: '中转页点继续前往(跳走)',
+    favorite_add: '收藏', favorite_remove: '取消收藏', recent_play: '写入最近游玩',
+    ad_expose: '广告位进入视口', ad_click: '广告点击', outbound_click: '外链点击',
+    game_report_dead: '用户标记打不开', error: 'JS错误/iframe超时'
+  };
+  // events must never be time-deduped: they represent real user intents / metric denominators
+  var NO_DEDUP = { game_click: 1, play_start: 1, redirect_go: 1, external_jump: 1, game_expose: 1 };
 
   var CAT_META = {
     '动作冒险': { icon: '🗡️', color: '#ff4d8d' },
@@ -20,12 +38,142 @@
     '其他':     { icon: '🎲', color: '#8b93b5' }
   };
 
-  // cover: prefer a real captured gameplay frame; fall back to a designed gradient cover
-  function hashStr(s) {
-    var h = 0, i;
-    for (i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; }
-    return Math.abs(h);
-  }
+  // ============ Storage (R-02 / R-06): namespace pv_favs / pv_recent, memory fallback ============
+  var Storage = (function () {
+    var mem = {};           // in-memory fallback for private mode / quota errors
+    var available = true;
+    try {
+      var k = '__pv_test__';
+      localStorage.setItem(k, '1'); localStorage.removeItem(k);
+    } catch (e) { available = false; }
+    return {
+      available: function () { return available; },
+      get: function (key, fallback) {
+        try {
+          var raw = available ? localStorage.getItem(key) : mem[key];
+          if (raw == null) return fallback;
+          var v = JSON.parse(raw);
+          return v == null ? fallback : v;
+        } catch (e) { return fallback; }
+      },
+      set: function (key, val) {
+        var raw = JSON.stringify(val);
+        try {
+          if (available) localStorage.setItem(key, raw);
+          else mem[key] = raw;
+        } catch (e) {
+          // quota exceeded -> drop oldest is handled by caller; fall back to memory
+          available = false; mem[key] = raw;
+        }
+      }
+    };
+  })();
+
+  // ============ Tracker (R-06): 16 events, queue, flush @10 / 30s / pagehide ============
+  var Tracker = (function () {
+    var Q_KEY = 'pv_tracker_q';
+    var queue = Storage.get(Q_KEY, []);
+    var uid = Storage.get('pv_uid', '');
+    if (!uid) { uid = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); Storage.set('pv_uid', uid); }
+    var sid = 's-' + Date.now().toString(36);
+    var ENDPOINT = ''; // pluggable: set to GA4/Umami/Pages-Function endpoint later; empty => localStorage only
+    var lastDedup = {};
+    var flushedOnce = {};
+
+    function push(name, props) {
+      if (!EVENTS[name]) return;
+      var now = Date.now();
+      // Time-window dedup only for noisy repeat events (view/expose spam).
+      // Metric-defining events (game_click / play_start / redirect_go /
+      // external_jump) must NOT be deduped: two separate plays = two clicks.
+      if (!NO_DEDUP[name]) {
+        var dedupKey = name + '|' + ((props && (props.game_id || props.g)) || '') + '|' + ((props && (props.keyword || props.q)) || '');
+        if (now - (lastDedup[dedupKey] || 0) < 1500) return;
+        lastDedup[dedupKey] = now;
+      }
+      var ev = { e: name, ts: now, uid: uid, sid: sid };
+      if (props) for (var k in props) if (props.hasOwnProperty(k)) ev[k] = props[k];
+      queue.push(ev);
+      if (queue.length > 200) queue = queue.slice(-200);
+      Storage.set(Q_KEY, queue);
+      if (queue.length >= 10) flush();
+    }
+    function flush() {
+      if (!queue.length) return;
+      var batch = queue.slice(); queue = []; Storage.set(Q_KEY, queue);
+      if (ENDPOINT) {
+        try {
+          var payload = JSON.stringify({ events: batch });
+          if (navigator.sendBeacon) {
+            if (navigator.sendBeacon(ENDPOINT, payload)) return;
+          }
+          fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(function () {});
+        } catch (e) { /* keep endpoint-less behaviour */ }
+      }
+      // No endpoint: events remain exportable from pv_tracker_q history is cleared;
+      // for MVP we keep a rolling local log for CSV export.
+      var log = Storage.get('pv_tracker_log', []);
+      log = log.concat(batch); if (log.length > 1000) log = log.slice(-1000);
+      Storage.set('pv_tracker_log', log);
+    }
+    function exportCSV() {
+      var log = Storage.get('pv_tracker_log', []);
+      if (!log.length) return '';
+      var keys = ['e', 'ts', 'uid', 'sid', 'game_id', 'keyword', 'duration_sec', 'mode',
+                  'embed', 'end_reason', 'slot', 'entry', 'category', 'result_count',
+                  'target', 'reason', 'type', 'message'];
+      var lines = [keys.join(',')];
+      log.forEach(function (ev) {
+        lines.push(keys.map(function (k) {
+          var v = ev[k] == null ? '' : String(ev[k]);
+          return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+        }).join(','));
+      });
+      return lines.join('\n');
+    }
+    setInterval(function () { if (queue.length) flush(); }, 30000);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+    return { push: push, flush: flush, exportCSV: exportCSV, events: EVENTS };
+  })();
+
+  // ============ Favorites + History (R-02): pv_favs / pv_recent ============
+  // pv_favs: hard cap 200 -> REJECT new writes + toast (protects explicit intent)
+  // pv_recent: cap 50 -> LRU (re-visited game moves to front, oldest dropped)
+  var FavHist = (function () {
+    var FAV_KEY = 'pv_favs', HIST_KEY = 'pv_recent';
+    var FAV_MAX = 200, HIST_MAX = 50;
+    function favs() { return Storage.get(FAV_KEY, []); }
+    function hist() { return Storage.get(HIST_KEY, []); }
+    function hasFav(id) { return favs().indexOf(id) !== -1; }
+    function isFull() { return favs().length >= FAV_MAX; }
+    function toggleFav(id) {
+      var list = favs(), i = list.indexOf(id), added;
+      if (i !== -1) { list.splice(i, 1); added = false; }
+      else {
+        if (list.length >= FAV_MAX) return 'full';   // reject, do not evict
+        list.push(id); added = true;
+      }
+      Storage.set(FAV_KEY, list);
+      Tracker.push(added ? 'favorite_add' : 'favorite_remove', { game_id: id });
+      return added;
+    }
+    function addHistory(id) {
+      // LRU: drop existing then unshift to front
+      var list = hist().filter(function (x) { return x.id !== id; });
+      list.unshift({ id: id, at: Date.now() });
+      if (list.length > HIST_MAX) list = list.slice(0, HIST_MAX);
+      Storage.set(HIST_KEY, list);
+      Tracker.push('recent_play', { game_id: id });
+    }
+    function clearHistory() { Storage.set(HIST_KEY, []); }
+    function byId(id) { return ALL.find(function (g) { return g.id === id; }); }
+    return { favs: favs, hist: hist, hasFav: hasFav, isFull: isFull, toggleFav: toggleFav,
+             addHistory: addHistory, clearHistory: clearHistory, byId: byId };
+  })();
+
+  // ============ helpers ============
+  function hashStr(s) { var h = 0, i; for (i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; } return Math.abs(h); }
   var GRADS = [
     ['#7c5cff', '#ff4d8d'], ['#00e0c6', '#0077b6'], ['#ffcb45', '#ff6b35'],
     ['#5b8cff', '#00e0c6'], ['#ff4d8d', '#7c5cff'], ['#8bd450', '#00a86b'],
@@ -33,100 +181,100 @@
   ];
   function catColor(cat) { return (CAT_META[cat] || CAT_META['其他']).color; }
   function catIcon(cat) { return (CAT_META[cat] || CAT_META['其他']).icon; }
-  function fallbackStyle(g) {
-    var p = GRADS[hashStr(g.name) % GRADS.length];
-    return 'background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')';
-  }
-  function initials(name) {
-    var w = name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5 ]/g, ' ').trim().split(/\s+/);
-    return (w[0] || name).slice(0, 2).toUpperCase();
-  }
+  function fallbackStyle(g) { var p = GRADS[hashStr(g.name) % GRADS.length]; return 'background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')'; }
+  function initials(name) { var w = name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5 ]/g, ' ').trim().split(/\s+/); return (w[0] || name).slice(0, 2).toUpperCase(); }
+  function hasCover(g) { return !!g.cover; }
 
-  function hasCover(g) { return !!(g.cover); }
-
-  function imgTag(g) {
-    if (hasCover(g)) {
-      // real captured gameplay frame (covers were auto-selected as the most vibrant)
-      return '<img src="assets/covers/' + g.cover + '" alt="' + escapeAttr(g.name) +
-        '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" />' +
-        '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + ';display:none">' + designedFace(g) + '</div>';
-    }
-    // no screenshot: designed cover with category colour, big icon and title
-    return '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + '">' + designedFace(g) + '</div>';
+  // XSS-safe: escape & first, then the rest (R-11 / security)
+  function escapeAttr(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+  // URL protocol whitelist: only http/https (security)
+  function safeUrl(u) {
+    try { var p = new URL(u, location.href); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : ''; }
+    catch (e) { return ''; }
+  }
+  function stars(n) { if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k'; return String(n || 0); }
 
   function designedFace(g) {
     var color = catColor(g.category);
     return '<div class="cov-design-inner" style="--accent:' + color + '">' +
       '<span class="cov-glyph">' + catIcon(g.category) + '</span>' +
       '<span class="cov-initials">' + escapeAttr(initials(g.name)) + '</span>' +
-      '<span class="cov-shine"></span>' +
-      '</div>';
+      '<span class="cov-shine"></span></div>';
   }
-
-  function escapeAttr(s) {
-    return String(s || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function imgTag(g) {
+    if (hasCover(g)) {
+      return '<img src="assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" loading="lazy" data-cover="1" />' +
+        '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + ';display:none">' + designedFace(g) + '</div>';
+    }
+    return '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + '">' + designedFace(g) + '</div>';
   }
-  function stars(n) {
-    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-    return String(n);
+  // bind img error handlers (CSP-friendly, no inline onerror)
+  function bindCoverErrors(root) {
+    root && root.querySelectorAll('img[data-cover]').forEach(function (img) {
+      if (img.__bound) return; img.__bound = true;
+      img.addEventListener('error', function () {
+        this.style.display = 'none';
+        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
+      });
+    });
   }
 
   // ---- state ----
-  var state = {
-    cat: '全部',
-    engine: '全部',
-    sort: 'stars',
-    playableOnly: false,
-    query: '',
-    shown: PAGE_SIZE
-  };
-
+  var state = { cat: '全部', engine: '全部', sort: 'stars', playableOnly: false, query: '', shown: PAGE_SIZE };
   var el = function (id) { return document.getElementById(id); };
 
   function filtered() {
     var q = state.query.trim().toLowerCase();
-    var out = GAMES.filter(function (g) {
+    var out = ALL.filter(function (g) {
       if (state.cat !== '全部' && g.category !== state.cat) return false;
       if (state.engine !== '全部' && g.engine !== state.engine) return false;
       if (state.playableOnly && !g.playUrl) return false;
       if (q) {
-        var blob = (g.name + ' ' + g.fullName + ' ' + g.desc + ' ' + g.category + ' ' + g.engine + ' ' + g.topics.join(' ')).toLowerCase();
+        var blob = (g.name + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + g.category + ' ' + g.engine + ' ' + (g.topics || []).join(' ')).toLowerCase();
         if (blob.indexOf(q) === -1) return false;
       }
       return true;
     });
-    if (state.sort === 'stars') out.sort(function (a, b) { return b.stars - a.stars; });
+    if (state.sort === 'stars') out.sort(function (a, b) { return (b.stars || 0) - (a.stars || 0); });
     else if (state.sort === 'updated') out.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     else if (state.sort === 'name') out.sort(function (a, b) { return a.name.localeCompare(b.name); });
     else if (state.sort === 'random') out.sort(function () { return Math.random() - 0.5; });
     return out;
   }
 
+  function favHeart(g) {
+    var on = FavHist.hasFav(g.id);
+    return '<button class="card-fav' + (on ? ' on' : '') + '" data-fav="' + g.id + '" title="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '❤️' : '🤍') + '</button>';
+  }
+
   function cardHTML(g) {
     var badge = g.playUrl ? '<span class="play-badge">▶ 可玩</span>' : '';
     return '<article class="game-card" data-id="' + g.id + '">' +
       '<div class="card-cover">' + imgTag(g) +
-      '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + '</div>' +
+      '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + '</div>' +
       '<div class="card-body">' +
       '<div class="card-title">' + escapeAttr(g.name) + '</div>' +
       '<div class="card-desc">' + escapeAttr(g.desc || g.fullName) + '</div>' +
-      '<div class="card-foot">' +
-      '<span class="card-cat">' + escapeAttr(g.category) + '</span>' +
-      '<span class="card-stars">⭐ ' + stars(g.stars) + '</span>' +
-      '</div></div></article>';
+      '<div class="card-foot"><span class="card-cat">' + escapeAttr(g.category) + '</span>' +
+      '<span class="card-stars">⭐ ' + stars(g.stars) + '</span></div></div></article>';
   }
 
   function renderGrid() {
-    var list = filtered();
-    var grid = el('gameGrid');
-    var slice = list.slice(0, state.shown);
+    var list = filtered(), grid = el('gameGrid'), slice = list.slice(0, state.shown);
     if (!slice.length) {
       grid.innerHTML = '<div class="empty"><h3>没有找到匹配的游戏</h3><p>换个关键词或筛选条件试试看～</p></div>';
     } else {
-      grid.innerHTML = slice.map(cardHTML).join('');
+      var html = slice.map(cardHTML);
+      // R-03: insert feed ad slot after 6th card
+      if (html.length > 6) html.splice(6, 0, '<div class="ad-slot ad-slot-feed" data-slot="feed"></div>');
+      grid.innerHTML = html.join('');
     }
-    el('resultCount').textContent = list.length;
+    bindCoverErrors(grid);
+    el('resultCount').textContent = list.length.toLocaleString();
     var lbl = [];
     if (state.cat !== '全部') lbl.push(state.cat);
     if (state.engine !== '全部') lbl.push(state.engine);
@@ -134,80 +282,392 @@
     el('activeFilterLabel').textContent = lbl.length ? '筛选：' + lbl.join(' · ') : '';
     el('loadMore').style.display = state.shown < list.length ? 'inline-block' : 'none';
     grid.querySelectorAll('.game-card').forEach(function (c) {
-      c.addEventListener('click', function () { openModal(+c.dataset.id); });
+      c.addEventListener('click', function (e) {
+        if (e.target.closest('.card-fav')) return;
+        openModal(+c.dataset.id);
+      });
     });
+    grid.querySelectorAll('.card-fav').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var added = FavHist.toggleFav(+b.dataset.fav);
+        if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
+        b.classList.toggle('on', added); b.textContent = added ? '❤️' : '🤍';
+        toast(added ? '❤️ 已收藏' : '已取消收藏');
+        updateFavCount();
+      });
+    });
+    exposeCards(grid);
+    AdSlots.renderFeed();
   }
 
-  // ---- modal ----
+  // R-06: game_expose — funnel entry. Fires once per card when it scrolls into view.
+  var exposeIO = null;
+  function exposeCards(root) {
+    var cards = root.querySelectorAll('.game-card:not([data-exposed])');
+    if (!cards.length) return;
+    if (!('IntersectionObserver' in window)) {
+      cards.forEach(function (c) { c.dataset.exposed = '1'; });
+      return;
+    }
+    if (!exposeIO) {
+      exposeIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var c = en.target; exposeIO.unobserve(c);
+          if (c.dataset.exposed) return;
+          c.dataset.exposed = '1';
+          var g = FavHist.byId(+c.dataset.id);
+          Tracker.push('game_expose', { game_id: +c.dataset.id, category: g ? g.category : '', list_type: 'grid' });
+        });
+      }, { threshold: 0.01, rootMargin: '120px 0px' });
+    }
+    cards.forEach(function (c) { exposeIO.observe(c); });
+  }
+
+  // ============ AdSlots (R-03): fallback when disabled, IntersectionObserver push once ============
+  var AdSlots = (function () {
+    var cfg = null;
+    var observed = new WeakSet();
+    function load(cb) {
+      fetch('data/ads.json').then(function (r) { return r.json(); }).then(function (j) { cfg = j; cb && cb(); }).catch(function () { cfg = null; cb && cb(); });
+    }
+    function fallbackHTML(slot) {
+      var f = (cfg && cfg.slots && cfg.slots[slot] && cfg.slots[slot].fallback) || {};
+      return '<a class="ad-fallback" href="' + (f.link || '#explore') + '">' +
+        '<span class="ad-label">推广</span><b>' + escapeAttr(f.title || '发现好游戏') + '</b>' +
+        '<span>' + escapeAttr(f.subtitle || '点开看看') + '</span></a>';
+    }
+    function fill(node) {
+      if (!node || node.dataset.filled) return;
+      node.dataset.filled = '1';
+      if (cfg && cfg.enabled && cfg.publisherId) {
+        var ins = document.createElement('ins');
+        ins.className = 'adsbygoogle'; ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', cfg.publisherId);
+        ins.setAttribute('data-ad-slot', (cfg.slots[node.dataset.slot] || {}).adSlot || '');
+        node.innerHTML = ''; node.appendChild(ins);
+        if (observed.has(node)) return;
+        observed.add(node);
+        observeOnce(node, function () { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); Tracker.push('ad_expose', { slot: node.dataset.slot }); } catch (e) {} });
+      } else {
+        node.innerHTML = fallbackHTML(node.dataset.slot);
+      }
+      if (!node.__adClickBound) {
+        node.__adClickBound = true;
+        node.addEventListener('click', function () {
+          Tracker.push('ad_click', { slot: node.dataset.slot });
+        });
+      }
+    }
+    function observeOnce(node, cb) {
+      if (!('IntersectionObserver' in window)) { cb(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { cb(); io.disconnect(); } });
+      }, { threshold: 0.01, rootMargin: '120px 0px' });
+      io.observe(node);
+    }
+    function renderAll() { document.querySelectorAll('.ad-slot').forEach(fill); }
+    function renderFeed() { document.querySelectorAll('.ad-slot-feed').forEach(fill); }
+    return { load: load, renderAll: renderAll, renderFeed: renderFeed };
+  })();
+
+  // ============ Ops (R-09): editorial slots from ops.json ============
+  var Ops = (function () {
+    function slotHTML(slot) {
+      var ids = (slot.ids || []).slice(0, 8);
+      var cards = ids.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
+      if (!cards.length) return '';
+      return '<div class="ops-block"><div class="ops-head"><h3>' + escapeAttr(slot.title || '精选') + '</h3>' +
+        (slot.note ? '<span>' + escapeAttr(slot.note) + '</span>' : '') + '</div>' +
+        '<div class="ops-row">' + cards.map(function (g) {
+          return '<div class="ops-item" data-id="' + g.id + '">' + imgTag(g) +
+            '<div class="ops-name">' + escapeAttr(g.name) + '</div>' +
+            '<div class="ops-sub">★ ' + stars(g.stars) + ' · ' + escapeAttr(g.category) + '</div></div>';
+        }).join('') + '</div></div>';
+    }
+    function load() {
+      fetch('data/ops.json').then(function (r) { return r.json(); }).then(function (cfg) {
+        var wrap = el('opsSlots'); if (!wrap || !cfg.slots) return;
+        var html = '';
+        ['weeklyPick', 'newArrival', 'editorPick'].forEach(function (key) {
+          if (cfg.slots[key]) html += slotHTML(cfg.slots[key]);
+        });
+        wrap.innerHTML = html;
+        bindCoverErrors(wrap);
+        wrap.querySelectorAll('.ops-item').forEach(function (it) {
+          it.addEventListener('click', function () { openModal(+it.dataset.id); });
+        });
+      }).catch(function () { /* ops optional */ });
+    }
+    return { load: load };
+  })();
+
+  // ============ Modal (detail) ============
+  var currentGame = null;
   function openModal(id) {
-    var g = GAMES.find(function (x) { return x.id === id; });
-    if (!g) return;
-    el('modalCover').innerHTML = imgTag(g);
+    var g = FavHist.byId(id); if (!g) return;
+    currentGame = g;
+    // NOTE: opening the detail card is NOT a game_click. game_click is reserved for
+    // the "start/play" button so that 承接率 = (play_start+redirect_go)/game_click stays <= 100%.
+    Tracker.push('game_detail_view', { game_id: g.id });
+    el('modalCover').innerHTML = imgTag(g); bindCoverErrors(el('modalCover'));
     var tags = '<span>' + escapeAttr(g.category) + '</span><span class="eng">' + escapeAttr(g.engine) + '</span>' +
       (g.language ? '<span>' + escapeAttr(g.language) + '</span>' : '') +
       (g.license && g.license !== 'NOASSERTION' ? '<span>' + escapeAttr(g.license) + '</span>' : '');
     el('modalTags').innerHTML = tags;
     el('modalTitle').textContent = g.name;
-    el('modalDesc').textContent = g.desc || '这位作者还没有写简介，点开源码看看它在做什么吧。';
+    // R-10: curated_desc for top games, fallback otherwise
+    el('modalDesc').textContent = g.curated_desc || g.desc || '这位作者还没有写简介，点开源码看看它在做什么吧。';
     el('modalMeta').innerHTML =
-      '<div>★ 星标<b>' + g.stars.toLocaleString() + '</b></div>' +
-      '<div>🍴 Fork<b>' + g.forks.toLocaleString() + '</b></div>' +
+      '<div>★ 星标<b>' + (g.stars || 0).toLocaleString() + '</b></div>' +
+      '<div>🍴 Fork<b>' + (g.forks || 0).toLocaleString() + '</b></div>' +
       '<div>👤 作者<b>' + escapeAttr(g.owner) + '</b></div>' +
       '<div>🗓 更新<b>' + escapeAttr(g.updated || '—') + '</b></div>';
     var play = el('modalPlay');
-    if (g.playUrl) {
-      play.href = g.playUrl;
-      play.textContent = '▶ 开始游戏';
-      play.classList.remove('disabled');
-    } else {
-      play.href = '#';
-      play.textContent = '暂无在线地址';
-      play.classList.add('disabled');
-    }
-    el('modalCode').href = g.repoUrl;
+    if (g.playUrl && safeUrl(g.playUrl)) {
+      play.classList.remove('disabled'); play.disabled = false;
+    } else { play.classList.add('disabled'); play.disabled = true; }
+    syncModalFav();
+    var code = el('modalCode');
+    var repo = safeUrl(g.repoUrl);
+    if (repo) { code.href = repo; code.style.display = ''; } else { code.style.display = 'none'; }
     el('modalNote').textContent = g.playUrl
-      ? '游戏在新标签页打开，若无法加载可能是作者已下线该地址——可去源码仓库自行运行。'
+      ? (g.embed ? '可直接在站内试玩；若加载失败会提供「新标签打开」。' : '该站不支持站内嵌入，将进入中转页后前往作者网站。')
       : '该作品未提供公开在线地址，前往 GitHub 仓库可按 README 本地运行。';
-    el('modalOverlay').hidden = false;
-    document.body.style.overflow = 'hidden';
+    el('modalOverlay').hidden = false; document.body.style.overflow = 'hidden';
+    AdSlots.renderAll();
   }
-  function closeModal() {
-    el('modalOverlay').hidden = true;
-    document.body.style.overflow = '';
+  function syncModalFav() {
+    if (!currentGame) return;
+    var on = FavHist.hasFav(currentGame.id);
+    el('modalFav').classList.toggle('on', on);
+    el('modalFavLabel').textContent = on ? '已收藏' : '收藏';
   }
+  function closeModal() { el('modalOverlay').hidden = true; document.body.style.overflow = ''; }
+
+  // ============ Embed / Player (R-01): #/play/<id>, iframe with sandbox + timeout fallback ============
+  var Player = (function () {
+    var timer = null, playStart = 0, activeGame = null, frame = null;
+    var pausedAt = 0, pausedTotal = 0;      // visibility/blur pause accounting
+    var CAP_SEC = 30 * 60;                  // 30min hard cap -> cap=true
+    var started = false;                    // true only after the iframe really loaded
+
+    function pause() { if (playStart && !pausedAt) pausedAt = Date.now(); }
+    function resume() { if (pausedAt) { pausedTotal += Date.now() - pausedAt; pausedAt = 0; } }
+    function onVisibility() { if (!activeGame) return; if (document.visibilityState === 'hidden') pause(); else resume(); }
+    function onBlur() { if (activeGame) pause(); }
+    function onFocus() { if (activeGame) resume(); }
+
+    function open(g) {
+      activeGame = g; playStart = 0; pausedAt = 0; pausedTotal = 0; started = false;
+      el('playerTitle').textContent = g.name;
+      el('playerLayer').hidden = false; document.body.style.overflow = 'hidden';
+      el('playerStage').innerHTML = '<div class="player-loading" id="playerLoading">🎮 正在加载游戏…</div>';
+      el('playerFav').textContent = FavHist.hasFav(g.id) ? '❤️' : '🤍';
+      var url = safeUrl(g.playUrl);
+      if (!url) { fallback(g, 'no_url'); return; }
+      frame = document.createElement('iframe');
+      frame.src = url;
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.setAttribute('allow', 'fullscreen; autoplay; gamepad');
+      frame.setAttribute('title', g.name);
+      frame.className = 'player-iframe';
+      var loaded = false;
+      frame.addEventListener('load', function () {
+        if (loaded) return; loaded = true; clearTimeout(timer);
+        var loading = el('playerLoading'); if (loading) loading.style.display = 'none';
+        // play_start fires only after a successful iframe load; embed reflects the real data state
+        Tracker.push('play_start', { game_id: g.id, mode: 'iframe', embed: g.embed ? 'allow' : 'unknown' });
+        playStart = Date.now(); pausedAt = 0; pausedTotal = 0; started = true;
+        FavHist.addHistory(g.id);
+      });
+      el('playerStage').appendChild(frame);
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (!loaded) fallback(g, 'timeout'); }, 8000);
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('focus', onFocus);
+      AdSlots.renderAll();
+    }
+    function fallback(g, reason) {
+      clearTimeout(timer); if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      Tracker.push('error', { type: 'iframe_' + reason, game_id: g.id, message: reason });
+      // route to handoff page; Handoff.open reports redirect_go => still counts as in-site 承接
+      location.hash = '#/go/' + g.id;
+    }
+    function end(reason) {
+      if (activeGame && started && playStart) {
+        var ms = Date.now() - playStart - pausedTotal - (pausedAt ? Date.now() - pausedAt : 0);
+        var sec = Math.max(0, ms / 1000), capped = sec > CAP_SEC;
+        if (capped) sec = CAP_SEC;
+        Tracker.push('play_end', {
+          game_id: activeGame.id, duration_sec: Math.round(sec * 10) / 10,
+          mode: 'iframe', end_reason: reason || 'user_exit', cap: capped || undefined
+        });
+      }
+      clearTimeout(timer); activeGame = null; playStart = 0; frame = null; pausedAt = 0; pausedTotal = 0; started = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      el('playerLayer').hidden = true; document.body.style.overflow = '';
+      el('playerStage').innerHTML = '';
+    }
+    function newTab() {
+      if (activeGame) { Tracker.push('outbound_click', { game_id: activeGame.id, target: 'new_tab' }); window.open(safeUrl(activeGame.playUrl), '_blank', 'noopener'); }
+    }
+    function reportDead() {
+      if (!activeGame) return;
+      Tracker.push('game_report_dead', { game_id: activeGame.id, reason: 'user_report' });
+      toast('已收到反馈，我们会尽快下架失效游戏');
+    }
+    return { open: open, end: end, newTab: newTab, reportDead: reportDead, get active() { return activeGame; } };
+  })();
+
+  // ============ Handoff (R-01): #/go/<id> ============
+  var Handoff = (function () {
+    var activeGame = null, entered = 0;
+    function open(g) {
+      activeGame = g; entered = Date.now();
+      // PM REV-02 ruling A: entering the handoff page IS in-site 承接 (user stayed on
+      // our domain: PV + ad slot + recommendations). external_jump is what leaves.
+      Tracker.push('redirect_go', { game_id: g.id, embed: g.embed ? 'allow' : 'unknown' });
+      el('handoffTitle').textContent = g.name;
+      el('handoffDesc').textContent = '这款游戏来自 ' + (g.owner || '开源作者') + '，本站无法直接嵌入。你可以继续前往作者网站游玩，或换一款在站内直接玩。';
+      // 3 related recommendations (embeddable first)
+      var pool = ALL.filter(function (x) { return x.id !== g.id && x.embed && x.playUrl; }).slice(0, 3);
+      if (pool.length < 3) pool = ALL.filter(function (x) { return x.id !== g.id && x.playUrl; }).slice(0, 3);
+      el('handoffRelated').innerHTML = pool.length
+        ? '<div class="handoff-rel-title">先在站内玩这些 👇</div><div class="handoff-rel-row">' + pool.map(function (x) {
+            return '<button class="handoff-rel" data-id="' + x.id + '">' + escapeAttr(x.name) + '</button>';
+          }).join('') + '</div>'
+        : '';
+      el('handoffRelated').querySelectorAll('.handoff-rel').forEach(function (b) {
+        b.addEventListener('click', function () { location.hash = '#/play/' + b.dataset.id; });
+      });
+      el('handoffLayer').hidden = false; document.body.style.overflow = 'hidden';
+      AdSlots.renderAll();
+    }
+    function go() {
+      if (!activeGame) return;
+      Tracker.push('external_jump', { game_id: activeGame.id, dwell_sec: Math.round((Date.now() - entered) / 1000) });
+      Tracker.push('outbound_click', { game_id: activeGame.id, target: 'handoff' });
+      window.open(safeUrl(activeGame.playUrl), '_blank', 'noopener');
+    }
+    function close() { activeGame = null; el('handoffLayer').hidden = true; document.body.style.overflow = ''; }
+    return { open: open, go: go, close: close };
+  })();
+
+  // ============ Drawer (favorites / history) ============
+  var Drawer = (function () {
+    function render() {
+      var body = el('drawerBody'), list = tab === 'fav' ? FavHist.favs() : FavHist.hist().map(function (h) { return h.id; });
+      if (!list.length) {
+        body.innerHTML = '<div class="drawer-empty"><div>🎮</div><p>' +
+          (tab === 'fav' ? '还没有收藏，去逛逛点个 ❤️ 吧' : '还没有游玩记录，去玩一局吧') + '</p>' +
+          '<button class="drawer-go-explore">去探索游戏 →</button></div>';
+        body.querySelector('.drawer-go-explore').addEventListener('click', function () { close(); el('explore').scrollIntoView({ behavior: 'smooth' }); });
+        el('drawerFoot').textContent = ''; return;
+      }
+      var cards = list.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
+      body.innerHTML = cards.map(function (g) {
+        return '<div class="drawer-item" data-id="' + g.id + '">' + imgTag(g) +
+          '<div class="drawer-item-info"><b>' + escapeAttr(g.name) + '</b><span>★ ' + stars(g.stars) + ' · ' + escapeAttr(g.category) + '</span></div>' +
+          '<button class="drawer-item-play" data-play="' + g.id + '">▶</button></div>';
+      }).join('');
+      bindCoverErrors(body);
+      body.querySelectorAll('.drawer-item').forEach(function (it) {
+        it.addEventListener('click', function (e) {
+          if (e.target.closest('.drawer-item-play')) return;
+          close(); openModal(+it.dataset.id);
+        });
+      });
+      body.querySelectorAll('.drawer-item-play').forEach(function (b) {
+        b.addEventListener('click', function (e) { e.stopPropagation(); close(); playGame(+b.dataset.play); });
+      });
+      el('drawerFoot').textContent = tab === 'hist' ? '仅显示最近 ' + cards.length + ' 款' : '已收藏 ' + cards.length + ' 款';
+    }
+    function open(which) { tab = which || 'fav'; el('drawerOverlay').hidden = false; document.body.style.overflow = 'hidden';
+      el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); }); render(); }
+    function close() { el('drawerOverlay').hidden = true; document.body.style.overflow = ''; }
+    return { open: open, close: close };
+  })();
+
+  // ============ Router / game entry ============
+  // Single source of game_click (the "play" intent = 承接率 denominator).
+  // Guard is per action-chain (route transition), not a time window, so playing the
+  // same game twice still yields two clicks (PM ruling: no 1.5s dedup here).
+  var clickInFlight = false;
+  function playGame(id) {
+    var g = FavHist.byId(id); if (!g || !g.playUrl) { toast('这款游戏暂无在线地址'); return; }
+    if (clickInFlight) return;
+    clickInFlight = true;
+    setTimeout(function () { clickInFlight = false; }, 600);  // covers the route flip only
+    Tracker.push('game_click', { game_id: g.id, entry: 'play', embed: g.embed ? 'allow' : 'unknown', category: g.category });
+    if (g.embed) { location.hash = '#/play/' + g.id; }
+    else { location.hash = '#/go/' + g.id; }
+  }
+  function route() {
+    var h = location.hash || '';
+    var m;
+    if ((m = h.match(/^#\/play\/(\d+)$/))) { closeModal(); Handoff.close(); Player.openById && Player.openById(+m[1]); return; }
+    if ((m = h.match(/^#\/go\/(\d+)$/))) { Player.end(); closeModal(); var g = FavHist.byId(+m[1]); if (g) Handoff.open(g); return; }
+    // no game route: close layers if open
+    if (!el('playerLayer').hidden) Player.end();
+    if (!el('handoffLayer').hidden) Handoff.close();
+  }
+  // expose a resolver for Player.open via id (wired after init)
+  Player.openById = function (id) { var g = FavHist.byId(id); if (g) Player.open(g); else { location.hash = ''; } };
 
   function toast(msg) {
-    var t = el('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._t);
-    t._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    var t = el('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function updateFavCount() {
+    var n = FavHist.favs().length, b = el('favCount');
+    if (b) b.textContent = n ? (n > 99 ? '99+' : n) : '';
   }
 
-  // ---- init ----
-  function init() {
-    if (!GAMES.length) {
-      el('gameGrid').innerHTML = '<div class="empty"><h3>数据尚未就绪</h3><p>请先运行采集脚本生成 data/games.js</p></div>';
+  // ============ DataLoader (R-07): lazy-load extra catalog ============
+  var DataLoader = (function () {
+    var loading = false;
+    function ensureFull(cb) {
+      if (!EXTRA.length || loading || ALL.length > GAMES.length) { cb && cb(); return; }
+      loading = true;
+      var s = document.createElement('script'); s.src = 'data/games-extra.js';
+      s.onload = function () {
+        var ex = window.GAMES_EXTRA || [];
+        var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
+        ex.forEach(function (g) { if (!ids[g.id]) ALL.push(g); });
+        loading = false; cb && cb();
+      };
+      s.onerror = function () { loading = false; cb && cb(); };
+      document.head.appendChild(s);
     }
+    return { ensureFull: ensureFull };
+  })();
 
-    // stats
-    var cats = {}, engines = {}, playable = 0;
-    var latest = '';
+  // ============ init ============
+  function init() {
+    if (!GAMES.length) el('gameGrid').innerHTML = '<div class="empty"><h3>数据尚未就绪</h3><p>请先运行数据脚本生成 data/games.js</p></div>';
+
+    // stats (real numbers, R-11)
+    var cats = {}, engines = {}, playable = 0, latest = '';
     GAMES.forEach(function (g) {
-      cats[g.category] = (cats[g.category] || 0) + 1;
-      engines[g.engine] = 1;
-      if (g.playUrl) playable++;
-      if (g.updated > latest) latest = g.updated;
+      cats[g.category] = (cats[g.category] || 0) + 1; if (g.engine) engines[g.engine] = 1;
+      if (g.playUrl) playable++; if (g.updated > latest) latest = g.updated;
     });
-    el('statGames').textContent = GAMES.length.toLocaleString();
+    el('statGames').textContent = (window.__TOTAL__ || GAMES.length).toLocaleString();
+    var allPlayable = window.__PLAYABLE__ || playable;
     el('statCats').textContent = Object.keys(cats).length;
-    el('statPlayable').textContent = playable.toLocaleString();
+    el('statPlayable').textContent = allPlayable.toLocaleString();
     el('statUpdated').textContent = latest ? latest.slice(0, 7) : '—';
+    if (el('heroCount')) el('heroCount').textContent = (window.__TOTAL__ || GAMES.length).toLocaleString();
 
     // engine filter options
-    var sortedEngines = Object.keys(engines).sort();
     var engSel = el('engineFilter');
-    sortedEngines.forEach(function (e) {
+    Object.keys(engines).sort().forEach(function (e) {
       var o = document.createElement('option'); o.value = e; o.textContent = e; engSel.appendChild(o);
     });
 
@@ -217,16 +677,15 @@
     el('catGrid').innerHTML = catOrder.map(function (c) {
       var m = CAT_META[c];
       return '<div class="cat-card" style="--c:' + m.color + '" data-cat="' + c + '">' +
-        '<div class="cat-ico">' + m.icon + '</div>' +
-        '<div><div class="cat-name">' + c + '</div><div class="cat-count">' + cats[c] + ' 款游戏</div></div></div>';
+        '<div class="cat-ico">' + m.icon + '</div><div><div class="cat-name">' + c + '</div>' +
+        '<div class="cat-count">' + cats[c].toLocaleString() + ' 款游戏</div></div></div>';
     }).join('');
     el('catGrid').querySelectorAll('.cat-card').forEach(function (c) {
       c.addEventListener('click', function () {
-        state.cat = c.dataset.cat;
-        state.shown = PAGE_SIZE;
+        state.cat = c.dataset.cat; state.shown = PAGE_SIZE;
         document.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('active', x.dataset.cat === state.cat); });
-        renderGrid();
-        document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+        renderGrid(); el('explore').scrollIntoView({ behavior: 'smooth' });
+        Tracker.push('filter_change', { filter_type: 'cat', value: state.cat });
       });
     });
 
@@ -238,72 +697,137 @@
       b.addEventListener('click', function () {
         state.cat = c; state.shown = PAGE_SIZE;
         document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        renderGrid();
+        b.classList.add('active'); renderGrid();
+        Tracker.push('filter_change', { filter_type: 'cat', value: c });
       });
       chipWrap.appendChild(b);
     });
 
     // trending
-    var top = GAMES.slice().sort(function (a, b) { return b.stars - a.stars; }).slice(0, 5);
+    var top = GAMES.slice().sort(function (a, b) { return (b.stars || 0) - (a.stars || 0); }).slice(0, 5);
     el('trendRow').innerHTML = top.map(function (g, i) {
-      return '<div class="trend-card" data-id="' + g.id + '">' +
-        '<span class="trend-rank">' + (i + 1) + '</span>' + imgTag(g) +
+      return '<div class="trend-card" data-id="' + g.id + '"><span class="trend-rank">' + (i + 1) + '</span>' + imgTag(g) +
         '<div class="trend-overlay"><h4>' + escapeAttr(g.name) + '</h4>' +
         '<div class="t-meta"><span>★ ' + stars(g.stars) + '</span><span>· ' + escapeAttr(g.category) + '</span></div></div></div>';
     }).join('');
+    bindCoverErrors(el('trendRow'));
     el('trendRow').querySelectorAll('.trend-card').forEach(function (c) {
       c.addEventListener('click', function () { openModal(+c.dataset.id); });
     });
 
     renderGrid();
+    Ops.load();
+    AdSlots.load(function () { AdSlots.renderAll(); });
+    updateFavCount();
 
     // events
-    el('loadMore').addEventListener('click', function () { state.shown += PAGE_SIZE; renderGrid(); });
-    engSel.addEventListener('change', function () { state.engine = engSel.value; state.shown = PAGE_SIZE; renderGrid(); });
-    el('sortFilter').addEventListener('change', function () { state.sort = el('sortFilter').value; state.shown = PAGE_SIZE; renderGrid(); });
+    el('loadMore').addEventListener('click', function () {
+      state.shown += PAGE_SIZE;
+      DataLoader.ensureFull(function () { renderGrid(); });
+      renderGrid();
+    });
+    engSel.addEventListener('change', function () { state.engine = engSel.value; state.shown = PAGE_SIZE; renderGrid(); Tracker.push('filter_change', { filter_type: 'engine', value: state.engine }); });
+    el('sortFilter').addEventListener('change', function () { state.sort = el('sortFilter').value; state.shown = PAGE_SIZE; renderGrid(); Tracker.push('filter_change', { filter_type: 'sort', value: state.sort }); });
     el('playableOnly').addEventListener('change', function () { state.playableOnly = el('playableOnly').checked; state.shown = PAGE_SIZE; renderGrid(); });
 
     function doSearch(v) {
       state.query = v; state.shown = PAGE_SIZE; renderGrid();
-      document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+      el('explore').scrollIntoView({ behavior: 'smooth' });
+      Tracker.push('search', { keyword: v, result_count: filtered().length });
     }
     el('heroSearchBtn').addEventListener('click', function () { doSearch(el('heroSearch').value); });
     el('heroSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(el('heroSearch').value); });
     var inlineT;
     el('inlineSearch').addEventListener('input', function () {
-      clearTimeout(inlineT);
-      var v = el('inlineSearch').value;
+      clearTimeout(inlineT); var v = el('inlineSearch').value;
       inlineT = setTimeout(function () { state.query = v; state.shown = PAGE_SIZE; renderGrid(); }, 180);
     });
 
     el('randomBtn').addEventListener('click', function () {
-      var pool = filtered().length ? filtered() : GAMES;
+      var pool = filtered().length ? filtered() : ALL;
       var pick = pool[Math.floor(Math.random() * pool.length)];
       if (pick) { toast('🎲 手气不错：' + pick.name); openModal(pick.id); }
     });
 
+    // modal events
     el('modalClose') && el('modalClose').addEventListener('click', closeModal);
     document.querySelector('.modal-close').addEventListener('click', closeModal);
     el('modalOverlay').addEventListener('click', function (e) { if (e.target === el('modalOverlay')) closeModal(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    el('modalPlay').addEventListener('click', function () { if (currentGame && !this.disabled) playGame(currentGame.id); });
+    el('modalFav').addEventListener('click', function () {
+      if (!currentGame) return;
+      var added = FavHist.toggleFav(currentGame.id);
+      if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
+      syncModalFav(); updateFavCount(); toast(added ? '❤️ 已收藏' : '已取消收藏');
+    });
 
-    // ---- deep links: ?g=<id> opens a game, ?s=<term> pre-runs a search ----
+    // player events
+    el('playerBack').addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '', route()); });
+    el('playerClose').addEventListener('click', function () { location.hash = ''; route(); });
+    el('playerNewTab').addEventListener('click', Player.newTab);
+    el('playerFav').addEventListener('click', function () {
+      if (!Player.active) return;
+      var added = FavHist.toggleFav(Player.active.id);
+      if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
+      this.textContent = added ? '❤️' : '🤍'; updateFavCount(); toast(added ? '❤️ 已收藏' : '已取消收藏');
+    });
+    el('playerHelp').addEventListener('click', function () { if (Player.active) { var g = Player.active; Player.end(); location.hash = '#/go/' + g.id; } });
+    var deadBtn = el('playerDead');
+    if (deadBtn) deadBtn.addEventListener('click', Player.reportDead);
+
+    // handoff events
+    el('handoffGo').addEventListener('click', Handoff.go);
+    el('handoffBack').addEventListener('click', function () { location.hash = ''; route(); el('explore').scrollIntoView({ behavior: 'smooth' }); });
+
+    // drawer events
+    el('favBtn').addEventListener('click', function () { Drawer.open('fav'); });
+    el('historyBtn').addEventListener('click', function () { Drawer.open('hist'); });
+    el('drawerClose').addEventListener('click', Drawer.close);
+    el('drawerOverlay').addEventListener('click', function (e) { if (e.target === el('drawerOverlay')) Drawer.close(); });
+    el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) {
+      t.addEventListener('click', function () {
+        tab = t.dataset.tab;
+        el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (x) { x.classList.toggle('active', x === t); });
+        // use closure variable
+        Drawer.open(tab);
+      });
+    });
+
+    // legal (privacy policy) — footer link injected
+    var legalLink = document.createElement('a');
+    legalLink.href = '#'; legalLink.textContent = '隐私政策'; legalLink.className = 'footer-link';
+    legalLink.addEventListener('click', function (e) { e.preventDefault(); el('legalOverlay').hidden = false; document.body.style.overflow = 'hidden'; });
+    var footerMeta = document.querySelector('.footer-meta');
+    if (footerMeta) { footerMeta.appendChild(document.createTextNode(' · ')); footerMeta.appendChild(legalLink); }
+    el('legalClose').addEventListener('click', function () { el('legalOverlay').hidden = true; document.body.style.overflow = ''; });
+    el('legalOverlay').addEventListener('click', function (e) { if (e.target === el('legalOverlay')) { el('legalOverlay').hidden = true; document.body.style.overflow = ''; } });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      closeModal(); Drawer.close();
+      if (!el('playerLayer').hidden) { location.hash = ''; route(); }
+      if (!el('handoffLayer').hidden) { location.hash = ''; route(); }
+      if (!el('legalOverlay').hidden) el('legalOverlay').hidden = true;
+    });
+
+    // deep links (legacy ?g / ?s, plus ?play) + hash route
     try {
       var params = new URLSearchParams(window.location.search);
       var gParam = params.get('g');
-      if (gParam) {
-        var target = GAMES.find(function (x) { return x.id === +gParam; });
-        if (target) openModal(target.id);
-      }
+      if (gParam) { var target = FavHist.byId(+gParam); if (target) openModal(target.id); }
       var sParam = params.get('s');
-      if (sParam) {
-        el('heroSearch').value = sParam;
-        el('inlineSearch').value = sParam;
-        doSearch(sParam);
-      }
-    } catch (e) { /* deep link is best-effort */ }
+      if (sParam) { el('heroSearch').value = sParam; el('inlineSearch').value = sParam; doSearch(sParam); }
+      var playParam = params.get('play');
+      if (playParam && !location.hash) location.hash = '#/play/' + (+playParam || 0);
+    } catch (e) { /* best-effort */ }
+    window.addEventListener('hashchange', route);
+    route();
+
+    Tracker.push('page_view', { source: location.hash ? 'deeplink' : 'direct' });
   }
+
+  // drawer tab variable (shared with Drawer.open)
+  var tab = 'fav';
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

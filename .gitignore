@@ -1,6 +1,18 @@
+# ---- generated / large data ----
+# 12MB raw collector output
 data/games.full.json
+# 7MB cleaned intermediate; rebuild with: python3 scripts/clean_data.py
 data/games.json
+# 11MB pre-clean backup, kept locally only
+data/games.prefilter.bak.json
 data/collect.stats.json
 data/shot.log
 scripts/shot_test.py
+
+# ---- local tooling / secrets ----
 .wrangler/
+.env
+.env.*
+*.pem
+node_modules/
+.DS_Store

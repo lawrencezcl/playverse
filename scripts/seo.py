@@ -220,18 +220,18 @@ h1{font-size:38px;margin:24px 0 8px}.tags span{display:inline-block;background:#
 footer{border-top:1px solid #22243a;padding:26px 0;color:#6f7796;font-size:13px;text-align:center}
 """
 
-def game_pages(games, top_n=200):
+def game_pages(games, top_n=600):
     os.makedirs(os.path.join(ROOT, "games"), exist_ok=True)
     top = sorted(games, key=lambda x: -x["stars"])[:top_n]
     urls = []
     for g in top:
         name = g["name"]
         title = "%s - 免费在线玩 | threejsgame.com" % name
-        description = "%s。%s 分类，%s 引擎，GitHub %s 星标，开源免费，浏览器即点即玩。" % (
-            desc_of(g), g["category"], g["engine"], stars_fmt(g["stars"]))
-        play_btn = ('<a class="btn btn-play" href="%s" target="_blank" rel="noopener">▶ 立即在线玩</a>'
-                    % esc(g["playUrl"])) if g.get("playUrl") else \
-                   ('<a class="btn btn-play" href="%s/?g=%s">▶ 在站内打开</a>' % (SITE, g["id"]))
+        _d0 = g.get("curated_desc") or desc_of(g)
+        description = "%s %s 分类，%s 引擎，GitHub %s 星标，开源免费，浏览器即点即玩。" % (
+            _d0, g["category"], g["engine"], stars_fmt(g["stars"]))
+        # R-01: always route in-site first (iframe or handoff), never jump straight out.
+        play_btn = '<a class="btn btn-play" href="%s/?g=%s">▶ 在站内开始游戏</a>' % (SITE, g["id"])
         tags = '<span>%s</span><span>%s</span><span>%s</span>%s' % (
             esc(g["category"]), esc(g["engine"]), esc(g["language"] or "JavaScript"),
             ('<span>%s</span>' % esc(g["license"])) if g.get("license") and g["license"] != "NOASSERTION" else "")
@@ -347,7 +347,7 @@ def main():
     make_favicon()
     robots()
     cat_urls = category_pages(games)
-    game_urls, top = game_pages(games, top_n=200)
+    game_urls, top = game_pages(games, top_n=600)
     sitemap(cat_urls + game_urls)
     inject_index(games, top)
     print("SEO generation complete.")

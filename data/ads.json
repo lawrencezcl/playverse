@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "enabled": false,
+  "publisherId": "",
+  "slots": {
+    "top": {
+      "label": "广告",
+      "fallback": {
+        "title": "本周精选",
+        "subtitle": "编辑精选，值得一看",
+        "link": "#ops-weeklyPick"
+      }
+    },
+    "feed": {
+      "label": "广告",
+      "fallback": {
+        "title": "发现更多好游戏",
+        "subtitle": "逛逛全部游戏库",
+        "link": "#explore"
+      }
+    },
+    "player": {
+      "label": "广告",
+      "fallback": {
+        "title": "喜欢这款游戏？",
+        "subtitle": "收藏它，下次接着玩",
+        "link": "#favorites"
+      }
+    }
+  }
+}
