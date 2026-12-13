@@ -464,3 +464,94 @@ section{padding:66px 0}
   .ad-fallback{flex-wrap:wrap;gap:8px;padding:12px 14px}
   .ad-fallback b{font-size:13px}
 }
+
+/* ============================================================
+   Quick play rail — games visible right below the hero.
+   Mobile users were landing on a full screen of marketing copy
+   with zero games in sight; this rail puts covers above the fold.
+   ============================================================ */
+.quick-section{padding:6px 0 8px;position:relative}
+.quick-section .section-head{margin-bottom:14px}
+.bolt{color:#ffd54a;filter:drop-shadow(0 0 10px rgba(255,213,74,.45))}
+.quick-rail{
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
+}
+.quick-rail::-webkit-scrollbar{display:none}
+.quick-rail-inner{display:flex;gap:14px;padding:4px 24px 16px;width:max-content}
+.quick-card{flex:0 0 248px;scroll-snap-align:start;cursor:pointer;transition:transform .22s ease}
+.quick-card:hover{transform:translateY(-4px)}
+.quick-cover{
+  position:relative;aspect-ratio:1.45;border-radius:14px;overflow:hidden;
+  background:var(--surface-2);border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(0,0,0,.42);
+}
+.quick-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.quick-card:hover .quick-cover img{transform:scale(1.05)}
+.quick-cover::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,8,16,0) 42%,rgba(6,8,16,.78) 100%);
+}
+.quick-badge{
+  position:absolute;left:10px;bottom:10px;z-index:2;
+  font-size:11px;font-weight:700;letter-spacing:.3px;padding:4px 9px;border-radius:999px;
+  background:rgba(0,224,198,.14);color:#7dfff0;border:1px solid rgba(0,224,198,.42);
+  backdrop-filter:blur(6px);
+}
+.quick-meta{padding:9px 2px 0}
+.quick-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+@media (max-width:720px){
+  /* Hero was eating the entire first screen on phones. Tighten it so the
+     quick-play rail (and real game covers) land above the fold. */
+  .hero{padding:26px 0 22px}
+  .hero-kicker{font-size:10.5px;letter-spacing:1.8px;margin-bottom:10px}
+  .hero-title{font-size:33px;line-height:1.12}
+  .hero-sub{margin-top:11px;font-size:13.5px;line-height:1.65}
+  .hero-search{margin-top:14px}
+  .hero-stats{margin-top:16px;gap:14px}
+  .hero-stats .stat b{font-size:19px}
+  .hero-stats .stat span{font-size:10.5px}
+  .quick-rail-inner{padding:4px 16px 14px;gap:11px}
+  .quick-card{flex:0 0 70vw;max-width:280px}
+  .quick-name{font-size:13.5px}
+}
+
+/* ============================================================
+   Card visual refresh — bigger covers, fewer columns, cinematic
+   gradient so raw game screenshots read as "arcade cabinets"
+   instead of a wall of repo thumbnails.
+   ============================================================ */
+.game-grid{grid-template-columns:repeat(4,1fr);gap:20px}
+.game-card{border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.card-cover{aspect-ratio:1.5}
+.card-cover::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(6,8,16,.28) 0%,rgba(6,8,16,0) 34%,rgba(6,8,16,0) 62%,rgba(6,8,16,.55) 100%);
+}
+.card-cover img{filter:saturate(1.06) contrast(1.03)}
+.game-card:hover .card-cover img{filter:saturate(1.14) contrast(1.06)}
+.cover-badge,.play-badge,.card-fav{z-index:2}
+.card-body{padding:12px 14px 14px;gap:5px}
+.card-title{font-size:14.5px}
+
+@media (max-width:1180px){
+  .game-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:720px){
+  .game-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .card-body{padding:10px 11px 11px;gap:4px}
+  .card-title{font-size:13px}
+  .card-desc{font-size:11px;height:30px;-webkit-line-clamp:2}
+  .card-foot{padding-top:6px}
+  .card-cat,.card-stars{font-size:10.5px}
+}
+
+/* card taxonomy row: category + engine, replaces the template-generated blurb */
+.card-eng{
+  font-size:10.5px;color:var(--muted);padding:2px 8px;border:1px solid var(--line);
+  border-radius:999px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-cat{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:rgba(124,92,255,.14);color:#b9a7ff;border:1px solid rgba(124,92,255,.28)}

@@ -97,11 +97,13 @@ check("total > 12000", (total or 0) > 12000, str(total))
 check("playable > 0", (playable or 0) > 0, str(playable))
 print(f"       total={total} playable={playable} core_gzip={gz:,}B")
 
-# 4. lazy extra payload
-print("[4] lazy extra payload")
-st, h, body = get("/data/games-extra.js")
-check("GET /data/games-extra.js = 200", st == 200, str(st))
-check("extra > 1MB", len(body) > 1_000_000, f"{len(body):,}B")
+# 4. lazy tail payload (chunked — see build_dist.sh)
+print("[4] lazy tail chunks")
+st, h, body = get("/data/extra/chunk-01.js")
+check("GET /data/extra/chunk-01.js = 200", st == 200, str(st))
+check("chunk-01 carries games", b"__EXTRA_CHUNK__" in body, f"{len(body):,}B")
+st2, _, _ = get("/data/extra/chunk-99.js")
+check("missing chunk 404s (stops the loader)", st2 == 404, str(st2))
 
 # 5. ops / ads config
 print("[5] ops & ads")

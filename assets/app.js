@@ -3,8 +3,7 @@
   'use strict';
 
   var GAMES = (window.GAMES_DATA || []);   // CORE: premium playable (first paint)
-  var EXTRA = (window.GAMES_EXTRA || []);  // EXTRA: rest of catalog (lazy)
-  var ALL = GAMES.slice();                 // working set, grows when EXTRA is loaded
+  var ALL = GAMES.slice();                 // working set, grows as tail chunks load
   var PAGE_SIZE = 30;
 
   // ---- event dictionary (R-06): 18 events, PM v1.2 final. Keys are stable contract.
@@ -258,14 +257,18 @@
 
   function cardHTML(g) {
     var badge = g.playUrl ? '<span class="play-badge">▶ 可玩</span>' : '';
+    // NOTE: the old card printed `curated_desc`, which is template-assembled from
+    // GitHub topics ("《X》是一款围绕「a、b、c」主题...") -- credible in bulk, but on a
+    // shop card it reads like machine output and eats a third of the artwork.
+    // Cards now carry name + taxonomy only; the long copy lives in the modal.
+    var eng = g.engine ? '<span class="card-eng">' + escapeAttr(g.engine) + '</span>' : '';
     return '<article class="game-card" data-id="' + g.id + '">' +
       '<div class="card-cover">' + imgTag(g) +
       '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + '</div>' +
       '<div class="card-body">' +
       '<div class="card-title">' + escapeAttr(g.name) + '</div>' +
-      '<div class="card-desc">' + escapeAttr(g.desc || g.fullName) + '</div>' +
-      '<div class="card-foot"><span class="card-cat">' + escapeAttr(g.category) + '</span>' +
-      '<span class="card-stars">⭐ ' + stars(g.stars) + '</span></div></div></article>';
+      '<div class="card-foot"><span class="card-cat">' + escapeAttr(g.category) + '</span>' + eng + '</div>' +
+      '</div></article>';
   }
 
   function renderGrid() {
@@ -279,7 +282,10 @@
       grid.innerHTML = html.join('');
     }
     bindCoverErrors(grid);
-    el('resultCount').textContent = list.length.toLocaleString();
+    // Unfiltered view states the real catalogue size up front (the rest streams in
+    // as you scroll); a filtered view states exactly what matched.
+    var unfiltered = state.cat === '全部' && state.engine === '全部' && !state.query.trim() && !state.playableOnly;
+    el('resultCount').textContent = (unfiltered ? (window.__TOTAL__ || list.length) : list.length).toLocaleString();
     var lbl = [];
     if (state.cat !== '全部') lbl.push(state.cat);
     if (state.engine !== '全部') lbl.push(state.engine);
@@ -634,23 +640,36 @@
     if (b) b.textContent = n ? (n > 99 ? '99+' : n) : '';
   }
 
-  // ============ DataLoader (R-07): lazy-load extra catalog ============
+  // ============ DataLoader (R-07): lazy-load extra catalogue in chunks ============
+  // Was one 6.3 MB games-extra.js fetched only when the user clicked "load more",
+  // which meant the site advertised 12,749 games but a visitor could realistically
+  // browse 600. Now the tail is split into ~2000-game chunks (see build_dist.sh)
+  // and pulled in as the user scrolls, so the whole catalogue is reachable.
   var DataLoader = (function () {
-    var loading = false;
-    function ensureFull(cb) {
-      if (!EXTRA.length || loading || ALL.length > GAMES.length) { cb && cb(); return; }
+    var loaded = 0, loading = false, exhausted = false;
+    function loadNext(cb) {
+      if (loading || exhausted) { cb && cb(); return; }
       loading = true;
-      var s = document.createElement('script'); s.src = 'data/games-extra.js';
+      var n = loaded + 1;
+      var name = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js';
+      var s = document.createElement('script');
+      s.src = name;
       s.onload = function () {
-        var ex = window.GAMES_EXTRA || [];
-        var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
-        ex.forEach(function (g) { if (!ids[g.id]) ALL.push(g); });
+        var chunk = window.__EXTRA_CHUNK__ || {};
+        if (chunk.i === n && chunk.games && chunk.games.length) {
+          var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
+          chunk.games.forEach(function (g) { if (!ids[g.id]) ALL.push(g); });
+          loaded = n;
+        } else {
+          exhausted = true;
+        }
         loading = false; cb && cb();
       };
-      s.onerror = function () { loading = false; cb && cb(); };
+      s.onerror = function () { loading = false; exhausted = true; cb && cb(); };
       document.head.appendChild(s);
     }
-    return { ensureFull: ensureFull };
+    function hasMore() { return !exhausted; }
+    return { loadNext: loadNext, hasMore: hasMore, loaded: function () { return loaded; } };
   })();
 
   // ============ init ============
@@ -676,14 +695,17 @@
       var o = document.createElement('option'); o.value = e; o.textContent = e; engSel.appendChild(o);
     });
 
-    // category cards
+    // category cards — counts come from the WHOLE catalogue, not the 600-entry
+    // first-paint slice, otherwise the tiles contradict the headline total
+    var catCountsAll = window.__CAT_COUNTS__ || null;
     var catOrder = Object.keys(CAT_META).filter(function (c) { return cats[c]; });
-    catOrder.sort(function (a, b) { return cats[b] - cats[a]; });
+    catOrder.sort(function (a, b) { return (catCountsAll ? (catCountsAll[b] || 0) - (catCountsAll[a] || 0) : cats[b] - cats[a]); });
     el('catGrid').innerHTML = catOrder.map(function (c) {
       var m = CAT_META[c];
+      var n = catCountsAll ? (catCountsAll[c] || 0) : cats[c];
       return '<div class="cat-card" style="--c:' + m.color + '" data-cat="' + c + '">' +
         '<div class="cat-ico">' + m.icon + '</div><div><div class="cat-name">' + c + '</div>' +
-        '<div class="cat-count">' + cats[c].toLocaleString() + ' 款游戏</div></div></div>';
+        '<div class="cat-count">' + n.toLocaleString() + ' 款游戏</div></div></div>';
     }).join('');
     el('catGrid').querySelectorAll('.cat-card').forEach(function (c) {
       c.addEventListener('click', function () {
@@ -720,6 +742,51 @@
       c.addEventListener('click', function () { openModal(+c.dataset.id); });
     });
 
+    // ---- quick play rail: games visible right below the hero (mobile above-the-fold) ----
+    // Ordered by cover "pop" score (scripts/score_covers.py) blended with stars,
+    // not by stars alone -- a famous game whose board is a flat beige grid should
+    // not occupy the first slot on a phone.
+    (function quickRail() {
+      var wrap = el('quickRailInner'); if (!wrap) return;
+      var CFS = window.__COVER_SCORES__ || {};
+      var maxStars = 1;
+      GAMES.forEach(function (g) { if ((g.stars || 0) > maxStars) maxStars = g.stars; });
+      function pop(g) {
+        var s = CFS[String(g.id)];
+        var visual = (typeof s === 'number') ? s / 100 : 0.42;   // median fallback
+        var fame = Math.min((g.stars || 0) / maxStars, 1);
+        return visual * 0.72 + fame * 0.28;
+      }
+      var pool = GAMES.filter(function (g) { return g.playUrl && g.embed === 1 && g.cover; })
+        .sort(function (a, b) { return pop(b) - pop(a); });
+      if (pool.length < 6) pool = GAMES.filter(function (g) { return g.playUrl; })
+        .sort(function (a, b) { return pop(b) - pop(a); });
+      // one per category first (variety), then backfill by score
+      var seen = {}, pick = [];
+      pool.forEach(function (g) {
+        if (pick.length >= 14) return;
+        if (seen[g.category]) return;
+        seen[g.category] = 1; pick.push(g);
+      });
+      pool.forEach(function (g) {
+        if (pick.length >= 14) return;
+        if (pick.indexOf(g) === -1) pick.push(g);
+      });
+      wrap.innerHTML = pick.slice(0, 14).map(function (g) {
+        return '<article class="quick-card" data-id="' + g.id + '">' +
+          '<div class="quick-cover">' + imgTag(g) +
+          '<span class="quick-badge">▶ 即点即玩</span>' +
+          '</div>' +
+          '<div class="quick-meta"><div class="quick-name">' + escapeAttr(g.name) + '</div>' +
+          '<div class="quick-sub">' + escapeAttr(g.category) + ' · ★ ' + stars(g.stars) + '</div></div>' +
+          '</article>';
+      }).join('');
+      bindCoverErrors(wrap);
+      wrap.querySelectorAll('.quick-card').forEach(function (c) {
+        c.addEventListener('click', function () { openModal(+c.dataset.id); });
+      });
+    })();
+
     renderGrid();
     Ops.load();
     AdSlots.load(function () { AdSlots.renderAll(); });
@@ -728,9 +795,20 @@
     // events
     el('loadMore').addEventListener('click', function () {
       state.shown += PAGE_SIZE;
-      DataLoader.ensureFull(function () { renderGrid(); });
+      DataLoader.loadNext(function () { renderGrid(); });
       renderGrid();
     });
+    // pull the next chunk automatically as the end of the grid approaches
+    if ('IntersectionObserver' in window) {
+      var moreIO = new IntersectionObserver(function (ents) {
+        ents.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          if (state.shown >= filtered().length) return;   // nothing left to reveal
+          el('loadMore').click();
+        });
+      }, { rootMargin: '700px 0px' });
+      moreIO.observe(el('loadMore'));
+    }
     engSel.addEventListener('change', function () { state.engine = engSel.value; state.shown = PAGE_SIZE; renderGrid(); Tracker.push('filter_change', { filter_type: 'engine', value: state.engine }); });
     el('sortFilter').addEventListener('change', function () { state.sort = el('sortFilter').value; state.shown = PAGE_SIZE; renderGrid(); Tracker.push('filter_change', { filter_type: 'sort', value: state.sort }); });
     el('playableOnly').addEventListener('change', function () { state.playableOnly = el('playableOnly').checked; state.shown = PAGE_SIZE; renderGrid(); });

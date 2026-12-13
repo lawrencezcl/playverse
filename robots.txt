@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /api/
 
-# Site is fully crawlable except the analytics endpoints
+# Disallow nothing essential; site is fully crawlable
 Sitemap: https://threejsgame.com/sitemap.xml

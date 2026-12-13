@@ -67,6 +67,17 @@ EMBED_HOST_SUFFIXES = (
     "puzzlescript.net", "js13kgames.com", "kongregate.com",
 )
 
+# --- real per-host iframe verdicts (scripts/probe_embed.py) ---
+# Missing file is fine: the pipeline falls back to the whitelist above, so a
+# rebuild never depends on the network.
+PROBE_PATH = os.path.join(DATA, "embed_probe.json")
+EMBED_PROBE = {}
+if os.path.exists(PROBE_PATH):
+    try:
+        EMBED_PROBE = json.load(open(PROBE_PATH, encoding="utf-8"))
+    except Exception:
+        EMBED_PROBE = {}
+
 # --- category rebalance: pull obvious items out of "其他" into existing buckets ---
 #    (ordered; first match wins). Targets are existing CAT_META buckets in app.js.
 REBALANCE_RULES = [
@@ -111,14 +122,35 @@ def is_non_game(g):
 
 
 def is_embeddable(g):
-    """R-01: conservative iframe-friendliness heuristic from playUrl host."""
+    """R-01: iframe-friendliness, decided by a real HTTP probe when available.
+
+    The previous heuristic was a host whitelist, and it guessed wrong in both
+    directions on the live site: warriorjs.com / flexboxfroggy.com send no
+    framing headers at all (embeddable) yet were routed to the handoff page,
+    while play2048.co sends `frame-ancestors 'self'` (not embeddable at all).
+    scripts/probe_embed.py records the actual response headers per host into
+    data/embed_probe.json; that verdict wins. Unprobed hosts fall back to the
+    static whitelist.
+    """
     url = g.get("playUrl") or ""
     if not url:
         return False
     m = re.match(r"https?://([^/]+)", url, re.I)
     if not m:
         return False
-    host = m.group(1).lower().lstrip("www.")
+    host = m.group(1).lower()
+    if host.startswith("www."):
+        host = host[4:]
+
+    rec = EMBED_PROBE.get(host)
+    if rec is None:
+        for h, v in EMBED_PROBE.items():
+            if host.endswith("." + h):
+                rec = v
+                break
+    if rec is not None:
+        return rec.get("embed") == 1
+
     return any(host == s or host.endswith("." + s) for s in EMBED_HOST_SUFFIXES)
 
 
@@ -269,6 +301,32 @@ def main():
         f.write("window.__TOTAL__ = %d;\n" % total_all)
         f.write("window.__PLAYABLE__ = %d;\n" % playable_all)
         f.write("window.__CATS__ = %d;\n" % len(set(g.get("category") for g in deduped)))
+        # Whole-catalogue per-category counts. The category tiles used to compute
+        # from GAMES (the 600-entry core) and printed "171 款游戏" for 其他 while the
+        # site advertised 12,749 -- the numbers contradicted each other on screen.
+        cat_all = {}
+        for g in deduped:
+            c = g.get("category") or "其他"
+            cat_all[c] = cat_all.get(c, 0) + 1
+        f.write("window.__CAT_COUNTS__ = ")
+        json.dump(cat_all, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        f.write(";\n")
+        # per-cover "how much it pops" score (scripts/score_covers.py). The rail sorts
+        # by this instead of stars, so a screenshot that reads well wins the first slot
+        # over a famous game whose board is a flat beige grid.
+        scores_path = os.path.join(DATA, "cover_scores.json")
+        scores = {}
+        if os.path.exists(scores_path):
+            try:
+                scores = json.load(open(scores_path, encoding="utf-8"))
+            except Exception:
+                scores = {}
+        if scores:
+            core_ids = {str(g.get("id")) for g in core_s}
+            f.write("window.__COVER_SCORES__ = ")
+            json.dump({k: v for k, v in scores.items() if k in core_ids},
+                      f, ensure_ascii=False, separators=(",", ":"))
+            f.write(";\n")
         f.write("window.GAMES_DATA = ")
         json.dump(core_s, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")

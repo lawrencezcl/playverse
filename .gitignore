@@ -19,3 +19,6 @@ node_modules/
 # upload payload produced by scripts/build_dist.sh (never versioned)
 dist/
 
+
+# local-only helper (API push fallback when github.com:443 is unreachable)
+scripts/push_via_api.py
