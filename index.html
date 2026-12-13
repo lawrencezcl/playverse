@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PLAYVERSE · 免费开源 JS 小游戏宇宙</title>
+<meta name="description" content="收录全网 1000+ 款免费、开源、好玩的 JavaScript / HTML5 浏览器小游戏，按类型精选分类，即点即玩。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<!-- ===== Top bar ===== -->
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="topbar-tag">🎮 全网开源小游戏精选</span>
+    <span class="topbar-right">完全免费 · 开源收集 · 即点即玩</span>
+  </div>
+</div>
+
+<!-- ===== Header ===== -->
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="PLAYVERSE home">
+      <span class="brand-mark">▶</span>
+      <span class="brand-name">PLAY<span>VERSE</span></span>
+    </a>
+    <nav class="main-nav">
+      <a href="#explore" class="active">探索游戏</a>
+      <a href="#categories">分类</a>
+      <a href="#trending">热门榜</a>
+      <a href="#about">关于</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-random" id="randomBtn" title="随机开一局">🎲 手气不错</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="dot"></span> THE OPEN-SOURCE ARCADE</div>
+      <h1 class="hero-title">把整个互联网<br /><em>好玩的 JS 小游戏</em><br />装进一个网站</h1>
+      <p class="hero-sub">从 GitHub 开源项目到独立开发者作品，精选 <b>1000+</b> 款免费浏览器小游戏。按类型整理，点开就能玩，源码随便看。</p>
+      <div class="hero-search">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="heroSearch" placeholder="搜索游戏名、类型、技术栈…" autocomplete="off" />
+        <button id="heroSearchBtn">搜索</button>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><b id="statGames">—</b><span>收录游戏</span></div>
+        <div class="stat"><b id="statCats">—</b><span>游戏分类</span></div>
+        <div class="stat"><b id="statPlayable">—</b><span>可直接玩</span></div>
+        <div class="stat"><b id="statUpdated">—</b><span>最近更新</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-card art-card-1"><span>🕹️</span></div>
+      <div class="art-card art-card-2"><span>🧩</span></div>
+      <div class="art-card art-card-3"><span>🚀</span></div>
+      <div class="art-card art-card-4"><span>👾</span></div>
+      <div class="art-orbit"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Categories strip ===== -->
+<section class="cat-section" id="categories">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">按类型探索</h2>
+        <p class="section-desc">挑一个你今天的心情</p>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Trending row ===== -->
+<section class="trend-section" id="trending">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title"><span class="flame">🔥</span> 热门精选</h2>
+        <p class="section-desc">社区星标最高的作品</p>
+      </div>
+      <a href="#explore" class="see-all">查看全部 →</a>
+    </div>
+    <div class="trend-row" id="trendRow"></div>
+  </div>
+</section>
+
+<!-- ===== Explore / library ===== -->
+<section class="explore-section" id="explore">
+  <div class="wrap">
+    <div class="section-head explore-head">
+      <div>
+        <h2 class="section-title">全部游戏库</h2>
+        <p class="section-desc"><span id="resultCount">—</span> 款游戏，慢慢挑</p>
+      </div>
+      <div class="view-note" id="activeFilterLabel"></div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <button class="chip active" data-cat="全部">全部</button>
+        <!-- category chips injected -->
+      </div>
+      <div class="filter-right">
+        <label class="select-wrap">
+          <select id="engineFilter" aria-label="按技术筛选">
+            <option value="全部">全部引擎</option>
+          </select>
+        </label>
+        <label class="select-wrap">
+          <select id="sortFilter" aria-label="排序方式">
+            <option value="stars">★ 最热门</option>
+            <option value="updated">最近更新</option>
+            <option value="name">名称 A–Z</option>
+            <option value="random">随机打乱</option>
+          </select>
+        </label>
+        <label class="switch-wrap" title="只显示可直接在线玩的游戏">
+          <input type="checkbox" id="playableOnly" />
+          <span class="switch"></span>
+          <span class="switch-label">仅可玩</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="search-inline">
+      <span>⌕</span>
+      <input type="text" id="inlineSearch" placeholder="在当前结果中搜索…" />
+    </div>
+
+    <div class="game-grid" id="gameGrid"></div>
+    <div class="load-more-wrap">
+      <button class="load-more" id="loadMore">加载更多游戏</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== About ===== -->
+<section class="about-section" id="about">
+  <div class="wrap about-inner">
+    <div class="about-text">
+      <h2 class="section-title">关于 PLAYVERSE</h2>
+      <p>这是一个<strong>免费、开源、无广告</strong>的浏览器小游戏聚合站。我们从公开网络与 GitHub 上收集已经发布、可玩、有趣的 JavaScript / HTML5 游戏项目，按类型整理成一个统一入口。</p>
+      <p>每款游戏都保留原始出处与开源许可信息。点「开始游戏」前往作者提供的在线地址，点「查看源码」直达 GitHub 仓库——支持原作者，才是开源生态的正确打开方式。</p>
+      <div class="about-badges">
+        <span>⚖️ 尊重开源许可</span><span>🔓 完全免费</span><span>🌐 即点即玩</span>
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="about-card-top">数据来自</div>
+      <div class="about-card-logo">GitHub <span>opensource</span></div>
+      <p>全部条目源于公开搜索与 GitHub 开源仓库，经去重、分类与整理生成。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark small">▶</span> PLAYVERSE
+    </div>
+    <p>收录全网好玩的开源 JS 小游戏 · 数据仅供导航展示，游戏版权归各自作者所有</p>
+    <p class="footer-meta">Built for players & makers. 🧡</p>
+  </div>
+</footer>
+
+<!-- ===== Game detail modal ===== -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="游戏详情">
+    <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+    <div class="modal-cover" id="modalCover"></div>
+    <div class="modal-body">
+      <div class="modal-tags" id="modalTags"></div>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-actions">
+        <a class="btn-play" id="modalPlay" target="_blank" rel="noopener">▶ 开始游戏</a>
+        <a class="btn-code" id="modalCode" target="_blank" rel="noopener">‹/› 查看源码</a>
+      </div>
+      <p class="modal-note" id="modalNote"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data/games.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

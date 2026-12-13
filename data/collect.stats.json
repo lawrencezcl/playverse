@@ -1,0 +1,1255 @@
+{
+ "queries": [
+  [
+   "topic:javascript-game stars:>0",
+   1,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   2,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   3,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   4,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   5,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   6,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   7,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   8,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   9,
+   100
+  ],
+  [
+   "topic:javascript-game stars:>0",
+   10,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   1,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   2,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   3,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   4,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   5,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   6,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   7,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   8,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   9,
+   100
+  ],
+  [
+   "topic:html5-game stars:>0",
+   10,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   1,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   2,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   3,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   4,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   5,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   6,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   7,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   8,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   9,
+   100
+  ],
+  [
+   "topic:web-game stars:>0",
+   10,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   1,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   2,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   3,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   4,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   5,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   6,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   7,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   8,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   9,
+   100
+  ],
+  [
+   "topic:browser-game stars:>0",
+   10,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   1,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   2,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   3,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   4,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   5,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   6,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   7,
+   100
+  ],
+  [
+   "topic:canvas-game stars:>0",
+   8,
+   31
+  ],
+  [
+   "topic:js13kgames",
+   1,
+   100
+  ],
+  [
+   "topic:js13kgames",
+   2,
+   100
+  ],
+  [
+   "topic:js13kgames",
+   3,
+   100
+  ],
+  [
+   "topic:js13kgames",
+   4,
+   100
+  ],
+  [
+   "topic:js13kgames",
+   5,
+   96
+  ],
+  [
+   "topic:game language:javascript stars:>50",
+   1,
+   100
+  ],
+  [
+   "topic:game language:javascript stars:>50",
+   2,
+   100
+  ],
+  [
+   "topic:game language:javascript stars:>50",
+   3,
+   100
+  ],
+  [
+   "topic:game language:javascript stars:>50",
+   4,
+   88
+  ],
+  [
+   "topic:game language:typescript stars:>50",
+   1,
+   100
+  ],
+  [
+   "topic:game language:typescript stars:>50",
+   2,
+   100
+  ],
+  [
+   "topic:game language:typescript stars:>50",
+   3,
+   25
+  ],
+  [
+   "topic:2d-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:2d-game language:javascript",
+   7,
+   82
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   7,
+   100
+  ],
+  [
+   "topic:puzzle-game language:javascript",
+   8,
+   85
+  ],
+  [
+   "topic:platformer language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:platformer language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:platformer language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:platformer language:javascript",
+   4,
+   89
+  ],
+  [
+   "topic:roguelike language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:roguelike language:javascript",
+   7,
+   26
+  ],
+  [
+   "topic:retro-game",
+   1,
+   100
+  ],
+  [
+   "topic:retro-game",
+   2,
+   100
+  ],
+  [
+   "topic:retro-game",
+   3,
+   100
+  ],
+  [
+   "topic:retro-game",
+   4,
+   100
+  ],
+  [
+   "topic:retro-game",
+   5,
+   100
+  ],
+  [
+   "topic:retro-game",
+   6,
+   100
+  ],
+  [
+   "topic:retro-game",
+   7,
+   36
+  ],
+  [
+   "topic:arcade-game",
+   1,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   2,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   3,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   4,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   5,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   6,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   7,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   8,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   9,
+   100
+  ],
+  [
+   "topic:arcade-game",
+   10,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   1,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   2,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   3,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   4,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   5,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   6,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   7,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   8,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   9,
+   100
+  ],
+  [
+   "topic:threejs game in:description,topics",
+   10,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   1,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   2,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   3,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   4,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   5,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   6,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   7,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   8,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   9,
+   100
+  ],
+  [
+   "topic:webgl game in:description,topics",
+   10,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   1,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   2,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   3,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   4,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   5,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   6,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   7,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   8,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   9,
+   100
+  ],
+  [
+   "topic:phaser game in:description,topics",
+   10,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   1,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   2,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   3,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   4,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   5,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   6,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   7,
+   100
+  ],
+  [
+   "topic:pixijs game in:description,topics",
+   8,
+   24
+  ],
+  [
+   "game in:name language:javascript stars:>100",
+   1,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>100",
+   2,
+   79
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   1,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   2,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   3,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   4,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   5,
+   100
+  ],
+  [
+   "game in:name language:javascript stars:>20 pushed:>2021-01-01",
+   6,
+   70
+  ],
+  [
+   "topic:gamejam language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:gamejam language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:gamejam language:javascript",
+   3,
+   78
+  ],
+  [
+   "topic:incremental-game",
+   1,
+   100
+  ],
+  [
+   "topic:incremental-game",
+   2,
+   100
+  ],
+  [
+   "topic:incremental-game",
+   3,
+   100
+  ],
+  [
+   "topic:incremental-game",
+   4,
+   100
+  ],
+  [
+   "topic:incremental-game",
+   5,
+   100
+  ],
+  [
+   "topic:incremental-game",
+   6,
+   79
+  ],
+  [
+   "topic:text-adventure language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:text-adventure language:javascript",
+   2,
+   23
+  ],
+  [
+   "topic:visual-novel language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:visual-novel language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:visual-novel language:javascript",
+   3,
+   17
+  ],
+  [
+   "topic:chess language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   7,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   8,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   9,
+   100
+  ],
+  [
+   "topic:chess language:javascript",
+   10,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:snake language:javascript",
+   6,
+   28
+  ],
+  [
+   "topic:tetris language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:tetris language:javascript",
+   7,
+   14
+  ],
+  [
+   "topic:flappy-bird",
+   1,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   2,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   3,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   4,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   5,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   6,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   7,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   8,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   9,
+   100
+  ],
+  [
+   "topic:flappy-bird",
+   10,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   1,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   2,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   3,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   4,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   5,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   6,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   7,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   8,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   9,
+   100
+  ],
+  [
+   "topic:space-invaders",
+   10,
+   99
+  ],
+  [
+   "topic:breakout language:javascript",
+   1,
+   99
+  ],
+  [
+   "topic:simulation language:javascript stars:>50",
+   1,
+   85
+  ],
+  [
+   "topic:strategy-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:strategy-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:strategy-game language:javascript",
+   3,
+   86
+  ],
+  [
+   "topic:rpg language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   7,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   8,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   9,
+   100
+  ],
+  [
+   "topic:rpg language:javascript",
+   10,
+   10
+  ],
+  [
+   "topic:racing language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:racing language:javascript",
+   2,
+   62
+  ],
+  [
+   "topic:shooter language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:shooter language:javascript",
+   2,
+   82
+  ],
+  [
+   "topic:memory-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   7,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   8,
+   100
+  ],
+  [
+   "topic:memory-game language:javascript",
+   9,
+   6
+  ],
+  [
+   "topic:card-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   6,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   7,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   8,
+   100
+  ],
+  [
+   "topic:card-game language:javascript",
+   9,
+   64
+  ],
+  [
+   "topic:physics-game language:javascript",
+   1,
+   50
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   1,
+   100
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   2,
+   100
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   3,
+   100
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   4,
+   100
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   5,
+   100
+  ],
+  [
+   "topic:multiplayer-game language:javascript",
+   6,
+   51
+  ]
+ ],
+ "total": 18184
+}
