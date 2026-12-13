@@ -19,3 +19,10 @@ node_modules/
 # upload payload produced by scripts/build_dist.sh (never versioned)
 dist/
 
+
+# traffic reports: history is useful, the duplicate runs of the same minute are not
+reports/traffic-*.md
+reports/traffic_history.json
+
+# credentials: never in git
+.cf.env
