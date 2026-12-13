@@ -351,6 +351,41 @@ const names = evs => evs.map(e => e.e);
     await page.close();
   }
 
+  // ---------- T11: PWA (manifest + service worker + offline shell) ----------
+  {
+    const mres = await ctx.request.get(BASE + '/manifest.webmanifest');
+    const man = mres.ok() ? await mres.json() : {};
+    check('PWA manifest 可取且合法', mres.ok() && !!man.name && !!man.start_url,
+      `status=${mres.status()} name=${man.name || ''}`);
+    const sizes = (man.icons || []).map(i => i.sizes);
+    check('PWA 图标含 192/512', sizes.includes('192x192') && sizes.includes('512x512'), sizes.join(','));
+    check('PWA display=standalone', man.display === 'standalone', String(man.display));
+
+    const swres = await ctx.request.get(BASE + '/sw.js');
+    const swTxt = swres.ok() ? await swres.text() : '';
+    check('PWA sw.js 可取', swres.ok() && /addEventListener\('fetch'/.test(swTxt), `status=${swres.status()}`);
+
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'load' });
+    await sleep(1500);
+    const swState = await page.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return 'unsupported';
+      const reg = await navigator.serviceWorker.getRegistration();
+      return reg ? (reg.active ? 'active' : 'registered') : 'none';
+    });
+    check('PWA Service Worker 已注册', swState === 'active' || swState === 'registered', swState);
+
+    // offline: the shell must still render the catalogue
+    await ctx.setOffline(true);
+    await page.reload({ waitUntil: 'load' }).catch(() => {});
+    await sleep(1200);
+    const offlineCards = await page.locator('.game-card').count();
+    const offlineTitle = await page.title().catch(() => '');
+    check('PWA 离线仍能渲染目录', offlineCards > 10, `${offlineCards} 张卡片, title="${offlineTitle.slice(0, 24)}"`);
+    await ctx.setOffline(false);
+    await page.close();
+  }
+
   await browser.close();
 
   const failed = results.filter(r => !r.pass);

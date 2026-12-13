@@ -10,6 +10,7 @@ rm -rf dist
 mkdir -p dist/data dist/data/extra
 
 cp index.html 404.html robots.txt sitemap.xml _headers _redirects dist/
+cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
 cp data/games.js data/ops.json data/ads.json dist/data/
 
@@ -50,7 +51,10 @@ python3 - <<'PY'
 import hashlib, pathlib, re
 
 h = hashlib.md5()
-for f in ("assets/app.js", "assets/style.css"):
+# data/games.js belongs in the hash: it is versioned by the SAME ?v=, so if the
+# catalogue changes without a new v, ?v= keeps pointing at a 4h-cached copy of
+# the old data (happened: 12,663 entries served after a 12,644 build).
+for f in ("assets/app.js", "assets/style.css", "data/games.js"):
     h.update(pathlib.Path(f).read_bytes())
 v = h.hexdigest()[:8]
 
@@ -59,6 +63,14 @@ pat_asset = re.compile(r"(assets/(?:app\.js|style\.css))\?v=[^\"']*")
 # 2) data/games.js has no query yet — add one. app.js reuses this same ?v= for
 #    data/extra/chunk-NN.js (fixed names, same 4h TTL problem).
 pat_data = re.compile(r'(src=)"data/games\.js"')
+
+# the service worker carries the same hash: a new build = a new cache name,
+# which is what evicts the previous shell instead of leaving it to rot.
+sw = pathlib.Path("dist/sw.js")
+t = sw.read_text(encoding="utf-8")
+t2, n_sw = re.subn(r"const V = '[^']*';", "const V = '%s';" % v, t, count=1)
+sw.write_text(t2, encoding="utf-8")
+print("dist/sw.js: V=%s (%d)" % (v, n_sw))
 
 for page in ("dist/index.html", "dist/404.html"):
     p = pathlib.Path(page)

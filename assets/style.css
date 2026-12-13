@@ -640,3 +640,8 @@ section{padding:66px 0}
   .shot-btn{font-size:12px;padding:6px 10px}
   .shot-info b{font-size:13.5px;max-width:46vw}
 }
+
+/* PWA install chip: only rendered when the browser offers an install prompt */
+.btn-install{color:#7dfff0;border-color:rgba(0,224,198,.45);background:rgba(0,224,198,.1)}
+.btn-install:hover{background:rgba(0,224,198,.2)}
+.btn-install[hidden]{display:none!important}

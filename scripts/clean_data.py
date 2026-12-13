@@ -70,6 +70,19 @@ EMBED_HOST_SUFFIXES = (
 # --- real per-host iframe verdicts (scripts/probe_embed.py) ---
 # Missing file is fine: the pipeline falls back to the whitelist above, so a
 # rebuild never depends on the network.
+# --- curated non-game list (scripts/audit_non_game.py) ----------------------
+# The regex rules cannot tell "a game built with Phaser" from "a Phaser starter
+# template"; both say "framework". So the final call for anything judged by
+# description lives in a reviewable JSON file instead of a regex: every entry in
+# it was looked at by a human (reason included) and is dropped from the site.
+NON_GAME_PATH = os.path.join(DATA, "non_game_ids.json")
+NON_GAME_IDS = {}
+if os.path.exists(NON_GAME_PATH):
+    try:
+        NON_GAME_IDS = json.load(open(NON_GAME_PATH, encoding="utf-8"))
+    except Exception:
+        NON_GAME_IDS = {}
+
 PROBE_PATH = os.path.join(DATA, "embed_probe.json")
 EMBED_PROBE = {}
 if os.path.exists(PROBE_PATH):
@@ -188,6 +201,9 @@ def main():
 
     cleaned = []
     for g in games:
+        if str(g.get("id")) in NON_GAME_IDS:
+            stats["dropped"]["non_game_curated"] += 1
+            continue
         if is_non_game(g):
             stats["dropped"]["non_game"] += 1
             continue

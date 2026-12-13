@@ -795,6 +795,7 @@
     clickInFlight = true;
     setTimeout(function () { clickInFlight = false; }, 600);  // covers the route flip only
     Tracker.push('game_click', { game_id: g.id, entry: 'play', embed: g.embed ? 'allow' : 'unknown', category: g.category });
+    if (!navigator.onLine) toast('现在没有网络：目录能看，游戏本体要联网才能开');
     if (g.embed) { location.hash = '#/play/' + g.id; }
     else { location.hash = '#/go/' + g.id; }
   }
@@ -1013,11 +1014,39 @@
       inlineT = setTimeout(function () { state.query = v; state.shown = PAGE_SIZE; renderGrid(); }, 180);
     });
 
-    el('randomBtn').addEventListener('click', function () {
+    el('randomBtn').addEventListener('click', function () { rollDice(); });
+
+    // ---- PWA: home-screen install + offline shell -------------------------
+    // Honest scope: the catalogue and every cover you opened survive offline,
+    // the games themselves do not (they live on the authors' servers).
+    function rollDice() {
       var pool = filtered().length ? filtered() : ALL;
       var pick = pool[Math.floor(Math.random() * pool.length)];
       if (pick) { toast('🎲 手气不错：' + pick.name); openModal(pick.id); }
+    }
+    var deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstall = e;
+      el('installBtn').hidden = false;
     });
+    el('installBtn').addEventListener('click', function () {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function (res) {
+        if (res && res.outcome === 'accepted') { toast('已安装，主屏见 🎮'); el('installBtn').hidden = true; }
+        deferredInstall = null;
+      });
+    });
+    window.addEventListener('appinstalled', function () { el('installBtn').hidden = true; });
+
+    var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if ('serviceWorker' in navigator && secure) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    }
+    // A phone that opened the app from the home screen with no signal should be
+    // told why the game will not start, instead of staring at a blank iframe.
+    window.addEventListener('offline', function () { toast('已离线：目录还能看，游戏需要联网'); });
 
     // modal events
     el('modalClose') && el('modalClose').addEventListener('click', closeModal);
@@ -1091,11 +1120,13 @@
       if (sParam) { el('heroSearch').value = sParam; el('inlineSearch').value = sParam; doSearch(sParam); }
       var playParam = params.get('play');
       if (playParam && !location.hash) location.hash = '#/play/' + (+playParam || 0);
+      // PWA shortcut / share target: /?random=1 rolls the dice on launch
+      if (params.get('random')) setTimeout(rollDice, 400);
     } catch (e) { /* best-effort */ }
     window.addEventListener('hashchange', route);
     route();
 
-    Tracker.push('page_view', { source: location.hash ? 'deeplink' : 'direct' });
+    Tracker.push('page_view', { source: location.hash ? 'deeplink' : (new URLSearchParams(location.search).get('src') === 'pwa' ? 'pwa' : 'direct') });
   }
 
   // drawer tab variable (shared with Drawer.open)

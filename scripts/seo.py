@@ -276,6 +276,19 @@ def game_pages(games, top_n=600):
         )
         open(os.path.join(ROOT, "games", "g-%s.html" % g["id"]), "w", encoding="utf-8").write(doc)
         urls.append((game_url(g), TODAY))
+
+    # Prune pages for entries that left the catalogue (non-game purge, dedup,
+    # dead links). Without this the CDN keeps serving orphan detail pages that
+    # nothing links to but crawlers still find -- sitemap said 613 while the
+    # folder held 644.
+    keep = {"g-%s.html" % g["id"] for g in games}
+    removed = 0
+    for fn in os.listdir(os.path.join(ROOT, "games")):
+        if fn.startswith("g-") and fn.endswith(".html") and fn not in keep:
+            os.remove(os.path.join(ROOT, "games", fn))
+            removed += 1
+    if removed:
+        print("  pruned %d orphan detail page(s)" % removed)
     return urls, top
 
 # ---------- robots / sitemap ----------
