@@ -80,6 +80,24 @@
     var lastDedup = {};
     var flushedOnce = {};
 
+    // Automatic-session tag (口径). E2E, screenshot scripts and crawlers drive a
+    // real browser and DO write rows into D1 — they are not blocked by the
+    // beacon stub in tests/e2e.js once a live run or an ad-hoc Playwright script
+    // is pointed at the domain. Measured 2026-12-14: one scripted session alone
+    // logged 3,544 game_expose rows, 63% of the whole events table, which turns
+    // "visitors" into a number that describes the operator's own tooling.
+    // navigator.webdriver is the primary check on purpose: modern headless Chrome
+    // sends a normal Chrome UA, so a UA test alone would miss exactly the runs
+    // that matter. Any doubt resolves to "human" — never drop real data on a guess.
+    var BOT = (function () {
+      try {
+        if (navigator.webdriver) return 'webdriver';
+        if (/HeadlessChrome|Playwright|Puppeteer|Lighthouse|PhantomJS/i.test(navigator.userAgent || '')) return 'headless';
+        if (/[?&]src=(?:e2e|selftest)(?:&|$)/.test(location.search)) return 'selftest';
+      } catch (e) { /* no navigator / locked-down browser -> treat as human */ }
+      return '';
+    })();
+
     function push(name, props) {
       if (!EVENTS[name]) return;
       var now = Date.now();
@@ -92,6 +110,7 @@
         lastDedup[dedupKey] = now;
       }
       var ev = { e: name, ts: now, uid: uid, sid: sid };
+      if (BOT) ev.bot = BOT;   // lands in D1 `extra` via collect.js (not a promoted column)
       if (props) for (var k in props) if (props.hasOwnProperty(k)) ev[k] = props[k];
       queue.push(ev);
       if (queue.length > 200) queue = queue.slice(-200);

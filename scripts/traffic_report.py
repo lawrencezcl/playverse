@@ -72,6 +72,46 @@ STATE = os.path.join(OUT_DIR, "traffic_history.json")
 HEADERS = {"X-Auth-Email": EMAIL, "X-Auth-Key": KEY, "Content-Type": "application/json"}
 
 
+# ---------------------------------------------------------------------------
+# Automated-session filter (口径)
+#
+# D1 `events` records whatever browser ran our JS, and that includes our own
+# E2E runs, screenshot/probe scripts and crawlers. They are indistinguishable
+# from humans in every column except these three tells, so the funnel has to
+# subtract them or "visitors" describes the operator's tooling.
+#
+# Measured 2026-12-14 before this filter existed: 5,616 rows / 17 uid, of which
+# ONE scripted session carried 3,544 game_expose events (63% of the table) and
+# two sessions carried 77% of all rows. The funnel read "17 visitors -> 2 plays"
+# and was simply not a human number.
+#
+# Three independent tells, any one is enough:
+#   1. `extra.bot`  -- tagged client-side in assets/app.js when
+#      navigator.webdriver is true / headless UA / ?src=e2e. Authoritative for
+#      our own runs; it is the only tell a Playwright browser cannot fake,
+#      because modern headless Chrome ships a normal Chrome UA.
+#   2. UA string    -- catches rows written before the tag shipped (old cached
+#      app.js lives up to 4h behind a deploy) and classic headless agents.
+#   3. Session shape-- a session that reported >= SCROLL_BOT exposes scrolled
+#      through more cards than a person plausibly can. Only the extreme case is
+#      dropped; a human who scrolls 200 cards is still counted as human.
+#
+# Deliberately conservative: a false "human" makes one period noisy, a false
+# "bot" silently deletes a real visitor, and only one of those is recoverable.
+SCROLL_BOT = 800
+# %-formatting is unusable here: the LIKE patterns below are full of literal %.
+BOT_SQL = (
+    "(json_extract(extra,'$.bot') IS NOT NULL"
+    " OR IFNULL(ua,'') LIKE '%HeadlessChrome%'"
+    " OR IFNULL(ua,'') LIKE '%Playwright%'"
+    " OR IFNULL(ua,'') LIKE '%Puppeteer%'"
+    " OR IFNULL(ua,'') LIKE '%Lighthouse%'"
+    " OR sid IN (SELECT sid FROM events GROUP BY sid"
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __N__))"
+).replace("__N__", str(SCROLL_BOT))
+HUMAN = " AND NOT " + BOT_SQL
+
+
 def _req(url, body=None, method=None):
     req = urllib.request.Request(
         url, method=method or ("POST" if body is not None else "GET"),
@@ -159,29 +199,43 @@ def d1_summary():
     d2ago = "CAST(strftime('%s','now') AS INTEGER)*1000 - 172800000"
     data = {}
     probes = {
+        # raw totals stay raw so the pipeline's own volume is still visible;
+        # every visitor-facing number below goes through HUMAN.
         "totals": "SELECT e, COUNT(*) n FROM events GROUP BY e ORDER BY n DESC",
-        "last24": ("SELECT e, COUNT(*) n FROM events WHERE created_at >= %s"
-                   " GROUP BY e ORDER BY n DESC" % d1ago),
+        "totals_h": ("SELECT e, COUNT(*) n FROM events WHERE 1=1%s"
+                     " GROUP BY e ORDER BY n DESC" % HUMAN),
+        "last24": ("SELECT e, COUNT(*) n FROM events WHERE created_at >= %s%s"
+                   " GROUP BY e ORDER BY n DESC" % (d1ago, HUMAN)),
         "prev24": ("SELECT e, COUNT(*) n FROM events WHERE created_at >= %s"
-                   " AND created_at < %s GROUP BY e" % (d2ago, d1ago)),
-        "uniques24": ("SELECT COUNT(DISTINCT uid) u FROM events WHERE created_at >= %s"
-                      % d1ago),
-        "sessions24": ("SELECT COUNT(DISTINCT sid) s FROM events WHERE created_at >= %s"
-                       % d1ago),
+                   " AND created_at < %s%s GROUP BY e" % (d2ago, d1ago, HUMAN)),
+        "uniques24": ("SELECT COUNT(DISTINCT uid) u FROM events WHERE created_at >= %s%s"
+                      % (d1ago, HUMAN)),
+        "sessions24": ("SELECT COUNT(DISTINCT sid) s FROM events WHERE created_at >= %s%s"
+                       % (d1ago, HUMAN)),
         "byday": "SELECT day, COUNT(*) n, COUNT(DISTINCT uid) u FROM events GROUP BY day ORDER BY day",
+        "byday_h": ("SELECT day, COUNT(*) n, COUNT(DISTINCT uid) u FROM events"
+                    " WHERE 1=1%s GROUP BY day ORDER BY day" % HUMAN),
         "games24": ("SELECT game_id, COUNT(*) n FROM events WHERE e='game_click'"
-                    " AND created_at >= %s GROUP BY game_id ORDER BY n DESC LIMIT 10" % d1ago),
+                    " AND created_at >= %s%s GROUP BY game_id ORDER BY n DESC LIMIT 10"
+                    % (d1ago, HUMAN)),
         "games_all": ("SELECT game_id, COUNT(*) n FROM events WHERE e='game_click'"
                       " GROUP BY game_id ORDER BY n DESC LIMIT 10"),
         "search24": ("SELECT keyword, COUNT(*) n FROM events WHERE e='search'"
-                     " AND created_at >= %s GROUP BY keyword ORDER BY n DESC LIMIT 10" % d1ago),
+                     " AND created_at >= %s%s GROUP BY keyword ORDER BY n DESC LIMIT 10"
+                     % (d1ago, HUMAN)),
         "countries24": ("SELECT country, COUNT(DISTINCT uid) u FROM events"
-                        " WHERE created_at >= %s AND country IS NOT NULL"
-                        " GROUP BY country ORDER BY u DESC LIMIT 10" % d1ago),
+                        " WHERE created_at >= %s AND country IS NOT NULL%s"
+                        " GROUP BY country ORDER BY u DESC LIMIT 10" % (d1ago, HUMAN)),
         "pwa24": ("SELECT COUNT(*) n FROM events WHERE json_extract(extra,'$.src')='pwa'"
-                  " AND created_at >= %s" % d1ago),
+                  " AND created_at >= %s%s" % (d1ago, HUMAN)),
         "expose24": ("SELECT COUNT(DISTINCT game_id) g FROM events"
-                     " WHERE e='game_expose' AND created_at >= %s" % d1ago),
+                     " WHERE e='game_expose' AND created_at >= %s%s" % (d1ago, HUMAN)),
+        # audit trail: what exactly got subtracted, so the filter is checkable
+        # instead of being a number the reader has to trust.
+        "bots24": ("SELECT COUNT(*) n, COUNT(DISTINCT uid) u FROM events"
+                   " WHERE created_at >= %s AND %s" % (d1ago, BOT_SQL)),
+        "bot_sids24": ("SELECT sid, COUNT(*) n FROM events WHERE created_at >= %s AND %s"
+                       " GROUP BY sid ORDER BY n DESC LIMIT 5" % (d1ago, BOT_SQL)),
     }
     for k, sql in probes.items():
         try:
@@ -210,8 +264,19 @@ def build(zid):
     doy = (ts.get("requests", 0) - ys.get("requests", 0)) if ys else 0
     dchg = pct(doy, ys.get("requests", 0)) if ys.get("requests") else "—"
     cache = pct(ts.get("cachedRequests", 0), ts.get("requests", 0))
+    # httpRequests1dGroups is a CALENDAR day: `today` is a partial day whose size
+    # depends on the hour the report runs. Comparing it to a full day produced
+    # "-94.3%" on 2026-12-14 at 04:00 UTC -- pure clock arithmetic, not a drop
+    # in traffic. Anything that renders that as a change is lying, so the report
+    # only prints a total-vs-total delta when both sides are full days.
+    hours_elapsed = max(1, now.hour + now.minute / 60.0)
+    partial = hours_elapsed < 23.5
 
-    ev = {r["e"]: r["n"] for r in beh.get("totals", [])}
+    ev_all = {r["e"]: r["n"] for r in beh.get("totals", [])}
+    ev = {r["e"]: r["n"] for r in beh.get("totals_h", [])}
+    total_all = sum(ev_all.values())
+    total_h = sum(ev.values())
+    bots24 = (beh.get("bots24") or [{"n": 0, "u": 0}])[0]
     l24 = {r["e"]: r["n"] for r in beh.get("last24", [])}
     p24 = {r["e"]: r["n"] for r in beh.get("prev24", [])}
     u24 = (beh.get("uniques24") or [{"u": 0}])[0]["u"]
@@ -237,10 +302,18 @@ def build(zid):
             f"{u:,}", s["bytes"] / 1048576.0, pct(s["cachedRequests"], s["requests"]),
             s["threats"]))
     A("")
-    if ys:
+    if ys and not partial:
         A("今日 vs 昨日请求：%s → %s（%s），页面浏览 %s → %s。" % (
             f"{ys.get('requests',0):,}", f"{ts.get('requests',0):,}", dchg,
             f"{ys.get('pageViews',0):,}", f"{ts.get('pageViews',0):,}"))
+        A("")
+    elif ys:
+        tr = ts.get("requests", 0) / hours_elapsed
+        yr = ys.get("requests", 0) / 24.0
+        A("今日为**不完整日**（截至 %s UTC，已过 %.1f 小时），与昨日整日不可比，"
+          "故不给总量环比。按小时率看：今日 %s 请求/h，昨日 %s 请求/h（%s）。"
+          % (now.strftime("%H:%M"), hours_elapsed,
+             f"{tr:,.0f}", f"{yr:,.0f}", pct(tr - yr, yr) if yr else "—"))
         A("")
     A("### 近 24 小时（每小时）")
     A("")
@@ -273,26 +346,30 @@ def build(zid):
         A("_" + note + "_")
         A("")
 
-    A("## 二、站内行为（D1 events）")
+    A("## 二、站内行为（D1 events，已剔除自动化会话）")
     A("")
-    if not ev:
+    if not ev_all:
         A("_采集表为空（或未绑定）。检查 `functions/api/collect.js` 与 D1 绑定。_")
         A("")
     else:
         # page_view here is the D1 event, not Cloudflare's page views: the two
         # count different things and putting the edge number under a "behaviour"
         # heading is how a report starts lying.
-        A("累计事件 **%s** 条。近 24h：独立访客 **%s**（D1 uid）、"
-          "会话 **%s**、`page_view` 事件 **%s**。" % (
-              f"{sum(ev.values()):,}", f"{u24:,}", f"{s24:,}", f"{l24.get('page_view', 0):,}"))
+        A("累计事件 **%s** 条，其中自动化会话 **%s** 条已剔除，计入真人 **%s** 条。"
+          % (f"{total_all:,}", f"{total_all - total_h:,}", f"{total_h:,}"))
         A("")
-        if beh.get("byday"):
-            A("| 日期 | 事件 | 独立访客 |")
+        A("近 24h：独立访客 **%s**（真人 uid）、会话 **%s**、`page_view` 事件 **%s**；"
+          "同期剔除自动化 **%s** 条 / **%s** 个 uid。" % (
+              f"{u24:,}", f"{s24:,}", f"{l24.get('page_view', 0):,}",
+              f"{bots24.get('n', 0):,}", f"{bots24.get('u', 0):,}"))
+        A("")
+        if beh.get("byday_h"):
+            A("| 日期 | 真实事件 | 真实访客 |")
             A("|---|---|---|")
-            for r in beh["byday"]:
+            for r in beh["byday_h"]:
                 A("| %s | %s | %s |" % (r["day"], f"{r['n']:,}", f"{r['u']:,}"))
             A("")
-        A("| 事件 | 近24h | 前24h | 环比 |")
+        A("| 事件 | 近24h（真人） | 前24h（真人） | 环比 |")
         A("|---|---|---|---|")
         names = sorted(set(ev) | set(l24) | set(p24),
                        key=lambda n: -(l24.get(n, 0)))
@@ -305,12 +382,23 @@ def build(zid):
         detail = l24.get("game_detail_view", 0)
         play = l24.get("play_start", 0)
         hand = l24.get("redirect_go", 0) + l24.get("external_jump", 0)
-        A("**漏斗（近 24h）**：访客 %s → 打开详情 %s → 站内开玩 %s → 跳出到源站 %s" % (
+        A("**漏斗（近 24h，真人）**：访客 %s → 打开详情 %s → 站内开玩 %s → 跳出到源站 %s" % (
             f"{u24:,}", f"{detail:,}", f"{play:,}", f"{hand:,}"))
         A("")
         A("- 详情→开玩：%s　开玩→跳出：%s　访客→点游戏：%s" % (
             pct(play, detail), pct(hand, play), pct(clicks, u24)))
         A("")
+        if beh.get("bot_sids24"):
+            A("### 口径：近 24h 被剔除的自动化会话")
+            A("")
+            A("| session | 事件数 |")
+            A("|---|---|")
+            for r in beh["bot_sids24"]:
+                A("| `%s` | %s |" % (r["sid"], f"{r['n']:,}"))
+            A("")
+            A("_判定口径见脚本 `BOT_SQL`：前端 `navigator.webdriver` 自标 / 无头 UA / "
+              "单会话曝光 ≥%d。只剔除极端样本，宁可漏判也不删真人。_" % SCROLL_BOT)
+            A("")
         if beh.get("games24"):
             A("### 被点的游戏（近 24h）")
             A("")
@@ -342,7 +430,13 @@ def build(zid):
         "pageviews_1d": ts.get("pageViews", 0),
         "uniques_1d": today.get("uniq", {}).get("uniques", 0),
         "cache_hit": cache,
-        "d1_events": sum(ev.values()) if ev else 0,
+        # partial_day flags a calendar-day-to-date figure: without it the next
+        # run compares 4 hours against 24 and calls it a 94% collapse.
+        "partial_day": partial,
+        "hours_elapsed": round(hours_elapsed, 1),
+        "d1_events": total_all,
+        "d1_bots_24h": bots24.get("n", 0),
+        "d1_events_human": total_h,
         "d1_uniques_24h": u24,
         "play_start_24h": l24.get("play_start", 0),
         "top_country": (dims.get("countries") or [("—", 0)])[0][0],
@@ -399,8 +493,9 @@ def _read_lines(ev, l24, u24, pv24, ts, dims):
                    "再看 Functions 是否随部署一起上传（日志里要有 Functions bundle）。")
     out.append("口径提醒①：Cloudflare 的独立访客含爬虫与预渲染，D1 的 uid 只统计跑过 JS 的"
                "真人，两者不可直接相除。")
-    out.append("口径提醒②：上线首日的数据含部署自测与截图脚本产生的流量"
-               "（Playwright 会话也带 uid），去掉它之前不要据此判断转化率。")
+    out.append("口径提醒②：D1 侧已按 `BOT_SQL` 剔除自动化会话（自测脚本 / 无头浏览器 / "
+               "单会话曝光 ≥%d），漏斗分母是真人；边缘侧的爬虫仍计入，故两边不可互推。"
+               % SCROLL_BOT)
     return out
 
 
