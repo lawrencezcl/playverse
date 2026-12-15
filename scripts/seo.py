@@ -62,6 +62,17 @@ def desc_of(g):
         d = "%s 是一款%s的开源 %s 小游戏，可在浏览器直接游玩。" % (g["name"], g["category"], g["engine"])
     return d[:200]
 
+def catalog_total():
+    """Real catalogue size — page copy must never claim more than this."""
+    try:
+        return int(json.load(open(os.path.join(DATA, "clean.stats.json"), encoding="utf-8"))["output"])
+    except Exception:
+        return None
+
+def catalog_total_text():
+    n = catalog_total()
+    return ("{:,} 款".format(n)) if n else "开源"
+
 def load_games():
     games = json.load(open(os.path.join(DATA, "games.json"), encoding="utf-8"))
     # build.py embeds covers into games.js only; map them here too so SEO pages use real screenshots
@@ -103,6 +114,10 @@ def make_og_cover():
         paths = [
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/System/Library/Fonts/PingFang.ttc",
+            "/System/Library/Fonts/Hiragino Sans GB.ttc",
+            "/System/Library/Fonts/STHeiti Medium.ttc",
+            "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+            "/Library/Fonts/Arial Unicode.ttf",
             "/System/Library/Fonts/Supplemental/Arial Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Arial.ttf",
         ]
         for p in paths:
@@ -115,13 +130,11 @@ def make_og_cover():
     d.rounded_rectangle([70, 90, 470, 140], radius=25, fill=(124, 92, 255))
     d.text((92, 98), "PLAYVERSE", font=font(30, True), fill=(255, 255, 255))
     d.text((72, 190), "Three.js Games", font=font(84, True), fill=(255, 255, 255))
-    d.text((72, 300), "17000+ 免费开源浏览器小游戏", font=font(40), fill=(220, 226, 245))
+    d.text((72, 300), catalog_total_text() + "免费开源浏览器小游戏", font=font(40), fill=(220, 226, 245))
     d.text((72, 370), "即点即玩  ·  按类型精选  ·  可看源码", font=font(30), fill=accent)
     d.rounded_rectangle([72, 470, 360, 540], radius=30, fill=accent)
     d.text((120, 486), "立即探索 →", font=font(34, True), fill=(10, 10, 18))
     d.text((72, 566), "threejsgame.com", font=font(26), fill=(150, 158, 190))
-    # corner game glyphs
-    d.text((1000, 250), "🕹️", font=font(120), fill=(255, 255, 255))
     img.save(os.path.join(ASSETS, "og-cover.png"), "PNG", optimize=True)
     print("  og-cover.png generated")
 
@@ -265,14 +278,14 @@ def game_pages(games, top_n=600):
 <div class="actions">%s<a class="btn btn-code" href="%s" target="_blank" rel="noopener">‹/› 查看开源源码</a><a class="btn btn-home" href="/">← 浏览更多游戏</a></div>
 <p class="note">本页面为开源游戏导航展示，游戏版权归原作者所有。若在线地址失效，可前往源码仓库自行运行。</p>
 </div>
-<footer><div class="wrap">© threejsgame.com · 17000+ 免费开源浏览器小游戏 · 即点即玩</div></footer>
+<footer><div class="wrap">© threejsgame.com · %s免费开源浏览器小游戏 · 即点即玩</div></footer>
 </body></html>""" % (
             esc(title), esc(description), game_url(g), esc(title), esc(description), cover_url(g), game_url(g),
             esc(title), cover_url(g), json.dumps(ld, ensure_ascii=False), GAME_CSS,
             CAT_SLUG.get(g["category"], "others"), esc(g["category"]), esc(name),
             cover_src(g), esc(name), esc(name), tags, esc(desc_of(g)),
             stars_fmt(g["stars"]), stars_fmt(g["forks"]), esc(g["owner"]), esc(g.get("updated") or "—"),
-            play_btn, esc(g["repoUrl"])
+            play_btn, esc(g["repoUrl"]), catalog_total_text()
         )
         open(os.path.join(ROOT, "games", "g-%s.html" % g["id"]), "w", encoding="utf-8").write(doc)
         urls.append((game_url(g), TODAY))

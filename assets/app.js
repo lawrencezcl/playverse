@@ -876,7 +876,29 @@
       document.head.appendChild(s);
     }
     function hasMore() { return !exhausted; }
-    return { loadNext: loadNext, hasMore: hasMore, loaded: function () { return loaded; } };
+    // Load ONE specific chunk on demand — used by legacy /games/g-<id> links
+    // that 301 to /?g=<id>&c=<chunk>: opening a tail game must not require
+    // replaying chunks 1..(c-1). Merge is id-deduped like loadNext.
+    function loadChunk(n, cb, retried) {
+      if (!(n >= 1)) { cb && cb(); return; }
+      var file = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
+      var s = document.createElement('script');
+      s.src = file;
+      s.onload = function () {
+        var chunk = window.__EXTRA_CHUNK__ || {};
+        if (chunk.i === n && chunk.games && chunk.games.length) {
+          var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
+          chunk.games.forEach(function (g) { if (!ids[g.id]) ALL.push(g); });
+          cb && cb();
+        } else if (!retried) {
+          // another script tag overwrote the global mid-flight; one retry
+          setTimeout(function () { loadChunk(n, cb, true); }, 120);
+        } else { cb && cb(); }
+      };
+      s.onerror = function () { cb && cb(); };
+      document.head.appendChild(s);
+    }
+    return { loadNext: loadNext, loadChunk: loadChunk, hasMore: hasMore, loaded: function () { return loaded; } };
   })();
 
   // ============ init ============
@@ -1134,7 +1156,18 @@
     try {
       var params = new URLSearchParams(window.location.search);
       var gParam = params.get('g');
-      if (gParam) { var target = FavHist.byId(+gParam); if (target) openModal(target.id); }
+      if (gParam) {
+        var gid = +gParam;
+        var target = FavHist.byId(gid);
+        if (target) openModal(target.id);
+        else {
+          // long-tail deep link: the redirect tells us which chunk holds it
+          var cParam = +(params.get('c') || 0);
+          if (cParam > 0) DataLoader.loadChunk(cParam, function () {
+            var t = FavHist.byId(gid); if (t) openModal(t.id);
+          });
+        }
+      }
       var sParam = params.get('s');
       if (sParam) { el('heroSearch').value = sParam; el('inlineSearch').value = sParam; doSearch(sParam); }
       var playParam = params.get('play');

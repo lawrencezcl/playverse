@@ -39,6 +39,20 @@ for i in range(n):
     (out / name).write_text(payload, encoding="utf-8")
     print("  %s  %d games  %.0f KB" % (name, len(part), len(payload.encode()) / 1024))
 print("extra split: %d games -> %d chunks" % (len(games), n))
+
+# id -> chunk index (0 = core first-paint catalogue). Two consumers:
+#  - functions/games/[id].js: decides whether a legacy /games/g-<id> 404 is a
+#    live long-tail entry that should 301 to the SPA deep link;
+#  - assets/app.js: ?g=<id>&c=<chunk> deep link loads exactly one chunk.
+core_src = pathlib.Path("data/games.js").read_text(encoding="utf-8")
+cm = re.search(r"window\.GAMES_DATA\s*=\s*(\[.*?\])\s*;?\s*$", core_src, re.S)
+core = json.loads(cm.group(1)) if cm else []
+index_lines = []
+index_lines.extend("%s 0" % g["id"] for g in core)
+index_lines.extend("%s %d" % (g["id"], i // CHUNK + 1) for i, g in enumerate(games))
+(pathlib.Path("dist/data") / "game-index.tsv").write_text(
+    "\n".join(index_lines) + "\n", encoding="utf-8")
+print("game-index.tsv: %d ids (core %d + extra %d)" % (len(index_lines), len(core), len(games)))
 PY
 
 # Content-hash cache buster.
