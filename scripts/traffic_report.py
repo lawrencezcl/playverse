@@ -95,10 +95,24 @@ HEADERS = {"X-Auth-Email": EMAIL, "X-Auth-Key": KEY, "Content-Type": "applicatio
 #   3. Session shape-- a session that reported >= SCROLL_BOT exposes scrolled
 #      through more cards than a person plausibly can. Only the extreme case is
 #      dropped; a human who scrolls 200 cards is still counted as human.
+#   4. Burst replay -- a session with >= BURST_EXPOSES exposures, zero clicks /
+#      details / plays, and either a total span <= BURST_SPAN_MS or a sustained
+#      rate >= BURST_RATE exposes/sec. Measured 2026-12-15: 10 untagged external
+#      replay sessions each pushed 109-116 game_expose in 0.4-3.9s from paired
+#      iPhone/Windows/Mac UAs (no webdriver, normal UA, so tell 1 missed them).
+#      The only real browsing session in the same table: 68 exposes over 160s
+#      with 11 interactions -- untouched by this rule.
 #
 # Deliberately conservative: a false "human" makes one period noisy, a false
 # "bot" silently deletes a real visitor, and only one of those is recoverable.
 SCROLL_BOT = 800
+BURST_EXPOSES = 80
+BURST_SPAN_MS = 5000
+BURST_RATE = 10
+# Any event other than passive page_view / game_expose / ad_expose counts as
+# an interaction and protects the session from the burst rule (a real visitor
+# who fast-scrolls and then clicks/filters must never be dropped).
+NON_INTERACTION = "'page_view','game_expose','ad_expose'"
 # %-formatting is unusable here: the LIKE patterns below are full of literal %.
 BOT_SQL = (
     "(json_extract(extra,'$.bot') IS NOT NULL"
@@ -107,8 +121,16 @@ BOT_SQL = (
     " OR IFNULL(ua,'') LIKE '%Puppeteer%'"
     " OR IFNULL(ua,'') LIKE '%Lighthouse%'"
     " OR sid IN (SELECT sid FROM events GROUP BY sid"
-    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __N__))"
-).replace("__N__", str(SCROLL_BOT))
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __N__)"
+    " OR sid IN (SELECT sid FROM events GROUP BY sid"
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BE__"
+    "            AND SUM(CASE WHEN e NOT IN (__NI__) THEN 1 ELSE 0 END) = 0"
+    "            AND ((MAX(created_at)-MIN(created_at)) <= __SP__"
+    "                 OR SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) * 1000"
+    "                    >= __RT__ * (MAX(created_at)-MIN(created_at)))))"
+).replace("__N__", str(SCROLL_BOT)).replace("__BE__", str(BURST_EXPOSES)) \
+ .replace("__NI__", NON_INTERACTION).replace("__SP__", str(BURST_SPAN_MS)) \
+ .replace("__RT__", str(BURST_RATE))
 HUMAN = " AND NOT " + BOT_SQL
 
 
@@ -397,7 +419,9 @@ def build(zid):
                 A("| `%s` | %s |" % (r["sid"], f"{r['n']:,}"))
             A("")
             A("_判定口径见脚本 `BOT_SQL`：前端 `navigator.webdriver` 自标 / 无头 UA / "
-              "单会话曝光 ≥%d。只剔除极端样本，宁可漏判也不删真人。_" % SCROLL_BOT)
+              "单会话曝光 ≥%d / 短时爆发回放（≥%d 次曝光且无任何交互、"
+              "跨度 ≤%dms 或速率 ≥%d 次/秒）。只剔除极端样本，宁可漏判也不删真人。_"
+              % (SCROLL_BOT, BURST_EXPOSES, BURST_SPAN_MS, BURST_RATE))
             A("")
         if beh.get("games24"):
             A("### 被点的游戏（近 24h）")
@@ -494,8 +518,8 @@ def _read_lines(ev, l24, u24, pv24, ts, dims):
     out.append("口径提醒①：Cloudflare 的独立访客含爬虫与预渲染，D1 的 uid 只统计跑过 JS 的"
                "真人，两者不可直接相除。")
     out.append("口径提醒②：D1 侧已按 `BOT_SQL` 剔除自动化会话（自测脚本 / 无头浏览器 / "
-               "单会话曝光 ≥%d），漏斗分母是真人；边缘侧的爬虫仍计入，故两边不可互推。"
-               % SCROLL_BOT)
+               "单会话曝光 ≥%d / 短时爆发回放），漏斗分母是真人；边缘侧的爬虫仍计入，"
+               "故两边不可互推。" % SCROLL_BOT)
     return out
 
 
