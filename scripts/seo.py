@@ -268,10 +268,11 @@ def game_pages(games, top_n=600):
 <meta name="twitter:image" content="%s"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
 <script type="application/ld+json">%s</script>
+<script type="application/ld+json">%s</script>
 <style>%s</style></head><body>
 <header><div class="wrap"><a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a></div></header>
 <div class="wrap"><div class="crumb"><a href="/">首页</a> / <a href="/category/%s">%s</a> / %s</div>
-<img class="cover" src="%s" alt="%s 游戏画面截图" loading="lazy"/>
+<img class="cover" src="%s" alt="%s 游戏画面截图" width="960" height="540" fetchpriority="high" decoding="async"/>
 <h1>%s</h1><div class="tags">%s</div>
 <p class="desc">%s</p>
 <div class="stats"><div>★ GitHub 星标<b>%s</b></div><div>🍴 Fork<b>%s</b></div><div>👤 作者<b>%s</b></div><div>🗓 更新<b>%s</b></div></div>
@@ -281,7 +282,12 @@ def game_pages(games, top_n=600):
 <footer><div class="wrap">© threejsgame.com · %s免费开源浏览器小游戏 · 即点即玩</div></footer>
 </body></html>""" % (
             esc(title), esc(description), game_url(g), esc(title), esc(description), cover_url(g), game_url(g),
-            esc(title), cover_url(g), json.dumps(ld, ensure_ascii=False), GAME_CSS,
+            esc(title), cover_url(g), json.dumps(ld, ensure_ascii=False),
+            json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "首页", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": g["category"], "item": cat_url(CAT_SLUG.get(g["category"], "others"))},
+                {"@type": "ListItem", "position": 3, "name": name, "item": game_url(g)},
+            ]}, ensure_ascii=False), GAME_CSS,
             CAT_SLUG.get(g["category"], "others"), esc(g["category"]), esc(name),
             cover_src(g), esc(name), esc(name), tags, esc(desc_of(g)),
             stars_fmt(g["stars"]), stars_fmt(g["forks"]), esc(g["owner"]), esc(g.get("updated") or "—"),

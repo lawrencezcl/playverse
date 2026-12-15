@@ -155,14 +155,21 @@ def is_embeddable(g):
     if host.startswith("www."):
         host = host[4:]
 
-    rec = EMBED_PROBE.get(host)
+    # Exact host first (also tolerate legacy "www." keys), then walk parent
+    # domains (a.b.example.com -> b.example.com -> example.com) instead of
+    # scanning the whole probe table per game: 8k hosts x 12k games was O(n*m).
+    rec = EMBED_PROBE.get(host) or EMBED_PROBE.get("www." + host)
     if rec is None:
-        for h, v in EMBED_PROBE.items():
-            if host.endswith("." + h):
-                rec = v
+        parts = host.split(".")
+        for i in range(1, len(parts) - 1):
+            cand = ".".join(parts[i:])
+            rec = EMBED_PROBE.get(cand) or EMBED_PROBE.get("www." + cand)
+            if rec is not None:
                 break
-    if rec is not None:
+    if rec is not None and rec.get("embed") in (0, 1):
         return rec.get("embed") == 1
+    # embed == -1 (probe could not reach the host) or no record: keep the
+    # static heuristic rather than demoting a game we simply failed to probe.
 
     return any(host == s or host.endswith("." + s) for s in EMBED_HOST_SUFFIXES)
 

@@ -32,12 +32,11 @@
 
 <!-- Icons -->
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-<link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png" />
+<link rel="apple-touch-icon" href="/assets/pwa/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preload" href="/assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="assets/style.css?v=20261213c" />
 
 <!-- SEO: structured data is injected between the markers below by scripts/seo.py -->
@@ -366,9 +365,9 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/games.js"></script>
+<script src="data/games.js" defer></script>
 <!-- data/games-extra.js is lazy-loaded by DataLoader.ensureFull() on scroll/load-more.
      DO NOT add it as a <script> tag here: it is ~6.3MB and would blow the first-paint budget. -->
-<script src="assets/app.js?v=20261213c"></script>
+<script src="assets/app.js?v=20261213c" defer></script>
 </body>
 </html>

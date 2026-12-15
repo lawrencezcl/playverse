@@ -29,12 +29,13 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAK = os.path.join(ROOT, "data", "games.prefilter.bak.json")
 GAMES = os.path.join(ROOT, "data", "games.js")
+CATALOG = os.path.join(ROOT, "data", "games.json")
 OUT = os.path.join(ROOT, "data", "embed_probe.json")
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-TIMEOUT = 8
-WORKERS = 40
+TIMEOUT = 6
+WORKERS = 64
 
 # Hosts that are repositories / doc sites rather than the game itself.
 SKIP_HOSTS = (
@@ -43,23 +44,43 @@ SKIP_HOSTS = (
 )
 
 
-def load_play_urls():
-    """Collect playUrl per host for the CORE catalogue only.
+def norm_host(host):
+    """Canonical host key: lower-case, no leading www. (matches clean_data.py)."""
+    host = (host or "").strip().lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return host
 
-    The full catalogue has ~9,700 distinct hosts; at 8s worst case that is over
-    an hour of probing for entries nobody reaches before scrolling through the
-    core. Core (600) is what the homepage, quick rail and trending rows show,
-    so that is where the verdict actually changes behaviour.
+
+def load_play_urls():
+    """Collect playUrl per host for the WHOLE catalogue (core + long tail).
+
+    Originally this only read the 600-entry core bundle. That left 7,500+ hosts
+    unprobed, so every long-tail game fell back to the static suffix whitelist
+    and ~44% of the catalogue had no embed verdict at all (TD-9: long-tail
+    embed success rate). The 12-15 traffic review showed 482 of the 922 live
+    long-tail entries that external traffic still requests have no embed flag,
+    so those visitors hit the outbound handoff page instead of playing in-site.
+
+    data/games.json (clean full catalog) is the source; games.js is the fallback.
     """
     urls = {}
-    raw = open(GAMES, encoding="utf-8").read()
-    m = re.search(r"window\.GAMES_DATA\s*=\s*(\[.*?\]);", raw, re.S)
-    data = json.loads(m.group(1)) if m else []
+    if os.path.exists(CATALOG):
+        try:
+            data = json.load(open(CATALOG, encoding="utf-8"))
+        except Exception:
+            data = []
+    else:
+        data = []
+    if not data:
+        raw = open(GAMES, encoding="utf-8").read()
+        m = re.search(r"window\.GAMES_DATA\s*=\s*(\[.*?\]);", raw, re.S)
+        data = json.loads(m.group(1)) if m else []
     for g in data:
         u = (g.get("playUrl") or "").strip()
         if not u.startswith("http"):
             continue
-        host = urllib.parse.urlparse(u).netloc.lower()
+        host = norm_host(urllib.parse.urlparse(u).netloc)
         if not host or any(host == h or host.endswith("." + h) for h in SKIP_HOSTS):
             continue
         if host not in urls or len(u) < len(urls[host]):
@@ -114,41 +135,51 @@ def probe(item):
         ok, reason = classify(e.headers or {})
         return host, {"embed": 0, "reason": f"http:{e.code}/{reason}", "status": e.code, "final": url}
     except Exception as e:
-        return host, {"embed": 0, "reason": f"error:{type(e).__name__}", "status": 0, "final": url}
+        # Network failures are NOT a framing verdict: the probe host may be
+        # geo-blocked / rate-limited / behind a resetting middlebox (seen in the
+        # 2026-12-15 full sweep: 1,541 URLError, incl. live *.vercel.app and
+        # itch.io games). Mark -1 = unknown so clean_data falls back to the
+        # host heuristic instead of demoting a working game to the handoff page.
+        return host, {"embed": -1, "reason": f"error:{type(e).__name__}", "status": 0, "final": url}
 
 
 def main():
     urls = load_play_urls()
+    prev = {}
+    if os.path.exists(OUT):
+        try:
+            prev = json.load(open(OUT, encoding="utf-8"))
+        except Exception:
+            prev = {}
+    # normalise legacy "www." keys so lookups in clean_data.py always hit
+    known = {}
+    for k, v in prev.items():
+        known.setdefault(norm_host(k), v)
+
+    # Only probe hosts that have no verdict yet. Re-probing all 560+ core hosts
+    # every run was slow and could flap a verdict on a single bad response.
+    items = sorted((h, u) for h, u in urls.items() if h not in known)
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-    items = sorted(urls.items())
     if limit:
         items = items[:limit]
-    print(f"probing {len(items)} hosts ...", flush=True)
+    print(f"catalogue hosts {len(urls)}, already probed {len(known)}, probing {len(items)} ...", flush=True)
 
-    out = {}
+    out = dict(known)
     done = 0
     with cf.ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for host, res in pool.map(probe, items):
             out[host] = res
             done += 1
-            if done % 50 == 0:
+            if done % 100 == 0:
                 print(f"  {done}/{len(items)}", flush=True)
-
-    # merge with previous run so a partial probe never shrinks coverage
-    if os.path.exists(OUT):
-        try:
-            prev = json.load(open(OUT, encoding="utf-8"))
-            for k, v in prev.items():
-                out.setdefault(k, v)
-        except Exception:
-            pass
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=0, sort_keys=True)
 
     yes = sum(1 for v in out.values() if v.get("embed") == 1)
+    unk = sum(1 for v in out.values() if v.get("embed") == -1)
     print(f"\nwrote {OUT}: {len(out)} hosts, embeddable {yes} "
-          f"({yes * 100 // max(1, len(out))}%)")
+          f"({yes * 100 // max(1, len(out))}%), unknown/network-error {unk}")
     from collections import Counter
     for reason, n in Counter(v["reason"].split("/")[-1] for v in out.values()).most_common(12):
         print(f"  {reason:<26} {n}")

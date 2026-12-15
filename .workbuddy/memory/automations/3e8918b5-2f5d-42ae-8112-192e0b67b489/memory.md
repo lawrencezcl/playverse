@@ -37,3 +37,9 @@
 - 验证：build（?v=74faa14a，1,594 文件）/ 本地 E2E 54/54 / 本地 wrangler pages dev 路由实测 / 部署成功（上传 607 文件 + Functions bundle）/ verify_live 37/37 / 线上 E2E 54/54。
 - 入库：见下方 commit；外部记忆已 append 12-15 文件。
 - 下期注意：看 48h 404 是否明显回落（预期去掉约 3,070 次/48h）；/games/* 现走 Function 透传（核心详情 cf-cache-status DYNAMIC）观察缓存与调用量；真人样本仍 2 会话 0 交互，继续不要启动 a–e。
+
+## 2026-12-15 12:37 CST（用户追加：复盘建议深度落地）
+- 深度分析：`reports/deepdive-2026-12-15-1237.md`。核实 404 从 4,539/48h 降至近 1h 10 次（全为保留路径）；504 为全站 Pages 超时非 Function 回归；/games/* 为 DYNAMIC。
+- 实现：TD-9 全目录嵌入探测（8,130 host；embed 6,870→7,790；网络错误 -1 unknown）；字体自托管去 Google Fonts + defer + CSP 收敛；详情页 LCP 属性 + BreadcrumbList；apple-touch-icon 301。未做 a/d/f（无样本/无数据指向）。
+- 验证发布：build v=4dedc1f4 / 本地 E2E 54/54 / 部署成功 / verify_live 37/37 / 线上 E2E 54/54。
+- 下期：504 全站待查；unknown 1,566 host 换网重跑；真人样本仍不足。报告 `reports/deepdive-2026-12-15-1237.md`。
