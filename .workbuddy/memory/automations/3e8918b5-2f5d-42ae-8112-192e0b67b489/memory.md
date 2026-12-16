@@ -70,3 +70,11 @@
 - 12-16 有 04:01 首跑与 04:06 最终两条同源快照，下期环比取最后一条 `04:06:18`（含 `selftest_smoke_48h`）。
 - 部署验证时段会有固定自测波（CN ChromeHeadless + `playverse-smoke/1.1` + 3 条 404 探针），先看报告「自测/验证流量」行再判读请求/缓存变化。
 - 真人样本仍 1 page_view/24h、0 交互，继续不要启动 a–e；TD-9 unknown 1,566 host 需换网重跑；404 48h 4,094 是 12-14 尾 + 自测/扫描，非坏链。
+
+## 2026-12-17 00:01 CST（第 7 期，距上期 5.0h）
+
+- 取数：`traffic_report.py --quiet` 正常，产出 `traffic-2026-12-17-0001.md`。12-16 部分日 16.0h：8,746 请求 / 3,248 浏览 / 329 独立访客 / 缓存 21.6%；较 12-16 19:00 快照（11.0h）+671 请求 / +142 浏览 / +72 访客 / 缓存 -0.7pp；48h 404 1,283→545（12-14 旧噪声滚出窗口），504 3,373（99.4% nginx-ssl），selftest 86 持平；D1 累计 8,566 / 自动化 8,226 / 真人 340（+2），近24h 3 访客 / 3 page_view / 1 详情 / 1 点击 / 0 play_start / 2 跳出。
+- 复盘：`reports/review-2026-12-17-0001.md`（4 段齐全）。关键样本 06:26 UTC SG Firefox 从 ?g=13899796 → game_click → error iframe_timeout → 中转页 7s 后跳源站；根因是 micropolisJS https URL 301 经 http:// 被 CSP frame-src https:/混合内容拦截。
+- 改进项：a（详情→站内开玩漏斗漏点）——`clean_data.py` 将 embed=1 的 http:// playUrl 升 https + 13899796 固定到探测 final https；`app.js` Player.open 升级/拦截非 https 兜底。审计发现 268 个 embed=1 http 必被拦且被拦 iframe 仍触发 load=假 play_start（线上复现 48744267）；修 269 个（核心54+长尾215），embed=1 http=0，收录 12,464 / embed 7,802 不变；`?v=8ebd98d9`。
+- 验证：build 1,601 文件 / 本地 E2E 65/65 / 部署成功（14 新文件）/ verify_live 48/48 / 线上 E2E 65/65（任务文本 54/37 是 v1.7 前基线，仓库现为 65/48，全过）。commit `58f14c2` 已推 origin/main。
+- 下期注意：观察 error:iframe_timeout 是否复现（按 game_id 归因）；部署后自测波先剔除；真人样本仍仅 3 会话，继续不要改首屏布局/横滑条；https 升级后极少数不支持 https 的主机会 8s 超时落中转页，留意按 host 汇总。
