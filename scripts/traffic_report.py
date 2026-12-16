@@ -95,20 +95,27 @@ HEADERS = {"X-Auth-Email": EMAIL, "X-Auth-Key": KEY, "Content-Type": "applicatio
 #   3. Session shape-- a session that reported >= SCROLL_BOT exposes scrolled
 #      through more cards than a person plausibly can. Only the extreme case is
 #      dropped; a human who scrolls 200 cards is still counted as human.
-#   4. Burst replay -- a session with >= BURST_EXPOSES exposures, zero clicks /
-#      details / plays, and either a total span <= BURST_SPAN_MS or a sustained
-#      rate >= BURST_RATE exposes/sec. Measured 2026-12-15: 10 untagged external
-#      replay sessions each pushed 109-116 game_expose in 0.4-3.9s from paired
-#      iPhone/Windows/Mac UAs (no webdriver, normal UA, so tell 1 missed them).
-#      The only real browsing session in the same table: 68 exposes over 160s
-#      with 11 interactions -- untouched by this rule.
+#   4. Burst replay -- a session with zero clicks/details/plays and one of:
+#      (a) >= BURST_MIN_EXPOSES exposures within <=5s or at >=10/s;
+#      (b) >= BURST_SLOW_EXPOSES exposures within <=20s (covers 81 exposes/15.9s
+#          seen 2026-12-14, 60/4.5s and 23/4.0s seen 2026-12-16);
+#      Measured 2026-12-15: 10 untagged external replay sessions pushed 109-116
+#      exposures in 0.4-3.9s from paired iPhone/Windows/Mac UAs. On 2026-12-16
+#      six more sessions (117x3, 110x2, 60, 23) appeared: the first four were
+#      caught by the old >=80 rule, the 60/4.5s and 23/4.0s ones slipped through
+#      and inflated the "human" funnel (84 of 85 events). Thresholds lowered to
+#      >=20 (fast) / >=60 (slow) with the same zero-interaction guard; any
+#      click/detail/play/filter protects the session, and the only real browsing
+#      baseline (68 exposes over 160s with 11 interactions) is untouched.
 #
 # Deliberately conservative: a false "human" makes one period noisy, a false
 # "bot" silently deletes a real visitor, and only one of those is recoverable.
 SCROLL_BOT = 800
-BURST_EXPOSES = 80
+BURST_MIN_EXPOSES = 20
 BURST_SPAN_MS = 5000
 BURST_RATE = 10
+BURST_SLOW_EXPOSES = 60
+BURST_SLOW_SPAN_MS = 20000
 # Any event other than passive page_view / game_expose / ad_expose counts as
 # an interaction and protects the session from the burst rule (a real visitor
 # who fast-scrolls and then clicks/filters must never be dropped).
@@ -123,14 +130,24 @@ BOT_SQL = (
     " OR sid IN (SELECT sid FROM events GROUP BY sid"
     "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __N__)"
     " OR sid IN (SELECT sid FROM events GROUP BY sid"
-    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BE__"
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BME__"
     "            AND SUM(CASE WHEN e NOT IN (__NI__) THEN 1 ELSE 0 END) = 0"
     "            AND ((MAX(created_at)-MIN(created_at)) <= __SP__"
     "                 OR SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) * 1000"
     "                    >= __RT__ * (MAX(created_at)-MIN(created_at)))))"
-).replace("__N__", str(SCROLL_BOT)).replace("__BE__", str(BURST_EXPOSES)) \
+    " OR sid IN (SELECT sid FROM events GROUP BY sid"
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BSE__"
+    "            AND SUM(CASE WHEN e NOT IN (__NI__) THEN 1 ELSE 0 END) = 0"
+    "            AND (MAX(created_at)-MIN(created_at)) <= __BSSP__)"
+).replace("__N__", str(SCROLL_BOT)).replace("__BME__", str(BURST_MIN_EXPOSES)) \
  .replace("__NI__", NON_INTERACTION).replace("__SP__", str(BURST_SPAN_MS)) \
- .replace("__RT__", str(BURST_RATE))
+ .replace("__RT__", str(BURST_RATE)).replace("__BSE__", str(BURST_SLOW_EXPOSES)) \
+ .replace("__BSSP__", str(BURST_SLOW_SPAN_MS))
+# Wrap the whole predicate: the burst clauses are joined with top-level OR, and
+# callers embed this string as `1=1 AND NOT <BOT_SQL>` / `... AND <BOT_SQL>`.
+# Without the outer parens NOT binds to the first clause only and the added
+# slow-burst clause leaks back into the "human" count.
+BOT_SQL = "(" + BOT_SQL + ")"
 HUMAN = " AND NOT " + BOT_SQL
 
 
@@ -196,6 +213,72 @@ def cf_dims(zid, hours=48, limit=12):
             out[name] = []
             print("warn: dim %s unavailable (%s)" % (name, str(e)[:80]), file=sys.stderr)
     return out
+
+
+BOT_BROWSER_CLASSES = {"ChromeHeadless", "Curl", "Unknown", ""}
+
+
+def cf_bot_split(zid, hours=48):
+    """Split edge requests into verified bots / headless / unknown / browser UA.
+
+    Cloudflare's `verifiedBotCategory` is authoritative for known crawlers
+    (AI Crawler, Page Preview, Search Engine Crawler ...); `userAgentBrowser`
+    separates headless/CLI/unknown agents from browser UAs. Counts come from
+    adaptive groups (sampled), so only the shares are meaningful. This is what
+    stops a Meta crawler wave from reading as "traffic up 779%".
+    """
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).strftime(
+        "%Y-%m-%dT%H:00:00Z")
+    q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
+         ' httpRequestsAdaptiveGroups(limit:200, orderBy:[count_DESC],'
+         '  filter:{datetime_geq:"%s"}) {'
+         '  dimensions{date verifiedBotCategory userAgentBrowser} count } } } }'
+         % (zid, since))
+    try:
+        rows = gql(q)["httpRequestsAdaptiveGroups"]
+    except Exception as e:
+        print("warn: bot split unavailable (%s)" % str(e)[:80], file=sys.stderr)
+        return None
+    totals = {"verified": 0, "headless": 0, "unknown": 0, "browser": 0}
+    byday = {}
+    cats = {}
+    for r in rows:
+        d = r["dimensions"]
+        cat = d.get("verifiedBotCategory") or ""
+        br = d.get("userAgentBrowser") or ""
+        n = r["count"]
+        if cat:
+            k = "verified"
+            cats[cat] = cats.get(cat, 0) + n
+        elif br in ("ChromeHeadless", "Curl"):
+            k = "headless"
+        elif br in BOT_BROWSER_CLASSES:
+            k = "unknown"
+        else:
+            k = "browser"
+        totals[k] += n
+        day = d.get("date") or ""
+        byday.setdefault(day, {k: 0 for k in totals})[k] += n
+    return {"totals": totals, "byday": byday, "cats": cats}
+
+
+def cf_504_attr(zid, hours=48):
+    """Top user agents behind 504s, with protocol label when exposed."""
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).strftime(
+        "%Y-%m-%dT%H:00:00Z")
+    q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
+         ' httpRequestsAdaptiveGroups(limit:10, orderBy:[count_DESC],'
+         '  filter:{datetime_geq:"%s", edgeResponseStatus:504}) {'
+         '  dimensions{userAgent clientRequestProtocol} count } } } }'
+         % (zid, since))
+    try:
+        rows = gql(q)["httpRequestsAdaptiveGroups"]
+    except Exception as e:
+        print("warn: 504 attr unavailable (%s)" % str(e)[:80], file=sys.stderr)
+        return []
+    return [(r["dimensions"].get("userAgent") or "(empty)",
+             r["dimensions"].get("clientRequestProtocol") or "?",
+             r["count"]) for r in rows]
 
 
 def d1(sql):
@@ -268,6 +351,40 @@ def d1_summary():
     return data
 
 
+def _render_bot_split(A, bot_split, attr504, now, ):
+    if not bot_split:
+        return
+    tot = sum(bot_split["totals"].values()) or 1
+    T = bot_split["totals"]
+    A("### 爬虫与自动化流量拆解（48h，边缘分组占比）")
+    A("")
+    A("| 类别 | 占比 | 说明 |")
+    A("|---|---|---|")
+    A("| 已验证爬虫 | %s | %s |" % (
+        pct(T["verified"], tot),
+        "、".join("%s %.1f%%" % (k, 100.0 * v / tot)
+                  for k, v in sorted(bot_split["cats"].items(), key=lambda kv: -kv[1])[:4]) or "—"))
+    A("| 无头/命令行 | %s | ChromeHeadless / Curl（自测脚本与抓取） |" % pct(T["headless"], tot))
+    A("| 未知 UA/协议 | %s | 含 504 探测 `nginx-ssl early hints`、无 JS 爬虫等 |" % pct(T["unknown"], tot))
+    A("| 浏览器类 UA | %s | Chrome/Safari/Edge/Firefox 等，未验证为爬虫；仍可能含伪装爬虫，只作上限估计 |" % pct(T["browser"], tot))
+    A("")
+    today = now.strftime("%Y-%m-%d")
+    td = bot_split["byday"].get(today)
+    if td:
+        tsum = sum(td.values()) or 1
+        A("今日（%s，部分日）浏览器类占 %s；已验证爬虫 %s；未知/协议异常 %s；无头/命令行 %s。" % (
+            today, pct(td["browser"], tsum), pct(td["verified"], tsum),
+            pct(td["unknown"], tsum), pct(td["headless"], tsum)))
+        A("")
+    if attr504:
+        top = attr504[0]
+        allc = sum(c for _, _, c in attr504) or 1
+        A("504 最高来源：UA `%s`（协议 %s）占采样 504 的 %s。该 UA 属于边缘探测/爬虫噪声，"
+          "不是浏览器访客；判读流量与缓存命中时应剔除。" % (
+              top[0][:60], top[1], pct(top[2], allc)))
+        A("")
+
+
 def pct(a, b):
     return "%.1f%%" % (100.0 * a / b) if b else "—"
 
@@ -277,6 +394,8 @@ def build(zid):
     daily = cf_daily(zid)
     hourly = cf_hourly(zid)
     dims = cf_dims(zid)
+    bot_split = cf_bot_split(zid)
+    attr504 = cf_504_attr(zid)
     beh = d1_summary()
 
     today = daily[-1] if daily else {}
@@ -367,6 +486,8 @@ def build(zid):
         A("")
         A("_" + note + "_")
         A("")
+        if key == "status":
+            _render_bot_split(A, bot_split, attr504, now)
 
     A("## 二、站内行为（D1 events，已剔除自动化会话）")
     A("")
@@ -420,8 +541,10 @@ def build(zid):
             A("")
             A("_判定口径见脚本 `BOT_SQL`：前端 `navigator.webdriver` 自标 / 无头 UA / "
               "单会话曝光 ≥%d / 短时爆发回放（≥%d 次曝光且无任何交互、"
-              "跨度 ≤%dms 或速率 ≥%d 次/秒）。只剔除极端样本，宁可漏判也不删真人。_"
-              % (SCROLL_BOT, BURST_EXPOSES, BURST_SPAN_MS, BURST_RATE))
+              "跨度 ≤%dms 或速率 ≥%d 次/秒；或 ≥%d 次曝光、无交互、跨度 ≤%dms）。"
+              "只剔除极端样本，宁可漏判也不删真人。_"
+              % (SCROLL_BOT, BURST_MIN_EXPOSES, BURST_SPAN_MS, BURST_RATE,
+                 BURST_SLOW_EXPOSES, BURST_SLOW_SPAN_MS))
             A("")
         if beh.get("games24"):
             A("### 被点的游戏（近 24h）")
@@ -445,7 +568,7 @@ def build(zid):
 
     A("## 三、判读")
     A("")
-    for line in _read_lines(ev, l24, u24, pv24, ts, dims):
+    for line in _read_lines(ev, l24, u24, pv24, ts, dims, bot_split):
         A("- " + line)
     A("")
     return "\n".join(L), {
@@ -464,6 +587,9 @@ def build(zid):
         "d1_uniques_24h": u24,
         "play_start_24h": l24.get("play_start", 0),
         "top_country": (dims.get("countries") or [("—", 0)])[0][0],
+        "edge_browser_share_48h": (
+            pct((bot_split or {}).get("totals", {}).get("browser", 0),
+                sum(((bot_split or {}).get("totals") or {}).values()) or 0)),
     }
 
 
@@ -475,14 +601,23 @@ def _catalog_size():
         return "?"
 
 
-def _read_lines(ev, l24, u24, pv24, ts, dims):
+def _read_lines(ev, l24, u24, pv24, ts, dims, bot_split=None):
     """Plain-language reading of the numbers. Deliberately conservative: it
     states what the data supports and flags what it cannot."""
     out = []
     req, pv = ts.get("requests", 0), ts.get("pageViews", 0)
+    if bot_split:
+        T = bot_split["totals"]
+        tot = sum(T.values()) or 1
+        if T["browser"] / tot < 0.5:
+            out.append("48h 边缘分组里浏览器类 UA 仅占 %s（已验证爬虫 %s、未知/协议异常 %s、"
+                       "无头 %s）：本期请求/浏览/缓存/504 的变化主要由爬虫与探测驱动，"
+                       "不能读作真人流量变化。" % (
+                           pct(T["browser"], tot), pct(T["verified"], tot),
+                           pct(T["unknown"], tot), pct(T["headless"], tot)))
     if req:
-        out.append("人均页面浏览 %s（%s 请求 / %s 浏览）：>2 说明有人在浏览多个条目，"
-                   "≈1 说明多数是单页离开。" % (
+        out.append("页面浏览/请求 %s（%s 请求 / %s 浏览）：显著小于 1 通常是因为静态资源、"
+                   "爬虫探测与 504 都计入了请求。" % (
                        "%.2f" % (pv / max(req, 1) * 1.0), f"{req:,}", f"{pv:,}"))
     if dims.get("status"):
         bad = sum(n for s, n in dims["status"] if s and str(s)[0] in "45")
@@ -518,8 +653,9 @@ def _read_lines(ev, l24, u24, pv24, ts, dims):
     out.append("口径提醒①：Cloudflare 的独立访客含爬虫与预渲染，D1 的 uid 只统计跑过 JS 的"
                "真人，两者不可直接相除。")
     out.append("口径提醒②：D1 侧已按 `BOT_SQL` 剔除自动化会话（自测脚本 / 无头浏览器 / "
-               "单会话曝光 ≥%d / 短时爆发回放），漏斗分母是真人；边缘侧的爬虫仍计入，"
-               "故两边不可互推。" % SCROLL_BOT)
+               "单会话曝光 ≥%d / 短时爆发回放 ≥%d 或 ≥%d 次曝光无交互），漏斗分母是真人；"
+               "边缘侧用上面的爬虫拆解另看，两边不可互推。"
+               % (SCROLL_BOT, BURST_MIN_EXPOSES, BURST_SLOW_EXPOSES))
     return out
 
 
