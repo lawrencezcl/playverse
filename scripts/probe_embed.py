@@ -20,6 +20,7 @@ import concurrent.futures as cf
 import json
 import os
 import re
+import socket
 import ssl
 import sys
 import urllib.error
@@ -119,6 +120,15 @@ def classify(headers):
 
 def probe(item):
     host, url = item
+    # v1.7 FIX-06: a hostname with no DNS record at all can never serve a game
+    # -> a real "not embeddable" verdict (0), not an unknown (-1). Hosts whose
+    # DNS is hijacked/missing still fail later as network errors and stay -1.
+    try:
+        socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        return host, {"embed": 0, "reason": "dns:nxdomain", "status": 0, "final": url}
+    except Exception:
+        pass
     req = urllib.request.Request(url, method="GET", headers={
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
@@ -158,8 +168,18 @@ def main():
 
     # Only probe hosts that have no verdict yet. Re-probing all 560+ core hosts
     # every run was slow and could flap a verdict on a single bad response.
-    items = sorted((h, u) for h, u in urls.items() if h not in known)
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    # v1.7 FIX-06: --retry-unknown re-probes only hosts whose last verdict was
+    # -1 (network error). Use it from a network that can reach *.vercel.app /
+    # *.itch.io (the 2026-12-16 local network could not: DNS answered but the
+    # TLS handshake never completed, so all 1,566 stayed unknown).
+    retry_unknown = "--retry-unknown" in sys.argv
+    pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if retry_unknown:
+        items = sorted((h, u) for h, u in urls.items() if known.get(h, {}).get("embed") == -1)
+        print(f"retry-unknown: {len(items)} hosts with embed=-1 will be re-probed", flush=True)
+    else:
+        items = sorted((h, u) for h, u in urls.items() if h not in known)
+    limit = int(pos[0]) if pos else 0
     if limit:
         items = items[:limit]
     print(f"catalogue hosts {len(urls)}, already probed {len(known)}, probing {len(items)} ...", flush=True)

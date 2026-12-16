@@ -99,6 +99,8 @@ HEADERS = {"X-Auth-Email": EMAIL, "X-Auth-Key": KEY, "Content-Type": "applicatio
 #      (a) >= BURST_MIN_EXPOSES exposures within <=5s or at >=10/s;
 #      (b) >= BURST_SLOW_EXPOSES exposures within <=20s (covers 81 exposes/15.9s
 #          seen 2026-12-14, 60/4.5s and 23/4.0s seen 2026-12-16);
+#      (c) >= BURST_MID_EXPOSES exposures within <=25s (口径 v4 2026-12-16:
+#          catches the 30/21.2s Chrome/158 US replay kept by the old rules);
 #      Measured 2026-12-15: 10 untagged external replay sessions pushed 109-116
 #      exposures in 0.4-3.9s from paired iPhone/Windows/Mac UAs. On 2026-12-16
 #      six more sessions (117x3, 110x2, 60, 23) appeared: the first four were
@@ -116,6 +118,14 @@ BURST_SPAN_MS = 5000
 BURST_RATE = 10
 BURST_SLOW_EXPOSES = 60
 BURST_SLOW_SPAN_MS = 20000
+# Mid-rate batch replay (口径 v4, 2026-12-16): the two remaining zero-interaction
+# sessions below both thresholds -- 30 exposes / 21.2s (12-13, Chrome/158 US) and
+# 81 exposes / 15.9s (12-14) -- were held back by the conservative rule. Now
+# caught by >=30 exposes, zero interaction, span <=25s (~1.2/s). The only real
+# CN session that scrolls fast (244 exposes / 56.9s) carries a filter_change and
+# is protected by the same NON_INTERACTION guard as every other burst clause.
+BURST_MID_EXPOSES = 30
+BURST_MID_SPAN_MS = 25000
 # Any event other than passive page_view / game_expose / ad_expose counts as
 # an interaction and protects the session from the burst rule (a real visitor
 # who fast-scrolls and then clicks/filters must never be dropped).
@@ -139,10 +149,15 @@ BOT_SQL = (
     "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BSE__"
     "            AND SUM(CASE WHEN e NOT IN (__NI__) THEN 1 ELSE 0 END) = 0"
     "            AND (MAX(created_at)-MIN(created_at)) <= __BSSP__)"
+    " OR sid IN (SELECT sid FROM events GROUP BY sid"
+    "            HAVING SUM(CASE WHEN e='game_expose' THEN 1 ELSE 0 END) >= __BME2__"
+    "            AND SUM(CASE WHEN e NOT IN (__NI__) THEN 1 ELSE 0 END) = 0"
+    "            AND (MAX(created_at)-MIN(created_at)) <= __BMSP__)"
 ).replace("__N__", str(SCROLL_BOT)).replace("__BME__", str(BURST_MIN_EXPOSES)) \
  .replace("__NI__", NON_INTERACTION).replace("__SP__", str(BURST_SPAN_MS)) \
  .replace("__RT__", str(BURST_RATE)).replace("__BSE__", str(BURST_SLOW_EXPOSES)) \
- .replace("__BSSP__", str(BURST_SLOW_SPAN_MS))
+ .replace("__BSSP__", str(BURST_SLOW_SPAN_MS)).replace("__BME2__", str(BURST_MID_EXPOSES)) \
+ .replace("__BMSP__", str(BURST_MID_SPAN_MS))
 # Wrap the whole predicate: the burst clauses are joined with top-level OR, and
 # callers embed this string as `1=1 AND NOT <BOT_SQL>` / `... AND <BOT_SQL>`.
 # Without the outer parens NOT binds to the first clause only and the added
@@ -690,9 +705,11 @@ def _read_lines(ev, l24, u24, pv24, ts, dims, bot_split=None):
     out.append("口径提醒①：Cloudflare 的独立访客含爬虫与预渲染，D1 的 uid 只统计跑过 JS 的"
                "真人，两者不可直接相除。")
     out.append("口径提醒②：D1 侧已按 `BOT_SQL` 剔除自动化会话（自测脚本 / 无头浏览器 / "
-               "单会话曝光 ≥%d / 短时爆发回放 ≥%d 或 ≥%d 次曝光无交互），漏斗分母是真人；"
+               "单会话曝光 ≥%d / 短时爆发回放 ≥%d 或 ≥%d 次曝光无交互 / "
+               "中速批量 ≥%d 次曝光无交互且 ≤%ds），漏斗分母是真人；"
                "边缘侧用上面的爬虫拆解另看，两边不可互推。"
-               % (SCROLL_BOT, BURST_MIN_EXPOSES, BURST_SLOW_EXPOSES))
+               % (SCROLL_BOT, BURST_MIN_EXPOSES, BURST_SLOW_EXPOSES,
+                  BURST_MID_EXPOSES, BURST_MID_SPAN_MS // 1000))
     return out
 
 

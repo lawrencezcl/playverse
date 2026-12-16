@@ -1,0 +1,22 @@
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,'PingFang SC',sans-serif;background:#0a0a12;color:#eef0f8;line-height:1.6}
+a{color:inherit;text-decoration:none}.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header{background:#11121c;border-bottom:1px solid #22243a;padding:18px 0}
+.brand{font-size:24px;font-weight:800;color:#fff}.brand b{color:#00e0c6}.brand small{font-size:12px;color:#8b93b5;font-weight:500;margin-left:12px}
+.crumb{font-size:13px;color:#7c84a5;margin:26px 0}.crumb a{color:#00e0c6}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;background:#141524;border-radius:16px;border:1px solid #23253a}
+h1{font-size:38px;margin:24px 0 8px}.tags span{display:inline-block;background:#1b1d30;border:1px solid #2a2d45;color:#b9c0e0;font-size:12px;padding:5px 12px;border-radius:20px;margin:3px 6px 3px 0}
+.desc{color:#b6bdd8;font-size:16px;line-height:1.8;margin:18px 0}
+.stats{display:flex;flex-wrap:wrap;gap:22px;background:#141524;border:1px solid #23253a;border-radius:14px;padding:18px 22px;margin:18px 0}
+.stats div{font-size:13px;color:#8b93b5}.stats b{display:block;font-size:18px;color:#fff;margin-top:3px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 60px}
+.btn{padding:14px 26px;border-radius:12px;font-weight:700;font-size:15px}
+.btn-play{background:#00e0c6;color:#08110f}.btn-code{background:#7c5cff;color:#fff}.btn-home{background:#1b1d30;color:#c9cfe8;border:1px solid #2a2d45}
+.note{color:#6f7796;font-size:13px;margin-top:10px}
+footer{border-top:1px solid #22243a;padding:26px 0;color:#6f7796;font-size:13px;text-align:center}
+/* v1.7 FEAT-04: differentiated detail content blocks */
+.guide{margin:8px 0 34px;padding:22px 24px;background:#141524;border:1px solid #23253a;border-radius:14px}
+.guide h2{font-size:18px;margin:0 0 8px;color:#fff}
+.guide h2:not(:first-child){margin-top:20px}
+.guide p{margin:0 0 8px;color:#b6bdd8;font-size:14.5px;line-height:1.8}
+.guide ul{margin:0;padding-left:18px;color:#b6bdd8;font-size:14px;line-height:1.9}
+.guide a{color:#00e0c6}

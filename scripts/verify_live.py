@@ -163,6 +163,33 @@ check("unknown path returns 404 (no soft-404)", st == 404, str(st))
 check("unknown path serves branded 404.html", "页面走丢了" in nf, "fallback is not 404.html")
 check("404 page is noindex", "noindex" in nf.lower(), "404 must not be indexed")
 
+# 9. v1.7 contract: tightened CSP, externalised styles, new UI hooks, edge cache
+print("[9] v1.7")
+st, h, body = get("/")
+low = {k.lower(): v for k, v in h.items()}
+csp = low.get("content-security-policy", "")
+check("CSP style-src 'self' (no unsafe-inline)", "style-src 'self'" in csp and "unsafe-inline" not in csp, csp[:120])
+home = body.decode("utf-8", "replace")
+check("homepage has search history + sync panel + a2hs hooks",
+      all(x in home for x in ('id="searchHist"', 'id="syncPanel"', 'id="a2hsBanner"', 'id="offlineBar"')))
+for p in ("/assets/detail.css", "/assets/category.css", "/assets/404.css"):
+    st, _, b = get(p)
+    check("GET %s = 200" % p, st == 200, str(st))
+st, _, b = get("/assets/detail.css")
+check("detail.css has guide rules", b".guide" in b)
+st, _, js = get("/assets/app.js")
+jt = js.decode("utf-8", "replace")
+check("app.js ships v1.7 sync code + related games", "PV1-" in jt and "modalRelated" in jt)
+if detail:
+    st, h, body = get(detail)
+    dt = body.decode("utf-8", "replace")
+    lowd = {k.lower(): v for k, v in h.items()}
+    check("detail page uses external detail.css (no <style>)", "/assets/detail.css" in dt and "<style" not in dt)
+    check("detail page has v1.7 guide block", 'class="guide"' in dt and "同类推荐" in dt)
+    check("detail page served via edge cache handler", lowd.get("x-pv-edge") in ("HIT", "MISS"), str(lowd.get("x-pv-edge")))
+st, _, body = get("/this-path-should-not-exist-9f3a2b")
+check("404 page uses external 404.css (no <style>)", b"/assets/404.css" in body and b"<style" not in body)
+
 print("\n" + "=" * 56)
 print(f"RESULT: {len(PASS)} passed, {len(FAIL)} failed")
 if FAIL:

@@ -652,3 +652,71 @@ section{padding:66px 0}
 .btn-install{color:#7dfff0;border-color:rgba(0,224,198,.45);background:rgba(0,224,198,.1)}
 .btn-install:hover{background:rgba(0,224,198,.2)}
 .btn-install[hidden]{display:none!important}
+
+/* v1.7 FIX-01 — inline-style → class migration so CSP can drop style-src 'unsafe-inline' */
+.cov-fallback.is-hidden{display:none}
+img.is-gone{display:none}
+.cov-fallback.g0{background:linear-gradient(135deg,#7c5cff,#ff4d8d)}
+.cov-fallback.g1{background:linear-gradient(135deg,#00e0c6,#0077b6)}
+.cov-fallback.g2{background:linear-gradient(135deg,#ffcb45,#ff6b35)}
+.cov-fallback.g3{background:linear-gradient(135deg,#5b8cff,#00e0c6)}
+.cov-fallback.g4{background:linear-gradient(135deg,#ff4d8d,#7c5cff)}
+.cov-fallback.g5{background:linear-gradient(135deg,#8bd450,#00a86b)}
+.cov-fallback.g6{background:linear-gradient(135deg,#ff7a45,#ffcb45)}
+.cov-fallback.g7{background:linear-gradient(135deg,#c56cff,#5b8cff)}
+.cat-card.ci-0{--c:#ff4d8d}
+.cat-card.ci-1{--c:#7c5cff}
+.cat-card.ci-2{--c:#ffcb45}
+.cat-card.ci-3{--c:#ff7a45}
+.cat-card.ci-4{--c:#ef4e4e}
+.cat-card.ci-5{--c:#00c2ff}
+.cat-card.ci-6{--c:#00e0c6}
+.cat-card.ci-7{--c:#8bd450}
+.cat-card.ci-8{--c:#5b8cff}
+.cat-card.ci-9{--c:#c56cff}
+.cat-card.ci-10{--c:#ff9ec4}
+.cat-card.ci-11{--c:#8b93b5}
+
+/* ============ v1.7 FEAT-01~05: new UI surfaces ============ */
+/* FEAT-03 search history */
+.search-hist{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:560px}
+.search-hist[hidden]{display:none}
+.hist-label{font-size:12px;color:var(--muted)}
+.hist-chip{border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.18s}
+.hist-chip:hover{border-color:var(--brand);background:var(--surface-2)}
+.hist-clear{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px 2px}
+.hist-clear:hover{color:var(--text)}
+
+/* FEAT-02 similar games in detail modal */
+.modal-related{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.modal-related[hidden]{display:none}
+.related-title{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.3px}
+.related-row{display:flex;flex-direction:column;gap:6px}
+.related-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;transition:.18s;font-size:13.5px}
+.related-item:hover{border-color:var(--brand);background:var(--surface-2);transform:translateX(2px)}
+.related-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.related-meta{flex-shrink:0;font-size:11.5px;color:var(--muted)}
+
+/* FEAT-01 sync code */
+.drawer-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;text-align:left}
+.drawer-sync{display:inline-flex;gap:10px;margin-left:auto}
+.sync-link{border:0;background:none;color:var(--brand-2);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
+.sync-link:hover{color:#fff}
+.sync-panel{margin:0 16px 6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sync-panel[hidden]{display:none}
+.sync-tip{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.sync-text{width:100%;resize:vertical;min-height:64px;border:1px solid var(--line);border-radius:9px;background:var(--bg-2);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;padding:8px 10px;outline:none;word-break:break-all}
+.sync-text:focus{border-color:var(--brand)}
+.sync-actions{display:flex;gap:8px;margin-top:8px}
+.sync-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+.sync-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff}
+.sync-btn:hover{filter:brightness(1.08)}
+
+/* FEAT-05 offline bar + iOS A2HS hint */
+.offline-bar{position:sticky;top:0;z-index:80;background:#4a2c00;color:#ffe2a8;font-size:12.5px;text-align:center;padding:8px 14px;border-bottom:1px solid #7a4a00}
+.offline-bar[hidden]{display:none}
+.a2hs-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(124,92,255,.22),rgba(0,224,198,.16));border-bottom:1px solid var(--line);color:var(--text);font-size:12.5px;line-height:1.5;padding:10px 16px}
+.a2hs-banner[hidden]{display:none}
+.a2hs-banner span{flex:1}
+.a2hs-banner button{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 6px}
+.a2hs-banner button:hover{color:#fff}

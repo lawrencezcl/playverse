@@ -382,8 +382,95 @@ const names = evs => evs.map(e => e.e);
     const offlineCards = await page.locator('.game-card').count();
     const offlineTitle = await page.title().catch(() => '');
     check('PWA 离线仍能渲染目录', offlineCards > 10, `${offlineCards} 张卡片, title="${offlineTitle.slice(0, 24)}"`);
+    check('v1.7 离线提示条可见', await page.locator('#offlineBar').isVisible(), '');
     await ctx.setOffline(false);
     await page.close();
+  }
+
+  // ---------- T12: v1.7 new features (search history / related / sync code) ----------
+  {
+    // FEAT-03 search history
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'load' });
+    await sleep(400);
+    await page.fill('#heroSearch', 'puzzle');
+    await page.click('#heroSearchBtn');
+    await sleep(500);
+    const histVisible = await page.locator('#searchHist').isVisible();
+    const chip = (await page.locator('#searchHist .hist-chip').first().textContent().catch(() => '')).trim();
+    check('v1.7 搜索历史 chips 出现', histVisible && chip === 'puzzle', `visible=${histVisible} chip=${chip}`);
+    await page.evaluate(() => { document.getElementById('heroSearch').value = ''; });
+    await page.click('#searchHist .hist-chip');
+    await sleep(400);
+    const val = await page.inputValue('#heroSearch');
+    check('v1.7 点搜索历史回填并搜索', val === 'puzzle', val);
+    await page.click('#histClear');
+    await sleep(250);
+    check('v1.7 清空搜索历史', await page.locator('#searchHist').isHidden(), '');
+
+    // FEAT-02 related games in modal
+    await page.goto(BASE, { waitUntil: 'load' });
+    await sleep(600);
+    await page.locator('.game-card').first().click();
+    await sleep(400);
+    const title1 = await page.locator('#modalTitle').innerText();
+    const relCount = await page.locator('#modalRelated .related-item').count();
+    check('v1.7 详情弹窗相似游戏 3 款', relCount === 3, `${relCount} 款`);
+    await page.locator('#modalRelated .related-item').first().click();
+    await sleep(400);
+    const title2 = await page.locator('#modalTitle').innerText();
+    check('v1.7 相似游戏可点击切换详情', !!title2 && title2 !== title1, `${title1} -> ${title2}`);
+
+    // FEAT-01 sync code: export → wipe → import
+    await page.click('#modalFav');
+    await sleep(200);
+    await page.keyboard.press('Escape');
+    await sleep(200);
+    await page.click('#favBtn');
+    await sleep(350);
+    await page.click('#syncExportBtn');
+    await sleep(250);
+    const code = await page.inputValue('#syncText');
+    check('v1.7 导出同步码 PV1-', /^PV1-[A-Za-z0-9_-]{10,}/.test(code), code.slice(0, 24) + '…');
+    const favBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('pv_favs') || '[]').length);
+    await page.evaluate(() => localStorage.removeItem('pv_favs'));
+    await page.reload({ waitUntil: 'load' });
+    await sleep(400);
+    await page.click('#favBtn');
+    await sleep(300);
+    await page.click('#syncImportBtn');
+    await sleep(250);
+    await page.fill('#syncText', 'PV1-not-a-valid-code');
+    await page.click('#syncApply');
+    await sleep(250);
+    const badToast = await page.locator('#toast').innerText();
+    check('v1.7 非法同步码被拒绝', /无效/.test(badToast), badToast);
+    await page.fill('#syncText', code);
+    await page.click('#syncApply');
+    await sleep(300);
+    const favAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('pv_favs') || '[]').length);
+    check('v1.7 同步码导入恢复收藏', favBefore > 0 && favAfter === favBefore, `${favBefore} -> ${favAfter}`);
+    await page.close();
+  }
+
+  // ---------- T13: v1.7 iOS add-to-home-screen hint ----------
+  {
+    const iosCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+    });
+    await iosCtx.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await iosCtx.route('**/api/collect**', r => r.fulfill({ status: 204, body: '' }));
+    const ip = await iosCtx.newPage();
+    await ip.goto(BASE, { waitUntil: 'load' });
+    await sleep(500);
+    check('v1.7 iOS 首次显示添加到主屏提示', await ip.locator('#a2hsBanner').isVisible(), '');
+    await ip.click('#a2hsClose');
+    await sleep(200);
+    await ip.reload({ waitUntil: 'load' });
+    await sleep(400);
+    check('v1.7 iOS 关闭后 7 天内不再显示', await ip.locator('#a2hsBanner').isHidden(), '');
+    await iosCtx.close();
   }
 
   await browser.close();

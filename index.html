@@ -78,6 +78,12 @@
 </header>
 
 <main id="main-content">
+<!-- v1.7 FEAT-05: offline notice + iOS add-to-home-screen hint -->
+<div class="offline-bar" id="offlineBar" hidden>📡 当前离线：目录和已看过的封面还能看，游戏本体需要联网才能打开</div>
+<div class="a2hs-banner" id="a2hsBanner" hidden>
+  <span>📲 把 PLAYVERSE 加到主屏：点 Safari 底部「分享」→「添加到主屏幕」，下次点开即玩、离线也能翻目录。</span>
+  <button type="button" id="a2hsClose" aria-label="关闭安装提示">✕</button>
+</div>
 <!-- ===== Hero ===== -->
 <section class="hero" id="top">
   <div class="hero-glow"></div>
@@ -92,6 +98,8 @@
         <input type="text" id="heroSearch" placeholder="搜索游戏名、类型、技术栈…" autocomplete="off" />
         <button id="heroSearchBtn">搜索</button>
       </div>
+      <!-- v1.7 FEAT-03: recent search keywords (localStorage pv_searches) -->
+      <div class="search-hist" id="searchHist" hidden></div>
       <div class="hero-stats" id="heroStats">
         <div class="stat"><b id="statGames">—</b><span>收录游戏</span></div>
         <div class="stat"><b id="statCats">—</b><span>游戏分类</span></div>
@@ -265,6 +273,8 @@
         <a class="btn-code" id="modalCode" target="_blank" rel="noopener">‹/› 查看源码</a>
       </div>
       <p class="modal-note" id="modalNote"></p>
+      <!-- v1.7 FEAT-02: same-category recommendations -->
+      <div class="modal-related" id="modalRelated" hidden></div>
       <div class="ad-slot ad-slot-detail" id="adSlotDetail" data-slot="detail"></div>
     </div>
   </div>
@@ -336,6 +346,15 @@
       </div>
       <button class="drawer-close" id="drawerClose" aria-label="关闭">✕</button>
     </div>
+    <!-- v1.7 FEAT-01: sync code panel (pure client-side export / import) -->
+    <div class="sync-panel" id="syncPanel" hidden>
+      <p class="sync-tip" id="syncTip">同步码包含你的收藏与最近游玩记录，只在本机生成与解析，不会上传服务器。在另一台设备粘贴同一串同步码即可合并。</p>
+      <textarea class="sync-text" id="syncText" rows="3" placeholder="点「导出同步码」生成，或把另一台设备的同步码粘贴到这里再点「导入并合并」" spellcheck="false"></textarea>
+      <div class="sync-actions">
+        <button type="button" class="sync-btn primary" id="syncApply">导入并合并</button>
+        <button type="button" class="sync-btn" id="syncClose">收起</button>
+      </div>
+    </div>
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-foot" id="drawerFoot"></div>
   </aside>
@@ -348,9 +367,9 @@
     <h2>隐私政策</h2>
     <p>PLAYVERSE 是一个免费的开源小游戏导航站。我们重视你的隐私，本政策说明本站如何收集与使用信息。</p>
     <h3>1. 本地存储</h3>
-    <p>你的收藏、最近游玩记录与使用统计保存在浏览器本地（localStorage），不会上传到本站服务器。你可以随时清除浏览器数据删除这些信息。本站没有账号系统，不收集姓名、邮箱等个人身份信息。</p>
+    <p>你的收藏、最近游玩记录、搜索历史与使用统计保存在浏览器本地（localStorage），不会上传到本站服务器。你可以随时清除浏览器数据删除这些信息。本站不设账号系统，不收集姓名、邮箱等个人身份信息；「收藏同步码」仅在本机由收藏与最近游玩记录编码生成、导入时也只在本机解析，不会上传或经过任何服务器。</p>
     <h3>2. 使用统计</h3>
-    <p>为优化站点，我们记录匿名交互事件（如游戏点击、试玩开始、搜索词），这些事件带随机匿名标识，仅用于统计站内承接率与热点内容。未来若启用第三方分析（如 GA4/Umami）， will 遵循其隐私政策，并在此更新说明。</p>
+    <p>为优化站点，我们记录匿名交互事件（如游戏点击、试玩开始、搜索词），这些事件带随机匿名标识，仅用于统计站内承接率与热点内容。未来若启用第三方分析（如 GA4 / Umami），将遵循其隐私政策，并在此更新说明。</p>
     <h3>3. 广告</h3>
     <p>本站可能展示展示广告以支持运营。广告由第三方广告平台提供，可能使用 Cookie。广告会在页面标注「广告」。当前广告位使用自家推荐占位，不加载第三方广告脚本。</p>
     <h3>4. 外部链接与嵌入内容</h3>
@@ -359,7 +378,7 @@
     <p>本站面向一般受众，建议未成年人在监护人指导下使用，注意合理安排游戏时间。</p>
     <h3>6. 联系我们</h3>
     <p>如对本政策有疑问，可通过 GitHub 仓库 <a href="https://github.com/lawrencezcl/playverse" target="_blank" rel="noopener">lawrencezcl/playverse</a> 提出 issue。</p>
-    <p class="legal-updated">更新日期：2026-12-13</p>
+    <p class="legal-updated">更新日期：2026-12-16</p>
   </div>
 </div>
 

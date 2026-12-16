@@ -23,19 +23,20 @@
   // events must never be time-deduped: they represent real user intents / metric denominators
   var NO_DEDUP = { game_click: 1, play_start: 1, redirect_go: 1, external_jump: 1, game_expose: 1 };
 
+  // ci = index into the .cat-card.ci-N CSS rules (v1.7 FIX-01: no inline style)
   var CAT_META = {
-    '动作冒险': { icon: '🗡️', color: '#ff4d8d' },
-    '解谜益智': { icon: '🧩', color: '#7c5cff' },
-    '策略战棋': { icon: '♟️', color: '#ffcb45' },
-    '角色扮演': { icon: '🐉', color: '#ff7a45' },
-    '射击':     { icon: '🔫', color: '#ef4e4e' },
-    '竞速体育': { icon: '🏎️', color: '#00c2ff' },
-    '休闲街机': { icon: '🕹️', color: '#00e0c6' },
-    '模拟经营': { icon: '🏗️', color: '#8bd450' },
-    '3D':       { icon: '🧊', color: '#5b8cff' },
-    '多人在线': { icon: '🌐', color: '#c56cff' },
-    '儿童教育': { icon: '🎓', color: '#ff9ec4' },
-    '其他':     { icon: '🎲', color: '#8b93b5' }
+    '动作冒险': { icon: '🗡️', color: '#ff4d8d', ci: 0 },
+    '解谜益智': { icon: '🧩', color: '#7c5cff', ci: 1 },
+    '策略战棋': { icon: '♟️', color: '#ffcb45', ci: 2 },
+    '角色扮演': { icon: '🐉', color: '#ff7a45', ci: 3 },
+    '射击':     { icon: '🔫', color: '#ef4e4e', ci: 4 },
+    '竞速体育': { icon: '🏎️', color: '#00c2ff', ci: 5 },
+    '休闲街机': { icon: '🕹️', color: '#00e0c6', ci: 6 },
+    '模拟经营': { icon: '🏗️', color: '#8bd450', ci: 7 },
+    '3D':       { icon: '🧊', color: '#5b8cff', ci: 8 },
+    '多人在线': { icon: '🌐', color: '#c56cff', ci: 9 },
+    '儿童教育': { icon: '🎓', color: '#ff9ec4', ci: 10 },
+    '其他':     { icon: '🎲', color: '#8b93b5', ci: 11 }
   };
 
   // ============ Storage (R-02 / R-06): namespace pv_favs / pv_recent, memory fallback ============
@@ -205,7 +206,11 @@
   ];
   function catColor(cat) { return (CAT_META[cat] || CAT_META['其他']).color; }
   function catIcon(cat) { return (CAT_META[cat] || CAT_META['其他']).icon; }
-  function fallbackStyle(g) { var p = GRADS[hashStr(g.name) % GRADS.length]; return 'background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')'; }
+  // v1.7 FIX-01: colours live in CSS classes (.cov-fallback.g0…g7 /
+  // .cat-card.ci-0…ci-11) instead of inline style="" — the old markup forced
+  // CSP style-src 'unsafe-inline' for the whole site.
+  function fallbackClass(g) { return 'g' + (hashStr(g.name) % GRADS.length); }
+  function catClass(cat) { return 'ci-' + (CAT_META[cat] || CAT_META['其他']).ci; }
   function initials(name) { var w = name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5 ]/g, ' ').trim().split(/\s+/); return (w[0] || name).slice(0, 2).toUpperCase(); }
   function hasCover(g) { return !!g.cover; }
 
@@ -223,26 +228,31 @@
   function stars(n) { if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k'; return String(n || 0); }
 
   function designedFace(g) {
-    var color = catColor(g.category);
-    return '<div class="cov-design-inner" style="--accent:' + color + '">' +
+    return '<div class="cov-design-inner">' +
       '<span class="cov-glyph">' + catIcon(g.category) + '</span>' +
       '<span class="cov-initials">' + escapeAttr(initials(g.name)) + '</span>' +
       '<span class="cov-shine"></span></div>';
   }
-  function imgTag(g) {
+  // eager=true (FEAT-06): above-the-fold quick-rail covers should not be lazy —
+  // they are the LCP candidates on a phone. Default stays lazy.
+  function imgTag(g, eager) {
+    var load = eager
+      ? 'loading="eager" fetchpriority="high" decoding="async"'
+      : 'loading="lazy" decoding="async"';
     if (hasCover(g)) {
-      return '<img src="assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" loading="lazy" data-cover="1" />' +
-        '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + ';display:none">' + designedFace(g) + '</div>';
+      return '<img src="assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" ' + load +
+        ' width="480" height="270" data-cover="1" />' +
+        '<div class="cov-fallback cov-designed ' + fallbackClass(g) + ' is-hidden">' + designedFace(g) + '</div>';
     }
-    return '<div class="cov-fallback cov-designed" style="' + fallbackStyle(g) + '">' + designedFace(g) + '</div>';
+    return '<div class="cov-fallback cov-designed ' + fallbackClass(g) + '">' + designedFace(g) + '</div>';
   }
-  // bind img error handlers (CSP-friendly, no inline onerror)
+  // bind img error handlers (CSP-friendly, no inline onerror, no inline style)
   function bindCoverErrors(root) {
     root && root.querySelectorAll('img[data-cover]').forEach(function (img) {
       if (img.__bound) return; img.__bound = true;
       img.addEventListener('error', function () {
-        this.style.display = 'none';
-        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
+        this.classList.add('is-gone');
+        if (this.nextElementSibling) this.nextElementSibling.classList.remove('is-hidden');
       });
     });
   }
@@ -483,8 +493,29 @@
     el('modalNote').textContent = g.playUrl
       ? (g.embed ? '可直接在站内试玩；若加载失败会提供「新标签打开」。' : '该站不支持站内嵌入，将进入中转页后前往作者网站。')
       : '该作品未提供公开在线地址，前往 GitHub 仓库可按 README 本地运行。';
+    renderRelated(g); // v1.7 FEAT-02: same-category recommendations (in-site distribution)
     el('modalOverlay').hidden = false; document.body.style.overflow = 'hidden';
     AdSlots.renderAll();
+  }
+  // v1.7 FEAT-02: 3 same-category neighbours, embeddable first then by stars.
+  function renderRelated(g) {
+    var box = el('modalRelated'); if (!box) return;
+    var pool = ALL.filter(function (x) { return x.id !== g.id && x.category === g.category; });
+    pool.sort(function (a, b) {
+      return ((b.embed ? 1 : 0) - (a.embed ? 1 : 0)) || ((b.stars || 0) - (a.stars || 0));
+    });
+    var rel = pool.slice(0, 3);
+    if (!rel.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="related-title">相似游戏 · 同分类</div><div class="related-row">' +
+      rel.map(function (x) {
+        return '<button type="button" class="related-item" data-id="' + x.id + '">' +
+          '<span class="related-name">' + escapeAttr(x.name) + '</span>' +
+          '<span class="related-meta">★ ' + stars(x.stars) + (x.embed ? ' · 站内可玩' : '') + '</span></button>';
+      }).join('') + '</div>';
+    box.querySelectorAll('.related-item').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); openModal(+b.dataset.id); });
+    });
   }
   function syncModalFav() {
     if (!currentGame) return;
@@ -768,8 +799,78 @@
     return { open: open, go: go, close: close };
   })();
 
+  // ============ SyncCode (v1.7 FEAT-01): cross-device favourites via a copyable code ============
+  // Pure client-side: encodes {favs, recent} into a Base64url string (PV1-…).
+  // Nothing is uploaded; the code is parsed locally on the other device.
+  var SyncCode = (function () {
+    var PREFIX = 'PV1-';
+    function b64e(s) {
+      return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64d(s) {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return decodeURIComponent(escape(atob(s)));
+    }
+    function isId(x) { return typeof x === 'number' && isFinite(x); }
+    function exportCode() {
+      var f = FavHist.favs().filter(isId).slice(0, 200);
+      var h = FavHist.hist().filter(function (x) { return x && isId(x.id); }).slice(0, 50)
+        .map(function (x) { return [x.id, x.at || 0]; });
+      return PREFIX + b64e(JSON.stringify({ v: 1, f: f, h: h }));
+    }
+    function decode(code) {
+      code = String(code || '').trim();
+      if (code.indexOf(PREFIX) !== 0) throw new Error('bad prefix');
+      var o = JSON.parse(b64d(code.slice(PREFIX.length)));
+      if (!o || o.v !== 1 || !Array.isArray(o.f)) throw new Error('bad payload');
+      var f = o.f.filter(isId).slice(0, 500);
+      var h = (Array.isArray(o.h) ? o.h : []).filter(function (p) { return Array.isArray(p) && isId(p[0]); }).slice(0, 200);
+      return { f: f, h: h };
+    }
+    function importCode(code) {
+      var o = decode(code);
+      var cur = FavHist.favs().slice(), added = 0;
+      o.f.forEach(function (id) {
+        if (cur.indexOf(id) === -1 && cur.length < 200) { cur.push(id); added++; }
+      });
+      Storage.set('pv_favs', cur);
+      var seen = {};
+      FavHist.hist().forEach(function (x) { if (x && isId(x.id)) seen[x.id] = x; });
+      o.h.forEach(function (p) {
+        var at = (typeof p[1] === 'number' && isFinite(p[1])) ? p[1] : 0;
+        if (!seen[p[0]] || at > (seen[p[0]].at || 0)) seen[p[0]] = { id: p[0], at: at };
+      });
+      var merged = Object.keys(seen).map(function (k) { return seen[k]; })
+        .sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, 50);
+      Storage.set('pv_recent', merged);
+      return { added: added, total: cur.length };
+    }
+    return { export: exportCode, importCode: importCode, decode: decode };
+  })();
+
   // ============ Drawer (favorites / history) ============
   var Drawer = (function () {
+    function renderFoot(label) {
+      el('drawerFoot').innerHTML = '<span class="drawer-count">' + escapeAttr(label) + '</span>' +
+        '<span class="drawer-sync">' +
+        '<button type="button" class="sync-link" id="syncExportBtn">导出同步码</button>' +
+        '<button type="button" class="sync-link" id="syncImportBtn">导入同步码</button></span>';
+      el('syncExportBtn').addEventListener('click', function () {
+        el('syncTip').textContent = '已生成同步码（' + FavHist.favs().length + ' 款收藏 · ' +
+          FavHist.hist().length + ' 条最近游玩）。复制这串码，在另一台设备点「导入同步码」粘贴即可合并；同步码只在本机生成，不会上传。';
+        el('syncText').value = SyncCode.export();
+        el('syncPanel').hidden = false;
+        el('syncText').focus(); el('syncText').select();
+        toast('同步码已生成，复制去另一台设备导入');
+      });
+      el('syncImportBtn').addEventListener('click', function () {
+        el('syncTip').textContent = '把另一台设备的同步码粘贴到下面，再点「导入并合并」。同步码只在本机解析，不会上传。';
+        el('syncText').value = '';
+        el('syncPanel').hidden = false;
+        el('syncText').focus();
+      });
+    }
     function render() {
       var body = el('drawerBody'), list = tab === 'fav' ? FavHist.favs() : FavHist.hist().map(function (h) { return h.id; });
       if (!list.length) {
@@ -777,7 +878,7 @@
           (tab === 'fav' ? '还没有收藏，去逛逛点个 ❤️ 吧' : '还没有游玩记录，去玩一局吧') + '</p>' +
           '<button class="drawer-go-explore">去探索游戏 →</button></div>';
         body.querySelector('.drawer-go-explore').addEventListener('click', function () { close(); el('explore').scrollIntoView({ behavior: 'smooth' }); });
-        el('drawerFoot').textContent = ''; return;
+        renderFoot(''); return;
       }
       var cards = list.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
       body.innerHTML = cards.map(function (g) {
@@ -795,12 +896,12 @@
       body.querySelectorAll('.drawer-item-play').forEach(function (b) {
         b.addEventListener('click', function (e) { e.stopPropagation(); close(); playGame(+b.dataset.play); });
       });
-      el('drawerFoot').textContent = tab === 'hist' ? '仅显示最近 ' + cards.length + ' 款' : '已收藏 ' + cards.length + ' 款';
+      renderFoot(tab === 'hist' ? '仅显示最近 ' + cards.length + ' 款' : '已收藏 ' + cards.length + ' 款');
     }
     function open(which) { tab = which || 'fav'; el('drawerOverlay').hidden = false; document.body.style.overflow = 'hidden';
       el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); }); render(); }
-    function close() { el('drawerOverlay').hidden = true; document.body.style.overflow = ''; }
-    return { open: open, close: close };
+    function close() { el('drawerOverlay').hidden = true; el('syncPanel').hidden = true; document.body.style.overflow = ''; }
+    return { open: open, close: close, refresh: function () { if (!el('drawerOverlay').hidden) render(); } };
   })();
 
   // ============ Router / game entry ============
@@ -901,6 +1002,42 @@
     return { loadNext: loadNext, loadChunk: loadChunk, hasMore: hasMore, loaded: function () { return loaded; } };
   })();
 
+  // ============ Search history (v1.7 FEAT-03): pv_searches, max 5, dedup ============
+  var SearchHist = (function () {
+    var KEY = 'pv_searches', MAX = 5;
+    function list() {
+      var v = Storage.get(KEY, []);
+      return (Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && x.trim(); });
+    }
+    function apply(q) {
+      el('heroSearch').value = q; el('inlineSearch').value = q;
+      state.query = q; state.shown = PAGE_SIZE; renderGrid();
+      el('explore').scrollIntoView({ behavior: 'smooth' });
+      Tracker.push('search', { keyword: q, result_count: filtered().length });
+    }
+    function render() {
+      var box = el('searchHist'); if (!box) return;
+      var items = list();
+      if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+      box.hidden = false;
+      box.innerHTML = '<span class="hist-label">最近搜索</span>' +
+        items.map(function (q) {
+          return '<button type="button" class="hist-chip" data-q="' + escapeAttr(q) + '">' + escapeAttr(q) + '</button>';
+        }).join('') +
+        '<button type="button" class="hist-clear" id="histClear">清空</button>';
+      box.querySelectorAll('.hist-chip').forEach(function (b) {
+        b.addEventListener('click', function () { apply(b.dataset.q); });
+      });
+      el('histClear').addEventListener('click', function () { Storage.set(KEY, []); render(); });
+    }
+    function push(q) {
+      q = String(q == null ? '' : q).trim(); if (!q) return;
+      var out = [q].concat(list().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); })).slice(0, MAX);
+      Storage.set(KEY, out); render();
+    }
+    return { push: push, list: list, render: render };
+  })();
+
   // ============ init ============
   function init() {
     if (!GAMES.length) el('gameGrid').innerHTML = '<div class="empty"><h3>数据尚未就绪</h3><p>请先运行数据脚本生成 data/games.js</p></div>';
@@ -932,7 +1069,7 @@
     el('catGrid').innerHTML = catOrder.map(function (c) {
       var m = CAT_META[c];
       var n = catCountsAll ? (catCountsAll[c] || 0) : cats[c];
-      return '<div class="cat-card" style="--c:' + m.color + '" data-cat="' + c + '">' +
+      return '<div class="cat-card ' + catClass(c) + '" data-cat="' + c + '">' +
         '<div class="cat-ico">' + m.icon + '</div><div><div class="cat-name">' + c + '</div>' +
         '<div class="cat-count">' + n.toLocaleString() + ' 款游戏</div></div></div>';
     }).join('');
@@ -1001,9 +1138,9 @@
         if (pick.length >= 14) return;
         if (pick.indexOf(g) === -1) pick.push(g);
       });
-      wrap.innerHTML = pick.slice(0, 14).map(function (g) {
+      wrap.innerHTML = pick.slice(0, 14).map(function (g, i) {
         return '<article class="quick-card" data-id="' + g.id + '">' +
-          '<div class="quick-cover">' + imgTag(g) +
+          '<div class="quick-cover">' + imgTag(g, i < 4) +
           '<span class="quick-badge">▶ 即点即玩</span>' +
           '</div>' +
           '<div class="quick-meta"><div class="quick-name">' + escapeAttr(g.name) + '</div>' +
@@ -1046,7 +1183,9 @@
       state.query = v; state.shown = PAGE_SIZE; renderGrid();
       el('explore').scrollIntoView({ behavior: 'smooth' });
       Tracker.push('search', { keyword: v, result_count: filtered().length });
+      SearchHist.push(v);
     }
+    SearchHist.render();
     el('heroSearchBtn').addEventListener('click', function () { doSearch(el('heroSearch').value); });
     el('heroSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(el('heroSearch').value); });
     var inlineT;
@@ -1089,6 +1228,28 @@
     // told why the game will not start, instead of staring at a blank iframe.
     window.addEventListener('offline', function () { toast('已离线：目录还能看，游戏需要联网'); });
 
+    // ---- v1.7 FEAT-05: persistent offline bar + iOS add-to-home-screen hint ----
+    (function pwaHints() {
+      var bar = el('offlineBar');
+      if (bar) {
+        var syncNet = function () { bar.hidden = navigator.onLine !== false; };
+        window.addEventListener('offline', syncNet);
+        window.addEventListener('online', syncNet);
+        syncNet();
+      }
+      var banner = el('a2hsBanner'); if (!banner) return;
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      var standalone = (navigator.standalone === true) ||
+        !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var lastDismiss = +(Storage.get('pv_a2hs_dismiss', 0) || 0);
+      if (ios && !standalone && (Date.now() - lastDismiss) > 7 * 86400000) banner.hidden = false;
+      el('a2hsClose').addEventListener('click', function () {
+        Storage.set('pv_a2hs_dismiss', Date.now());
+        banner.hidden = true;
+      });
+    })();
+
     // modal events
     el('modalClose') && el('modalClose').addEventListener('click', closeModal);
     document.querySelector('.modal-close').addEventListener('click', closeModal);
@@ -1125,6 +1286,20 @@
     el('historyBtn').addEventListener('click', function () { Drawer.open('hist'); });
     el('drawerClose').addEventListener('click', Drawer.close);
     el('drawerOverlay').addEventListener('click', function (e) { if (e.target === el('drawerOverlay')) Drawer.close(); });
+    // v1.7 FEAT-01: sync code panel actions
+    el('syncClose').addEventListener('click', function () { el('syncPanel').hidden = true; });
+    el('syncApply').addEventListener('click', function () {
+      try {
+        var merged = SyncCode.importCode(el('syncText').value);
+        updateFavCount(); Drawer.refresh();
+        el('syncPanel').hidden = true;
+        toast(merged.added > 0
+          ? ('已合并：新增 ' + merged.added + ' 款收藏（共 ' + merged.total + ' 款）')
+          : ('已合并：没有新增收藏（共 ' + merged.total + ' 款）'));
+      } catch (err) {
+        toast('同步码无效，请检查是否完整复制');
+      }
+    });
     el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) {
       t.addEventListener('click', function () {
         tab = t.dataset.tab;

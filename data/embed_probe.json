@@ -390,9 +390,9 @@
 "status": 200
 },
 "3d.greenhacker.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://3d.greenhacker.tech/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "3dbackgammon.mohsenameli.com": {
@@ -528,9 +528,9 @@
 "status": 200
 },
 "4rzael.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://4rzael.com/who_let_the_sheeps_out/index.html",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "5.parkingmaster.freeddns.org": {
@@ -936,9 +936,9 @@
 "status": 200
 },
 "acchess.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://acchess.org",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "accio.cards": {
@@ -1986,9 +1986,9 @@
 "status": 200
 },
 "alishabab.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://alishabab.tech/bheem-rpg/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "alissatroiano.github.io": {
@@ -2106,9 +2106,9 @@
 "status": 200
 },
 "alpharee.de": {
-"embed": -1,
+"embed": 0,
 "final": "https://alpharee.de/chess",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "alpine-games.github.io": {
@@ -2166,9 +2166,9 @@
 "status": 200
 },
 "am1r.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://am1r.tech",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "amadeusw.github.io": {
@@ -2310,9 +2310,9 @@
 "status": 200
 },
 "amongus.errbint.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://amongus.errbint.net",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "amoreo140.github.io": {
@@ -2724,9 +2724,9 @@
 "status": 200
 },
 "anomalousspace.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.anomalousspace.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "anonimprogrammer.github.io": {
@@ -2868,9 +2868,9 @@
 "status": 0
 },
 "apkonline.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.apkonline.net/games/arcade",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "apkpure.com": {
@@ -2940,9 +2940,9 @@
 "status": 200
 },
 "apps.charliekrug.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://apps.charliekrug.com/peel/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "apps.microsoft.com": {
@@ -3180,9 +3180,9 @@
 "status": 200
 },
 "aria-starblade.primaryobjects.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://aria-starblade.primaryobjects.repl.co",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "arielfr.github.io": {
@@ -3204,9 +3204,9 @@
 "status": 200
 },
 "arithgame.manuelc.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://arithgame.manuelc.me/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "arjunemirchandani.github.io": {
@@ -3468,9 +3468,9 @@
 "status": 0
 },
 "asteroidexcavator.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://asteroidexcavator.net/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "asteroids-almost-from-scratch.herokuapp.com": {
@@ -3498,9 +3498,9 @@
 "status": 200
 },
 "asteroids.tarsislima.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://asteroids.tarsislima.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "astickleyid.github.io": {
@@ -3780,9 +3780,9 @@
 "status": 200
 },
 "awesome.artefact-labs.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://awesome.artefact-labs.com/castel",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "awf-cpu.github.io": {
@@ -3864,9 +3864,9 @@
 "status": 200
 },
 "ayaqdop.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://ayaqdop.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "aydinkaancinar.github.io": {
@@ -4140,9 +4140,9 @@
 "status": 200
 },
 "bananaclicker.cosmicfi.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://bananaclicker.cosmicfi.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "bandinopla.github.io": {
@@ -4302,9 +4302,9 @@
 "status": 200
 },
 "battlesnake.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.battlesnake.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "battletanks.herokuapp.com": {
@@ -4698,10 +4698,10 @@
 "status": 200
 },
 "betatesterarena.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://betatesterarena.com",
-"reason": "error:URLError",
-"status": 0
+"reason": "xfo:deny",
+"status": 200
 },
 "betawallahso.altervista.org": {
 "embed": 0,
@@ -4740,9 +4740,9 @@
 "status": 0
 },
 "bhindi.ddns.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://bhindi.ddns.net/gambit",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "biachacon.github.io": {
@@ -4938,9 +4938,9 @@
 "status": 200
 },
 "bithotel.quenq.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://bithotel.quenq.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "bitkojine.github.io": {
@@ -4998,9 +4998,9 @@
 "status": 0
 },
 "black-out.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://black-out.io/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "blackbird-dev.itch.io": {
@@ -5382,9 +5382,9 @@
 "status": 200
 },
 "boid.belhoussine.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://boid.belhoussine.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "boldchess.com": {
@@ -5640,10 +5640,10 @@
 "status": 0
 },
 "brawlio.wuzi.dev": {
-"embed": -1,
+"embed": 1,
 "final": "https://brawlio.wuzi.dev",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "braymen.itch.io": {
 "embed": -1,
@@ -5916,9 +5916,9 @@
 "status": 503
 },
 "bumpsquare.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.bumpsquare.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "bunny-bet-casino.onrender.com": {
@@ -5952,9 +5952,9 @@
 "status": 503
 },
 "burgerfun.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://burgerfun.tech/infinite-levels/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "burthebear.github.io": {
@@ -6138,9 +6138,9 @@
 "status": 404
 },
 "calc.hoek.uk": {
-"embed": -1,
+"embed": 0,
 "final": "https://calc.hoek.uk/skills.html",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "calculator.acropolismud.com": {
@@ -6216,9 +6216,9 @@
 "status": 200
 },
 "canary.aethelm.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://canary.aethelm.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "candybox2.github.io": {
@@ -6246,9 +6246,9 @@
 "status": 0
 },
 "canvasguesser.experiments.dylankainth.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://canvasguesser.experiments.dylankainth.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "capgemini-exceller-game.vercel.app": {
@@ -6324,9 +6324,9 @@
 "status": 0
 },
 "car.elonehoo.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://car.elonehoo.me",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "car.linyuanlin.com": {
@@ -6498,10 +6498,10 @@
 "status": 200
 },
 "catch-the-fruits-1edb16.pages.bajratechnologies.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://catch-the-fruits-1edb16.pages.bajratechnologies.com/",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "xfo:sameorigin",
+"status": 200
 },
 "catchaos.online": {
 "embed": 1,
@@ -6612,9 +6612,9 @@
 "status": 200
 },
 "cavemen.usta.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://cavemen.usta.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "caveproductions.org": {
@@ -6786,9 +6786,9 @@
 "status": 0
 },
 "chainreaction.uno": {
-"embed": -1,
+"embed": 0,
 "final": "https://chainreaction.uno/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chainrxn.netlify.app": {
@@ -6900,9 +6900,9 @@
 "status": 200
 },
 "chat.roleplaygateway.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://chat.roleplaygateway.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chatapp-f20ea.web.app": {
@@ -7164,9 +7164,9 @@
 "status": 0
 },
 "chess.belhoussine.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://chess.belhoussine.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chess.com": {
@@ -7218,9 +7218,9 @@
 "status": 200
 },
 "chess.yunkhngn.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://chess.yunkhngn.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chess1-nine.vercel.app": {
@@ -7266,9 +7266,9 @@
 "status": 503
 },
 "chessbro.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://chessbro.org",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chessbuddy.live": {
@@ -7278,9 +7278,9 @@
 "status": 0
 },
 "chessclock.cf": {
-"embed": -1,
+"embed": 0,
 "final": "https://chessclock.cf",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chessclock.surge.sh": {
@@ -7326,10 +7326,10 @@
 "status": 0
 },
 "chessgpt.richardjzhang.com": {
-"embed": -1,
+"embed": 1,
 "final": "https://chessgpt.richardjzhang.com",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "chessguessr.com": {
 "embed": 1,
@@ -7344,15 +7344,15 @@
 "status": 200
 },
 "chessjs.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.chessjs.tech",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chesskhelo.in": {
-"embed": -1,
+"embed": 0,
 "final": "https://chesskhelo.in",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chessmata.metavert.io": {
@@ -7392,9 +7392,9 @@
 "status": 502
 },
 "chesspos.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://chesspos.tech",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "chessreader.pro": {
@@ -7640,7 +7640,7 @@
 "chriscourses.com": {
 "embed": -1,
 "final": "https://chriscourses.com/courses/pokemon/videos/introduction",
-"reason": "error:TimeoutError",
+"reason": "error:URLError",
 "status": 0
 },
 "chriscourses.github.io": {
@@ -8064,9 +8064,9 @@
 "status": 200
 },
 "clock.michaeljmeadows.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://clock.michaeljmeadows.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "cloneable.github.io": {
@@ -8262,10 +8262,10 @@
 "status": 403
 },
 "coder-life.ragnarok22.dev": {
-"embed": -1,
+"embed": 1,
 "final": "https://coder-life.ragnarok22.dev",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "coder1234a.github.io": {
 "embed": 1,
@@ -8568,15 +8568,15 @@
 "status": 200
 },
 "contained.af": {
-"embed": -1,
+"embed": 0,
 "final": "https://contained.af",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "contrechess.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://contrechess.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "contrevien.github.io": {
@@ -8622,9 +8622,9 @@
 "status": 200
 },
 "cool-fighting-game-by-repeat.repeatsalt.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://cool-fighting-game-by-repeat.repeatsalt.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "coolfishstudio.github.io": {
@@ -8790,9 +8790,9 @@
 "status": 0
 },
 "coveytown.benwakefield.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://coveytown.benwakefield.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "cpiemontese.github.io": {
@@ -8922,9 +8922,9 @@
 "status": 200
 },
 "cristianmarcu.ro": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.cristianmarcu.ro/demo-games/phaser-slot-game-demo/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "criticalfault.github.io": {
@@ -9042,9 +9042,9 @@
 "status": 0
 },
 "crystalgames.studio": {
-"embed": -1,
+"embed": 0,
 "final": "https://crystalgames.studio/schools-out/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "cräft.com": {
@@ -9144,9 +9144,9 @@
 "status": 0
 },
 "ctgames.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.ctgames.tk",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ctomni231.github.io": {
@@ -9228,9 +9228,9 @@
 "status": 200
 },
 "cursor.godmode.social": {
-"embed": -1,
+"embed": 0,
 "final": "https://cursor.godmode.social",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "cursorball.onrender.com": {
@@ -9426,9 +9426,9 @@
 "status": 200
 },
 "d22otbfo28bxw0.cloudfront.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://d22otbfo28bxw0.cloudfront.net/pallete-town/index.html",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "d2mobile.vercel.app": {
@@ -9720,9 +9720,9 @@
 "status": 0
 },
 "danmakucraft.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://danmakucraft.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "danmat.github.io": {
@@ -9798,9 +9798,9 @@
 "status": 0
 },
 "daosquad.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://daosquad.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "daoyou.org": {
@@ -9834,9 +9834,9 @@
 "status": 200
 },
 "dark-chess.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://dark-chess.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "dark-forest-web.vercel.app": {
@@ -9870,9 +9870,9 @@
 "status": 0
 },
 "darkraspberry.ga": {
-"embed": -1,
+"embed": 0,
 "final": "https://darkraspberry.ga/snakeMaster/public/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "darrenwu42.github.io": {
@@ -9954,10 +9954,10 @@
 "status": 200
 },
 "davidandreasson.com": {
-"embed": -1,
+"embed": 1,
 "final": "https://davidandreasson.com/liano/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "davidcastaneda838.github.io": {
 "embed": 1,
@@ -10146,9 +10146,9 @@
 "status": 0
 },
 "dead-shot.000webhostapp.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://dead-shot.000webhostapp.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "deadcenter.fun": {
@@ -10182,9 +10182,9 @@
 "status": 200
 },
 "deathfront.online": {
-"embed": -1,
+"embed": 0,
 "final": "https://deathfront.online",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "deathgame.ai.yami.net": {
@@ -10680,15 +10680,15 @@
 "status": 200
 },
 "develop.pbchess.ml": {
-"embed": -1,
+"embed": 0,
 "final": "https://develop.pbchess.ml",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "developer.sashite.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://developer.sashite.com/specs/portable-chess-notation",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "developerr0nit.github.io": {
@@ -11142,9 +11142,9 @@
 "status": 200
 },
 "dionysos.jeremi.as": {
-"embed": -1,
+"embed": 0,
 "final": "https://dionysos.jeremi.as",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "dipanshkhandelwal.github.io": {
@@ -11520,9 +11520,9 @@
 "status": 200
 },
 "doodle-battles-h5.pages.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://doodle-battles-h5.pages.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "doodle-war.farulivan.com": {
@@ -11544,10 +11544,10 @@
 "status": 200
 },
 "doodleverse.joshw.io": {
-"embed": -1,
+"embed": 0,
 "final": "http://doodleverse.joshw.io/",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "http:502/no-framing-headers",
+"status": 502
 },
 "doom-rpg-demo.vercel.app": {
 "embed": -1,
@@ -11586,9 +11586,9 @@
 "status": 200
 },
 "doprado.ml": {
-"embed": -1,
+"embed": 0,
 "final": "https://doprado.ml/vassouradourada/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "doraemon-web.netlify.app": {
@@ -12036,9 +12036,9 @@
 "status": 502
 },
 "dumcrown.com.br": {
-"embed": -1,
+"embed": 0,
 "final": "https://dumcrown.com.br/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "duncanfish.co": {
@@ -12234,9 +12234,9 @@
 "status": 404
 },
 "e4sq.devcrew.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://e4sq.devcrew.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "eagle-score.onrender.com": {
@@ -12600,10 +12600,10 @@
 "status": 0
 },
 "elfay.id": {
-"embed": -1,
+"embed": 0,
 "final": "http://www.elfay.id/",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "http:502/no-framing-headers",
+"status": 502
 },
 "elh.github.io": {
 "embed": 1,
@@ -12678,9 +12678,9 @@
 "status": 0
 },
 "eloguessr.live": {
-"embed": -1,
+"embed": 0,
 "final": "https://eloguessr.live",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "eloquent-tereshkova-d66958.netlify.app": {
@@ -12798,9 +12798,9 @@
 "status": 200
 },
 "emoji.kejun.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://emoji.kejun.me/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "emojimatch.vercel.app": {
@@ -12930,9 +12930,9 @@
 "status": 200
 },
 "enmeshed.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://enmeshed.net",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "enonymous1.github.io": {
@@ -12990,10 +12990,10 @@
 "status": 404
 },
 "epochnations.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://epochnations.com",
-"reason": "error:URLError",
-"status": 0
+"reason": "http:503/no-framing-headers",
+"status": 503
 },
 "epoh.io": {
 "embed": 1,
@@ -13128,9 +13128,9 @@
 "status": 200
 },
 "erosion.thomasjamesgale.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://erosion.thomasjamesgale.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ertucci674.github.io": {
@@ -13170,9 +13170,9 @@
 "status": 200
 },
 "escapefromearth.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://escapefromearth.tk",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "espiox.net": {
@@ -13458,9 +13458,9 @@
 "status": 200
 },
 "extradavid.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://extradavid.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "eyuelberga.github.io": {
@@ -13470,15 +13470,15 @@
 "status": 200
 },
 "ez-snek-online.suntoes.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://ez-snek-online.suntoes.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ez-tetris-online.suntoes.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://ez-tetris-online.suntoes.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ezequielomar.github.io": {
@@ -13560,9 +13560,9 @@
 "status": 0
 },
 "facedev.xyz": {
-"embed": -1,
+"embed": 0,
 "final": "https://facedev.xyz",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "fachinformatiker.github.io": {
@@ -14124,9 +14124,9 @@
 "status": 200
 },
 "final-blockdown.de": {
-"embed": -1,
+"embed": 0,
 "final": "https://final-blockdown.de",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "final-fighter.vercel.app": {
@@ -14376,15 +14376,15 @@
 "status": 404
 },
 "flappy.zzidzz.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://flappy.zzidzz.tech",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "flappyai.hacker22.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://flappyai.hacker22.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "flappybacon.netlify.com": {
@@ -14424,9 +14424,9 @@
 "status": 200
 },
 "flashplusplus.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://flashplusplus.net/html-game/valley-race",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "flaviotordini.github.io": {
@@ -14790,9 +14790,9 @@
 "status": 200
 },
 "fps3.parkingmaster.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://FPS3.parkingmaster.tk",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "fpsoto.github.io": {
@@ -14946,10 +14946,10 @@
 "status": 200
 },
 "frenzydevil16.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://frenzydevil16.github.io/crack-the-egg/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "fresh-ter.itch.io": {
 "embed": -1,
@@ -14976,9 +14976,9 @@
 "status": 200
 },
 "frosty-forest-adventure.primaryobjects.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://frosty-forest-adventure.primaryobjects.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "frotman.github.io": {
@@ -15060,9 +15060,9 @@
 "status": 0
 },
 "funny-fruits.kravchyshyn.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://funny-fruits.kravchyshyn.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "furqan-chess-game.netlify.app": {
@@ -15576,9 +15576,9 @@
 "status": 200
 },
 "gameoftiger.prabal.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://gameoftiger.prabal.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "gameoverflow.onrender.com": {
@@ -15618,9 +15618,9 @@
 "status": 200
 },
 "gameroulette.2tapp.cc": {
-"embed": -1,
+"embed": 0,
 "final": "https://gameroulette.2tapp.cc",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "gamers-on-top.netlify.app": {
@@ -15930,9 +15930,9 @@
 "status": 200
 },
 "geekgamesworld.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://geekgamesworld.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "geforce-infinity.xyz": {
@@ -16908,9 +16908,9 @@
 "status": 200
 },
 "grepolis.latavernadeglisbronzi.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://grepolis.latavernadeglisbronzi.net/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "grewer.github.io": {
@@ -17280,9 +17280,9 @@
 "status": 200
 },
 "gw.neb.host": {
-"embed": -1,
+"embed": 0,
 "final": "https://gw.neb.host",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "gymlibrary.dev": {
@@ -17346,9 +17346,9 @@
 "status": 404
 },
 "hackermans.judahpaul.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://hackermans.judahpaul.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "hackersandwizards.github.io": {
@@ -17556,9 +17556,9 @@
 "status": 200
 },
 "hangman.michaelvarnell.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://hangman.michaelvarnell.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "hanhdoan1999.github.io": {
@@ -17628,10 +17628,10 @@
 "status": 404
 },
 "har012.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://har012.github.io/Classic-2048-Game-Using-React/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "haralan-react-rpg.netlify.app": {
 "embed": 1,
@@ -17850,9 +17850,9 @@
 "status": 200
 },
 "headgum.xyz": {
-"embed": -1,
+"embed": 0,
 "final": "https://headgum.xyz",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "health.bowie.top": {
@@ -18042,9 +18042,9 @@
 "status": 200
 },
 "herfi.fly.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://herfi.fly.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "hermiethetermi.github.io": {
@@ -18270,9 +18270,9 @@
 "status": 200
 },
 "hiyasngsalita.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.hiyasngsalita.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "hiyuwebsitemaking.com": {
@@ -18458,7 +18458,7 @@
 "hookblast.krxteam.com": {
 "embed": -1,
 "final": "https://hookblast.krxteam.com",
-"reason": "error:TimeoutError",
+"reason": "error:URLError",
 "status": 0
 },
 "horacero.app": {
@@ -18864,10 +18864,10 @@
 "status": 200
 },
 "iammazyar.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://iammazyar.github.io/blackhole/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "iamnotsarris.github.io": {
 "embed": 1,
@@ -19044,9 +19044,9 @@
 "status": 200
 },
 "idanio.online": {
-"embed": -1,
+"embed": 0,
 "final": "https://idanio.online",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "idealisticintj.github.io": {
@@ -19368,9 +19368,9 @@
 "status": 200
 },
 "immunity.trifectaiii.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://immunity.trifectaiii.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "imohamedali.github.io": {
@@ -19638,9 +19638,9 @@
 "status": 200
 },
 "intro.unamed.world": {
-"embed": -1,
+"embed": 0,
 "final": "https://intro.unamed.world/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "invasiongame.vercel.app": {
@@ -19704,9 +19704,9 @@
 "status": 200
 },
 "ip-gamers.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://ip-gamers.net/gaming/tetris/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ipang-dwi.github.io": {
@@ -20370,9 +20370,9 @@
 "status": 200
 },
 "jap.alekhin.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://jap.alekhin.io/canvas-transform-basics-flame-flutter",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "jared-woodruff.github.io": {
@@ -20406,10 +20406,10 @@
 "status": 200
 },
 "jas-singh-code.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://jas-singh-code.github.io/ProjectPark2/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "jasa.hk": {
 "embed": 0,
@@ -20538,9 +20538,9 @@
 "status": 200
 },
 "jck.im": {
-"embed": -1,
+"embed": 0,
 "final": "https://jck.im/gpt-dungeon",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "jcurry44.github.io": {
@@ -20886,10 +20886,10 @@
 "status": 200
 },
 "jimmyu2foru18.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://jimmyu2foru18.github.io/2D-Fighting-Game/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "jinan.airo.siphot.com": {
 "embed": -1,
@@ -21426,9 +21426,9 @@
 "status": 200
 },
 "journey_of_elaina.rpgca.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://journey_of_elaina.rpgca.tk",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "jovial-cocada-336000.netlify.app": {
@@ -22644,10 +22644,10 @@
 "status": 404
 },
 "kfish.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://kfish.github.io/dreambuggy/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "kflorence.github.io": {
 "embed": 1,
@@ -22680,9 +22680,9 @@
 "status": 200
 },
 "kholy.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://kholy.dev/chess",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "kianpk.github.io": {
@@ -23088,9 +23088,9 @@
 "status": 200
 },
 "kongolian.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.kongolian.tech/BananaClickerMobile/BananaClickerMobile",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "kongregate.com": {
@@ -23172,9 +23172,9 @@
 "status": 404
 },
 "korpuleum.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://korpuleum.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "kotarosan-0726.github.io": {
@@ -23646,9 +23646,9 @@
 "status": 200
 },
 "labs.tegalsec.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://labs.tegalsec.org/br0w/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "lacusss.github.io": {
@@ -23892,16 +23892,16 @@
 "status": 200
 },
 "laurelch.github.io": {
-"embed": -1,
-"final": "https://laurelch.github.io/hexagon",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://laurelch.github.io/hexagon/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "laurenstuerk.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://laurenstuerk.github.io/CCL1/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "lautisen.github.io": {
 "embed": 1,
@@ -23922,9 +23922,9 @@
 "status": 200
 },
 "lazybot.co.uk": {
-"embed": -1,
+"embed": 0,
 "final": "https://LAZYbot.co.uk/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "lb-nan.com": {
@@ -23964,9 +23964,9 @@
 "status": 200
 },
 "ldmcdaniel.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://ldmcdaniel.com/tank-u",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ldo2x.github.io": {
@@ -24816,9 +24816,9 @@
 "status": 200
 },
 "login.kyle.in": {
-"embed": -1,
+"embed": 0,
 "final": "https://login.kyle.in",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "logo-game.yangerxiao.com": {
@@ -24858,9 +24858,9 @@
 "status": 200
 },
 "long-double.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://long-double.com/info",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "lonshaus.github.io": {
@@ -25248,9 +25248,9 @@
 "status": 200
 },
 "luminabench.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://luminabench.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "lumiogames.cn": {
@@ -25374,9 +25374,9 @@
 "status": 200
 },
 "lynxverse.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.lynxverse.io/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "lyra-planet.github.io": {
@@ -25446,10 +25446,10 @@
 "status": 200
 },
 "maakcode.github.io": {
-"embed": -1,
-"final": "https://maakcode.github.io/phaser-bird",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://maakcode.github.io/phaser-bird/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "maarti.net": {
 "embed": 0,
@@ -26346,9 +26346,9 @@
 "status": 200
 },
 "mastermind.sajad.fun": {
-"embed": -1,
+"embed": 0,
 "final": "https://mastermind.sajad.fun",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "masterpiece-mayhem.pages.dev": {
@@ -26478,10 +26478,10 @@
 "status": 200
 },
 "matteo12sa.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://matteo12sa.github.io/bounce-forge/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "matthewfaust.github.io": {
 "embed": 1,
@@ -26496,9 +26496,9 @@
 "status": 200
 },
 "matthewmccaskill.ml": {
-"embed": -1,
+"embed": 0,
 "final": "https://matthewmccaskill.ml/BaseConverterWeb",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "matthewsalzman.github.io": {
@@ -26538,9 +26538,9 @@
 "status": 200
 },
 "matvii.hodovani.uk": {
-"embed": -1,
+"embed": 0,
 "final": "https://matvii.hodovani.uk/monopong/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "maukmu.github.io": {
@@ -26888,7 +26888,7 @@
 "mediumblue-oryx-440075.hostingersite.com": {
 "embed": -1,
 "final": "https://mediumblue-oryx-440075.hostingersite.com/",
-"reason": "error:RemoteDisconnected",
+"reason": "error:URLError",
 "status": 0
 },
 "meel.web.id": {
@@ -27156,9 +27156,9 @@
 "status": 200
 },
 "memotrain.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://memotrain.org/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "mensahtribeweb.github.io": {
@@ -27534,9 +27534,9 @@
 "status": 200
 },
 "mike652638.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.mike652638.com/demo/tick-tack-toe.html",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "mikelninh.github.io": {
@@ -27798,10 +27798,10 @@
 "status": 200
 },
 "minominolyly.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://minominolyly.github.io/nextjs-phaser-maze/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "minsung0732.github.io": {
 "embed": 1,
@@ -27816,10 +27816,10 @@
 "status": 200
 },
 "minteez.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://minteez.github.io/nasa-space-invaders/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "mioe.github.io": {
 "embed": 1,
@@ -28368,15 +28368,15 @@
 "status": 0
 },
 "moyu.xiebc.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://moyu.xiebc.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "moyuwang.online": {
-"embed": -1,
+"embed": 0,
 "final": "https://moyuwang.online/myxxz/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "mprice.itch.io": {
@@ -28872,9 +28872,9 @@
 "status": 200
 },
 "mystic.lat": {
-"embed": -1,
+"embed": 0,
 "final": "https://mystic.lat",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "mystroken.github.io": {
@@ -29790,10 +29790,10 @@
 "status": 200
 },
 "nir-bhay.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://nir-bhay.github.io/16-PARCHI-GAME/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "nirant07.github.io": {
 "embed": 1,
@@ -30066,10 +30066,10 @@
 "status": 200
 },
 "norouzy.ir": {
-"embed": -1,
+"embed": 1,
 "final": "https://norouzy.ir",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "nortaq-playnexus.github.io": {
 "embed": 1,
@@ -30504,9 +30504,9 @@
 "status": 0
 },
 "ocrpg.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://ocrpg.net",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "octathlon.wendystars.com": {
@@ -30726,9 +30726,9 @@
 "status": 200
 },
 "oleaceae.saga-owl.ts.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://oleaceae.saga-owl.ts.net/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "olegon.github.io": {
@@ -30948,9 +30948,9 @@
 "status": 503
 },
 "onlinecards.zalo.partykit.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://onlinecards.zalo.partykit.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "onlyjan.com": {
@@ -31176,10 +31176,10 @@
 "status": 200
 },
 "openworldchess.com": {
-"embed": -1,
+"embed": 1,
 "final": "https://openworldchess.com",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "openworldrpg.ai": {
 "embed": 1,
@@ -31284,9 +31284,9 @@
 "status": 200
 },
 "oscarchessplatform.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://oscarchessplatform.org",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "oscartege.github.io": {
@@ -31728,9 +31728,9 @@
 "status": 200
 },
 "parsa-firoozi.ir": {
-"embed": -1,
+"embed": 0,
 "final": "https://parsa-firoozi.ir/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "parshva-voxfire.netlify.app": {
@@ -32052,9 +32052,9 @@
 "status": 200
 },
 "pengsoo-run.live": {
-"embed": -1,
+"embed": 0,
 "final": "https://pengsoo-run.live/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "pengusto.github.io": {
@@ -32322,9 +32322,9 @@
 "status": 400
 },
 "phicommunity.com.cn": {
-"embed": -1,
+"embed": 0,
 "final": "https://phicommunity.com.cn/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "philaturner.github.io": {
@@ -32388,9 +32388,9 @@
 "status": 0
 },
 "phrazy.fun": {
-"embed": -1,
+"embed": 0,
 "final": "https://phrazy.fun",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "phuc-create.github.io": {
@@ -32532,9 +32532,9 @@
 "status": 200
 },
 "pinbrawl.autoelk.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://pinbrawl.autoelk.repl.co/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ping-pong-0.vercel.app": {
@@ -32724,9 +32724,9 @@
 "status": 200
 },
 "pixelvalley.farm": {
-"embed": -1,
+"embed": 0,
 "final": "https://pixelvalley.farm",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "pixi-breakout-game.vercel.app": {
@@ -32862,9 +32862,9 @@
 "status": 200
 },
 "platformer.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://platformer.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "play-cardboard.netlify.app": {
@@ -32976,9 +32976,9 @@
 "status": 200
 },
 "play2trade.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://play2trade.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "playabalone.onrender.com": {
@@ -33462,10 +33462,10 @@
 "status": 0
 },
 "ponghub.me": {
-"embed": -1,
+"embed": 1,
 "final": "https://ponghub.me/Chess",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "pookie-games.vercel.app": {
 "embed": -1,
@@ -33504,9 +33504,9 @@
 "status": 0
 },
 "potentjs.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://potentjs.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "powshan.vercel.app": {
@@ -33642,9 +33642,9 @@
 "status": 200
 },
 "preview.c9users.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://preview.c9users.io/johnagallagher/multi-level-game/index.html?_c9_id=livepreview1&_c9_host=https://ide.c9.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "prikalel.github.io": {
@@ -33954,9 +33954,9 @@
 "status": 200
 },
 "pulkitmidha.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://pulkitmidha.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "pulpiks.github.io": {
@@ -34158,9 +34158,9 @@
 "status": 200
 },
 "q101.ru": {
-"embed": -1,
+"embed": 0,
 "final": "https://q101.ru/Games/Sapper",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "q15151512w.github.io": {
@@ -34404,9 +34404,9 @@
 "status": 200
 },
 "quizdev.hugojunior.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://quizdev.hugojunior.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "quizeiro.games": {
@@ -34560,10 +34560,10 @@
 "status": 404
 },
 "racez.io": {
-"embed": -1,
-"final": "https://racez.io",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://www.racez.io/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "rachitiitr.github.io": {
 "embed": 1,
@@ -34662,9 +34662,9 @@
 "status": 200
 },
 "raginmages.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://raginmages.net",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "ragna13377.github.io": {
@@ -35280,9 +35280,9 @@
 "status": 200
 },
 "realmofaesir.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.realmofaesir.com/ibh_frontend.html",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "realmsinembers.com": {
@@ -35484,9 +35484,9 @@
 "status": 200
 },
 "refrandle.es": {
-"embed": -1,
+"embed": 0,
 "final": "https://refrandle.es",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "refusado.github.io": {
@@ -35616,9 +35616,9 @@
 "status": 403
 },
 "replaceits.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.replaceits.me/kana-totsugeki",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "replit.com": {
@@ -35628,9 +35628,9 @@
 "status": 403
 },
 "repo.ferhatsezer.com.tr": {
-"embed": -1,
+"embed": 0,
 "final": "https://repo.ferhatsezer.com.tr/games/vue-snake-game/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "repulsive-humor.surge.sh": {
@@ -35670,9 +35670,9 @@
 "status": 200
 },
 "retrix.thecloudcoding.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://retrix.thecloudcoding.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "retro-arcade-board.vercel.app": {
@@ -35958,9 +35958,9 @@
 "status": 200
 },
 "ritchiecli.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://ritchiecli.io",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "riteshporiya.github.io": {
@@ -36594,9 +36594,9 @@
 "status": 200
 },
 "rpg.mproske.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://rpg.mproske.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "rpgclicker.jhyziak.eu": {
@@ -36660,9 +36660,9 @@
 "status": 0
 },
 "rskworld.in": {
-"embed": -1,
+"embed": 0,
 "final": "https://rskworld.in/games/html5-games/number-puzzle/index.php",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "rstibal.github.io": {
@@ -37152,9 +37152,9 @@
 "status": 200
 },
 "sampenland.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://sampenland.com/games/bombersoccer/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "samruddhborker.github.io": {
@@ -37542,9 +37542,9 @@
 "status": 200
 },
 "schachfoto.pages.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://schachfoto.pages.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "schaoss.github.io": {
@@ -37608,9 +37608,9 @@
 "status": 200
 },
 "scncgz.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://scncgz.org/tenshin/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "scorched3d.co.uk": {
@@ -37722,9 +37722,9 @@
 "status": 200
 },
 "sdlpal.axxx.one": {
-"embed": -1,
+"embed": 0,
 "final": "https://sdlpal.axxx.one",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "sdsadat.github.io": {
@@ -37734,9 +37734,9 @@
 "status": 200
 },
 "sea.rpgca.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://sea.rpgca.tk",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "seabattle-teal.vercel.app": {
@@ -37746,9 +37746,9 @@
 "status": 0
 },
 "seal-app-aihn7.ondigitalocean.app": {
-"embed": -1,
+"embed": 0,
 "final": "https://seal-app-aihn7.ondigitalocean.app/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "sealteamtwo.github.io": {
@@ -37968,9 +37968,9 @@
 "status": 0
 },
 "seraph.reveriestudios.online": {
-"embed": -1,
+"embed": 0,
 "final": "https://seraph.reveriestudios.online/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "serapis342.github.io": {
@@ -38046,10 +38046,10 @@
 "status": 0
 },
 "seven.liuvv.com": {
-"embed": -1,
+"embed": 1,
 "final": "https://seven.liuvv.com",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "sevenducks.github.io": {
 "embed": 1,
@@ -38244,15 +38244,15 @@
 "status": 200
 },
 "shardbytes.com:10012": {
-"embed": -1,
+"embed": 0,
 "final": "https://shardbytes.com:10012/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "sharemygame.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://sharemygame.com/@Sharif9941/block-breaker",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "shark.fish": {
@@ -39192,9 +39192,9 @@
 "status": 503
 },
 "skolakoda.org": {
-"embed": -1,
+"embed": 0,
 "final": "https://skolakoda.org/pucacina/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "skorpiong.github.io": {
@@ -39632,7 +39632,7 @@
 "snake.theanht1.dev": {
 "embed": -1,
 "final": "https://snake.theanht1.dev",
-"reason": "error:TimeoutError",
+"reason": "error:URLError",
 "status": 0
 },
 "snakeball.jiejoe.com": {
@@ -40014,9 +40014,9 @@
 "status": 200
 },
 "soydos.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://soydos.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "soyed-solaman.vercel.app": {
@@ -40134,9 +40134,9 @@
 "status": 200
 },
 "spacesbattleship.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://spacesbattleship.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "spaceships.tjtanjin.com": {
@@ -40266,9 +40266,9 @@
 "status": 200
 },
 "spinehero.online": {
-"embed": -1,
+"embed": 0,
 "final": "https://spinehero.online",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "spinhook.ir": {
@@ -40320,10 +40320,10 @@
 "status": 0
 },
 "spot-the-bot.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://spot-the-bot.com",
-"reason": "error:URLError",
-"status": 0
+"reason": "http:404/no-framing-headers",
+"status": 404
 },
 "spot-the-puppy.vercel.app": {
 "embed": -1,
@@ -40404,9 +40404,9 @@
 "status": 200
 },
 "spygame.tk": {
-"embed": -1,
+"embed": 0,
 "final": "https://spygame.tk/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "spyroles.vercel.app": {
@@ -40644,10 +40644,10 @@
 "status": 0
 },
 "staringelf.github.io": {
-"embed": -1,
-"final": "https://staringelf.github.io/breakout",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://staringelf.github.io/breakout/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "starity777-byte.github.io": {
 "embed": 1,
@@ -40932,9 +40932,9 @@
 "status": 200
 },
 "store.rechain.network": {
-"embed": -1,
+"embed": 0,
 "final": "https://store.rechain.network/apps/Flappy%20Rocket",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "store.steampowered.com": {
@@ -41022,9 +41022,9 @@
 "status": 0
 },
 "street-fighter.gustavostz.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://street-fighter.gustavostz.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "strht3.github.io": {
@@ -41064,10 +41064,10 @@
 "status": 502
 },
 "studio-heart-engine.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://studio-heart-engine.github.io/dodge-the-duds/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "stunts-recomp.pages.dev": {
 "embed": 1,
@@ -41190,10 +41190,10 @@
 "status": 0
 },
 "sujithkumar09042005-a11y.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://sujithkumar09042005-a11y.github.io/Pixel_Pocket/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "sumitaich1998.github.io": {
 "embed": 1,
@@ -41586,9 +41586,9 @@
 "status": 200
 },
 "swipe-command.overattribution.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://swipe-command.overattribution.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "swipetris.com": {
@@ -41766,9 +41766,9 @@
 "status": 200
 },
 "tableturf.koishi.top": {
-"embed": -1,
+"embed": 0,
 "final": "https://tableturf.koishi.top/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tablicweb-5baf0.web.app": {
@@ -41844,9 +41844,9 @@
 "status": 200
 },
 "taiko.2lstudios.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://taiko.2lstudios.dev/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tainara-m.github.io": {
@@ -41958,10 +41958,10 @@
 "status": 200
 },
 "taniarascia.github.io": {
-"embed": -1,
-"final": "https://taniarascia.github.io/memory",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://taniarascia.github.io/memory/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "tank.damerchi.ir": {
 "embed": 1,
@@ -41970,9 +41970,9 @@
 "status": 200
 },
 "tankgame.juliog.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://tankgame.juliog.me",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tanknee.github.io": {
@@ -42006,9 +42006,9 @@
 "status": 200
 },
 "tanushaaa.ru": {
-"embed": -1,
+"embed": 0,
 "final": "https://tanushaaa.ru",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tanuu5.github.io": {
@@ -42126,10 +42126,10 @@
 "status": 200
 },
 "tatwi.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://Tatwi.github.io/RocketTux/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "tausquared.net": {
 "embed": 1,
@@ -42186,10 +42186,10 @@
 "status": 200
 },
 "tcaron.fr": {
-"embed": -1,
+"embed": 1,
 "final": "https://tcaron.fr/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "tcgdex.dev": {
 "embed": 0,
@@ -42444,9 +42444,9 @@
 "status": 0
 },
 "test.rogueworld.io": {
-"embed": -1,
+"embed": 0,
 "final": "https://test.rogueworld.io/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tether-game.web.app": {
@@ -42456,9 +42456,9 @@
 "status": 0
 },
 "tethonjs.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://TethonJS.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "teti.titanplayz.xyz": {
@@ -42564,9 +42564,9 @@
 "status": 200
 },
 "tetris.baykam.me": {
-"embed": -1,
+"embed": 0,
 "final": "https://tetris.baykam.me",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tetris.drakemain.com": {
@@ -42576,9 +42576,9 @@
 "status": 404
 },
 "tetris.hericl.es": {
-"embed": -1,
+"embed": 0,
 "final": "https://tetris.hericl.es",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tetris.selcukcihan.com": {
@@ -42828,9 +42828,9 @@
 "status": 200
 },
 "the-superviral-word-game.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://the-superviral-word-game.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "the-tale.org": {
@@ -42858,10 +42858,10 @@
 "status": 200
 },
 "thealchemist64.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://thealchemist64.github.io/Flying-Tower/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "thealexpg.github.io": {
 "embed": 1,
@@ -42948,9 +42948,9 @@
 "status": 404
 },
 "thefed.app": {
-"embed": -1,
+"embed": 0,
 "final": "https://thefed.app",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "thefhiter.github.io": {
@@ -42960,9 +42960,9 @@
 "status": 200
 },
 "thefontgame.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.thefontgame.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "thegamerbay.github.io": {
@@ -43776,9 +43776,9 @@
 "status": 200
 },
 "tkers.nl": {
-"embed": -1,
+"embed": 0,
 "final": "https://tkers.nl/grind",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tmhsdigital.github.io": {
@@ -43932,9 +43932,9 @@
 "status": 0
 },
 "toonks.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://toonks.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "toontown.puffsco.com": {
@@ -44166,9 +44166,9 @@
 "status": 200
 },
 "tres-the-aviator.enpitsulin.xyz": {
-"embed": -1,
+"embed": 0,
 "final": "https://tres-the-aviator.enpitsulin.xyz",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "trevsm.github.io": {
@@ -44244,9 +44244,9 @@
 "status": 0
 },
 "tritanks.eagleeye2010.repl.co": {
-"embed": -1,
+"embed": 0,
 "final": "https://tritanks.eagleeye2010.repl.co",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "trivia-race-game.onrender.com": {
@@ -44268,9 +44268,9 @@
 "status": 200
 },
 "trnt.space": {
-"embed": -1,
+"embed": 0,
 "final": "https://trnt.space",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "trobikus.github.io": {
@@ -44286,9 +44286,9 @@
 "status": 200
 },
 "troublepainter.site": {
-"embed": -1,
+"embed": 0,
 "final": "https://troublepainter.site/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "troxi54.github.io": {
@@ -44394,9 +44394,9 @@
 "status": 0
 },
 "ttt.achyut.com.np": {
-"embed": -1,
+"embed": 0,
 "final": "https://ttt.achyut.com.np/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "tu-666-cpu.github.io": {
@@ -45162,10 +45162,10 @@
 "status": 200
 },
 "valeriakori.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://valeriakori.github.io/Monument-Memory-Game/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "valididiot.github.io": {
 "embed": 1,
@@ -45642,9 +45642,9 @@
 "status": 200
 },
 "vim-master.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://vim-master.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "vimal9ram-nap.github.io": {
@@ -46008,9 +46008,9 @@
 "status": 0
 },
 "vroom.judahpaul.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://vroom.judahpaul.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "vrsurus.com": {
@@ -46194,9 +46194,9 @@
 "status": 200
 },
 "wander.qiyuankaiwu.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://wander.qiyuankaiwu.com/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "wanderers-koperasi.vercel.app": {
@@ -46542,10 +46542,10 @@
 "status": 200
 },
 "westward-online.com": {
-"embed": -1,
-"final": "http://www.westward-online.com",
-"reason": "error:URLError",
-"status": 0
+"embed": 0,
+"final": "https://github.com/Jerenaux/westward/issues/19",
+"reason": "xfo:deny",
+"status": 200
 },
 "wexnv.github.io": {
 "embed": 1,
@@ -46572,9 +46572,9 @@
 "status": 200
 },
 "what-u-see.kaninde.app": {
-"embed": -1,
+"embed": 0,
 "final": "https://what-u-see.kaninde.app/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "whatsapp.com": {
@@ -46872,9 +46872,9 @@
 "status": 200
 },
 "wolkenwelten.net": {
-"embed": -1,
+"embed": 0,
 "final": "https://wolkenwelten.net/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "wonderflip.netlify.app": {
@@ -46908,9 +46908,9 @@
 "status": 200
 },
 "woodsidelabs.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.woodsidelabs.com/games/mmcube/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "woodstuff.github.io": {
@@ -46974,9 +46974,9 @@
 "status": 200
 },
 "wordweaver.chrise.dev": {
-"embed": -1,
+"embed": 0,
 "final": "https://wordweaver.chrise.dev",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "wordzzz.netlify.app": {
@@ -47202,9 +47202,9 @@
 "status": 200
 },
 "xbjz.site": {
-"embed": -1,
+"embed": 0,
 "final": "https://www.xbjz.site/html/1lf",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "xbuilder.com": {
@@ -47400,9 +47400,9 @@
 "status": 404
 },
 "xx.devgo.cn": {
-"embed": -1,
+"embed": 0,
 "final": "https://xx.devgo.cn/",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "xxnickznxx.github.io": {
@@ -47562,9 +47562,9 @@
 "status": 200
 },
 "yantra.gg": {
-"embed": -1,
+"embed": 0,
 "final": "https://yantra.gg/mantra",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "yaratavares.github.io": {
@@ -47640,10 +47640,10 @@
 "status": 200
 },
 "yatzee.fr": {
-"embed": -1,
-"final": "https://yatzee.fr",
-"reason": "error:URLError",
-"status": 0
+"embed": 1,
+"final": "https://www.yatzee.fr/",
+"reason": "no-framing-headers",
+"status": 200
 },
 "yayoamigo.github.io": {
 "embed": 1,
@@ -47868,10 +47868,10 @@
 "status": 200
 },
 "yorben.me": {
-"embed": -1,
+"embed": 1,
 "final": "https://yorben.me/waybill/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "yoru-cat.github.io": {
 "embed": 1,
@@ -48312,9 +48312,9 @@
 "status": 200
 },
 "zerokata.in": {
-"embed": -1,
+"embed": 0,
 "final": "https://zerokata.in",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "zeromarker.github.io": {
@@ -48522,16 +48522,16 @@
 "status": 200
 },
 "zju-computer-graphics.linyuanlin.com": {
-"embed": -1,
+"embed": 0,
 "final": "https://zju-computer-graphics.linyuanlin.com",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "zkd27712306.github.io": {
-"embed": -1,
+"embed": 1,
 "final": "https://zkd27712306.github.io/VoxelCraft/",
-"reason": "error:TimeoutError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "zkgames.vercel.app": {
 "embed": -1,
@@ -48546,10 +48546,10 @@
 "status": 200
 },
 "zlig.net": {
-"embed": -1,
+"embed": 1,
 "final": "https://zlig.net/",
-"reason": "error:URLError",
-"status": 0
+"reason": "no-framing-headers",
+"status": 200
 },
 "zmath.onrender.com": {
 "embed": 0,
@@ -48612,9 +48612,9 @@
 "status": 200
 },
 "zombiesprint.amshen.tech": {
-"embed": -1,
+"embed": 0,
 "final": "https://zombiesprint.amshen.tech",
-"reason": "error:URLError",
+"reason": "dns:nxdomain",
 "status": 0
 },
 "zomvox.com": {

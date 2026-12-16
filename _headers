@@ -3,8 +3,8 @@
 # Notes:
 #  - script-src keeps only first-party JS; AdSense/GA hosts are pre-allowed so enabling
 #    ads.json later needs no header change (no third-party script loads while disabled).
-#  - style-src needs 'unsafe-inline' because card covers use inline style gradients
-#    (tracked technical debt: move to CSS classes).
+#  - style-src is 'self' only (v1.7 FIX-01): card gradient / category colours moved
+#    to CSS classes, 404/category/detail page styles live in external CSS files.
 #  - frame-src is https: because playable iframes point at arbitrary author domains;
 #    admission control happens in application logic (embed allowlist + 8s timeout),
 #    NOT in CSP.
@@ -12,7 +12,7 @@
 #    addEventListener), so 'unsafe-inline' is NOT granted to script-src.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://adservice.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; frame-src https:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://adservice.google.com https://static.cloudflareinsights.com; style-src 'self'; font-src 'self' data:; img-src 'self' data: https:; frame-src https:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
