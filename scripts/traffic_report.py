@@ -281,6 +281,35 @@ def cf_504_attr(zid, hours=48):
              r["count"]) for r in rows]
 
 
+def cf_selftest(zid, hours=48):
+    """Sampled edge requests from our own post-deploy smoke test.
+
+    scripts/verify_live.py sends a fixed `playverse-smoke/1.1` UA and
+    deliberately requests three paths that must return 404 (chunk-99, /games/,
+    a nonexistent slug) to assert the contract. Every deploy therefore adds a
+    burst of 404s and re-fetches of the shell; without separating it, the 404
+    list looks like fresh broken links and the deploy hour looks like a
+    traffic pop. Adaptive groups are sampled (counts are multiples of 5), so
+    this is an order-of-magnitude attribution, not an exact request count.
+    """
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).strftime(
+        "%Y-%m-%dT%H:00:00Z")
+    q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
+         ' httpRequestsAdaptiveGroups(limit:20, orderBy:[count_DESC],'
+         '  filter:{datetime_geq:"%s", userAgent:"playverse-smoke/1.1"}) {'
+         '  dimensions{clientRequestPath edgeResponseStatus} count } } } }'
+         % (zid, since))
+    try:
+        rows = gql(q)["httpRequestsAdaptiveGroups"]
+    except Exception as e:
+        print("warn: selftest split unavailable (%s)" % str(e)[:80], file=sys.stderr)
+        return None
+    total = sum(r["count"] for r in rows)
+    paths = sorted(((r["dimensions"].get("clientRequestPath") or "?", r["count"])
+                    for r in rows), key=lambda kv: -kv[1])[:5]
+    return {"sampled": total, "paths": paths}
+
+
 def d1(sql):
     r = _req("https://api.cloudflare.com/client/v4/accounts/%s/d1/database/%s/query"
              % (ACCOUNT, D1_UUID), {"sql": sql})
@@ -351,7 +380,7 @@ def d1_summary():
     return data
 
 
-def _render_bot_split(A, bot_split, attr504, now, ):
+def _render_bot_split(A, bot_split, attr504, now, selftest=None):
     if not bot_split:
         return
     tot = sum(bot_split["totals"].values()) or 1
@@ -383,6 +412,12 @@ def _render_bot_split(A, bot_split, attr504, now, ):
           "不是浏览器访客；判读流量与缓存命中时应剔除。" % (
               top[0][:60], top[1], pct(top[2], allc)))
         A("")
+    if selftest:
+        A("自测/验证流量：`playverse-smoke/1.1`（`scripts/verify_live.py` 部署后冒烟）"
+          "48h 内采样 **%s** 次（adaptive groups 采样口径），含故意断言 404 的 "
+          "`/data/extra/chunk-99.js`、`/games/` 与不存在路径探针。部署后的冒烟与"
+          "线上 E2E 会短暂抬高请求/浏览/404，判读时应作为自测噪声剔除。" % f"{selftest['sampled']:,}")
+        A("")
 
 
 def pct(a, b):
@@ -396,6 +431,7 @@ def build(zid):
     dims = cf_dims(zid)
     bot_split = cf_bot_split(zid)
     attr504 = cf_504_attr(zid)
+    selftest = cf_selftest(zid)
     beh = d1_summary()
 
     today = daily[-1] if daily else {}
@@ -487,7 +523,7 @@ def build(zid):
         A("_" + note + "_")
         A("")
         if key == "status":
-            _render_bot_split(A, bot_split, attr504, now)
+            _render_bot_split(A, bot_split, attr504, now, selftest)
 
     A("## 二、站内行为（D1 events，已剔除自动化会话）")
     A("")
@@ -590,6 +626,7 @@ def build(zid):
         "edge_browser_share_48h": (
             pct((bot_split or {}).get("totals", {}).get("browser", 0),
                 sum(((bot_split or {}).get("totals") or {}).values()) or 0)),
+        "selftest_smoke_48h": (selftest or {}).get("sampled", 0),
     }
 
 
