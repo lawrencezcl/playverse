@@ -24,6 +24,7 @@ Credentials come from the environment or from the constants below (this is a
 single-operator project, so the key is already in the repo's deploy tooling).
 """
 
+import concurrent.futures as cf
 import datetime as dt
 import json
 import os
@@ -187,6 +188,128 @@ def gql(query):
     if r.get("errors"):
         raise RuntimeError("graphql: " + json.dumps(r["errors"])[:300])
     return r["data"]["viewer"]["zones"][0]
+
+
+def list_zones():
+    """Every zone under the account (not just the site being reviewed)."""
+    zones, page = [], 1
+    while True:
+        r = _req("https://api.cloudflare.com/client/v4/zones?per_page=50&page=%d" % page)
+        if not r.get("success"):
+            break
+        zones.extend(r.get("result") or [])
+        info = r.get("result_info") or {}
+        if page >= int(info.get("total_pages") or 1):
+            break
+        page += 1
+    return zones
+
+
+def _zone_daily_rows(zid, since):
+    q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
+         ' httpRequests1dGroups(limit:10, orderBy:[date_ASC], filter:{date_geq:"%s"}) {'
+         '  dimensions{date} sum{requests pageViews bytes threats cachedRequests}'
+         '  uniq{uniques} } } } }' % (zid, since))
+    try:
+        return gql(q)["httpRequests1dGroups"]
+    except Exception:
+        return []
+
+
+def zones_overview(days=7):
+    """Account-wide daily traffic for every zone (today-to-date / yesterday / 7d).
+
+    Only the main report drills into paths, statuses and D1 behaviour for
+    threejsgame.com; this overview answers "what else is under this Cloudflare
+    account and how much traffic does it get" so a sudden wave on a sibling
+    domain is not invisible. Pending zones and zones with no rows render as —.
+    """
+    now = dt.datetime.now(dt.timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    yday = (now - dt.timedelta(days=1)).strftime("%Y-%m-%d")
+    since = (now - dt.timedelta(days=days)).date().isoformat()
+    zones = list_zones()
+    fetched = {}
+    if zones:
+        with cf.ThreadPoolExecutor(max_workers=8) as pool:
+            for zid, rows in pool.map(lambda z: (z["id"], _zone_daily_rows(z["id"], since)), zones):
+                fetched[zid] = rows
+
+    def pack(r):
+        if not r:
+            return None
+        s, u = r.get("sum", {}), r.get("uniq", {})
+        return {"requests": s.get("requests", 0), "pageviews": s.get("pageViews", 0),
+                "uniques": u.get("uniques", 0), "cached": s.get("cachedRequests", 0)}
+
+    items = []
+    for z in zones:
+        rows = fetched.get(z["id"], [])
+        bydate = {r["dimensions"]["date"]: r for r in rows}
+        tr, yr = pack(bydate.get(today)), pack(bydate.get(yday))
+        items.append({
+            "name": z.get("name") or z.get("id"),
+            "status": z.get("status") or "?",
+            "today": tr,
+            "yday": yr,
+            "req7": sum(r.get("sum", {}).get("requests", 0) for r in rows),
+            "has_data": bool(rows),
+        })
+    items.sort(key=lambda it: (-(it["today"]["requests"] if it["today"] else 0),
+                               -it["req7"], it["name"]))
+    return {"today": today, "yday": yday, "items": items}
+
+
+def _render_zones(A, zo):
+    items = zo["items"]
+    A("## 一、Cloudflare 账号下全部域名访问总览")
+    A("")
+    A("今日为 **%s（UTC，今日至今不完整日）**；昨日为 %s 整日；近 7 日含今日。"
+      "下表按今日请求降序，覆盖账号下全部 %d 个 Zone。" % (zo["today"], zo["yday"], len(items)))
+    A("")
+    A("| 域名 | 状态 | 今日请求 | 今日浏览 | 今日独立访客 | 今日缓存命中 | 昨日请求 | 近7日请求 |")
+    A("|---|---|---|---|---|---|---|---|")
+    sum_today_req = sum_pv = sum_uniq = sum_cached = sum_yday = sum_7 = 0
+    for it in items:
+        t, y = it["today"], it["yday"]
+        name = "**%s**（本站）" % it["name"] if it["name"] == "threejsgame.com" else it["name"]
+        if t is None:
+            A("| %s | %s | — | — | — | — | %s | %s |" % (
+                name, it["status"], f"{y['requests']:,}" if y else "—",
+                f"{it['req7']:,}" if it["has_data"] else "—"))
+            continue
+        sum_today_req += t["requests"]; sum_pv += t["pageviews"]
+        sum_uniq += t["uniques"]; sum_cached += t["cached"]
+        if y:
+            sum_yday += y["requests"]
+        sum_7 += it["req7"]
+        A("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            name, it["status"], f"{t['requests']:,}", f"{t['pageviews']:,}",
+            f"{t['uniques']:,}", pct(t["cached"], t["requests"]),
+            f"{y['requests']:,}" if y else "—", f"{it['req7']:,}"))
+    A("| **合计（有数据域名）** | — | **%s** | **%s** | **%s** | **%s** | **%s** | **%s** |" % (
+        f"{sum_today_req:,}", f"{sum_pv:,}", f"{sum_uniq:,}",
+        pct(sum_cached, sum_today_req), f"{sum_yday:,}", f"{sum_7:,}"))
+    A("")
+    A("_注：合计为各 Zone 独立访客直接相加（未跨域去重）；pending 或从未产生流量的 Zone 显示 —。_")
+    A("")
+    ranked = [it for it in items if it["today"] and it["today"]["requests"] > 0]
+    if ranked:
+        top = ranked[0]
+        share = 100.0 * top["today"]["requests"] / sum_today_req if sum_today_req else 0
+        site = next((it for it in items if it["name"] == "threejsgame.com"), None)
+        site_txt = ""
+        if site and site["today"]:
+            rank = next(i + 1 for i, it in enumerate(ranked) if it["name"] == "threejsgame.com")
+            site_txt = " 本站 threejsgame.com 今日 %s 次请求，排第 %d / %d。" % (
+                f"{site['today']['requests']:,}", rank, len(ranked))
+        A("- 今日请求最高：**%s**（%s 次，占全账号 %s）。%s" % (
+            top["name"], f"{top['today']['requests']:,}", pct(top["today"]["requests"], sum_today_req), site_txt))
+    pending = [it["name"] for it in items if it["status"] != "active"]
+    if pending:
+        A("- 非 active 的 Zone：%s（无业务流量）。" % "、".join(pending))
+    A("- 下文第二至四节的路径/状态码/爬虫拆解与 D1 行为明细仅展开 threejsgame.com，其余域名只看本节总览。")
+    A("")
 
 
 def cf_daily(zid, days=7):
@@ -447,6 +570,7 @@ def build(zid):
     bot_split = cf_bot_split(zid)
     attr504 = cf_504_attr(zid)
     selftest = cf_selftest(zid)
+    zones_ov = zones_overview()
     beh = d1_summary()
 
     today = daily[-1] if daily else {}
@@ -477,13 +601,14 @@ def build(zid):
 
     L = []
     A = L.append
-    A("# threejsgame.com 流量与行为报告")
+    A("# threejsgame.com 流量与行为报告（含账号下全部域名总览）")
     A("")
     A("- 生成时间：%s（UTC+8）" % (now + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M"))
-    A("- 数据源：Cloudflare Zone Analytics（边缘流量）+ D1 `events`（站内行为）")
+    A("- 数据源：Cloudflare Zone Analytics（全部 Zone 总览 + threejsgame.com 边缘流量）+ D1 `events`（站内行为）")
     A("- 收录：%s 款" % _catalog_size())
     A("")
-    A("## 一、边缘流量（Cloudflare）")
+    _render_zones(A, zones_ov)
+    A("## 二、边缘流量（Cloudflare，threejsgame.com）")
     A("")
     A("| 日期 | 请求 | 页面浏览 | 独立访客 | 流量 | 缓存命中 | 威胁 |")
     A("|---|---|---|---|---|---|---|")
@@ -540,7 +665,7 @@ def build(zid):
         if key == "status":
             _render_bot_split(A, bot_split, attr504, now, selftest)
 
-    A("## 二、站内行为（D1 events，已剔除自动化会话）")
+    A("## 三、站内行为（D1 events，已剔除自动化会话）")
     A("")
     if not ev_all:
         A("_采集表为空（或未绑定）。检查 `functions/api/collect.js` 与 D1 绑定。_")
@@ -617,7 +742,7 @@ def build(zid):
             A("PWA 来源事件（近 24h）：%s 条。" % beh["pwa24"][0]["n"])
             A("")
 
-    A("## 三、判读")
+    A("## 四、判读")
     A("")
     for line in _read_lines(ev, l24, u24, pv24, ts, dims, bot_split):
         A("- " + line)
@@ -642,6 +767,12 @@ def build(zid):
             pct((bot_split or {}).get("totals", {}).get("browser", 0),
                 sum(((bot_split or {}).get("totals") or {}).values()) or 0)),
         "selftest_smoke_48h": (selftest or {}).get("sampled", 0),
+        "zones_count": len(zones_ov["items"]),
+        "zones_today_requests_total": sum(
+            (it["today"]["requests"] if it["today"] else 0) for it in zones_ov["items"]),
+        "zones_top_today": next(
+            (it["name"] for it in zones_ov["items"] if it["today"] and it["today"]["requests"] > 0),
+            "—"),
     }
 
 
