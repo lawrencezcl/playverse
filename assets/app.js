@@ -706,7 +706,12 @@
       el('playerStage').innerHTML = '<div class="player-loading" id="playerLoading">🎮 正在加载游戏…</div>';
       el('playerFav').textContent = FavHist.hasFav(g.id) ? '❤️' : '🤍';
       var url = safeUrl(g.playUrl);
+      // CSP frame-src is https: — on an https page an http:// iframe is blocked
+      // (mixed content) yet still fires load, producing a blank player + fake
+      // play_start. Upgrade first; if still not https, go straight to handoff.
+      if (url && location.protocol === 'https:' && /^http:\/\//i.test(url)) url = 'https://' + url.slice(7);
       if (!url) { fallback(g, 'no_url'); return; }
+      if (location.protocol === 'https:' && !/^https:\/\//i.test(url)) { fallback(g, 'insecure'); return; }
       frame = document.createElement('iframe');
       frame.src = url;
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms');

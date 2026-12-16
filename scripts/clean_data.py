@@ -91,6 +91,21 @@ if os.path.exists(PROBE_PATH):
     except Exception:
         EMBED_PROBE = {}
 
+# --- https iframe hardening (2026-12-17 traffic review) ---
+# threejsgame.com ships CSP `frame-src https:`, and browsers treat an http://
+# iframe on an https:// page as blockable mixed content. An embed=1 game whose
+# playUrl is http:// therefore can never render in the player. Worse, Chrome
+# still fires iframe.load on the CSP-blocked frame, so the site recorded a fake
+# play_start for a blank box (reproduced live on 48744267 FXGLGames).
+#  * every embeddable http:// playUrl is upgraded to https:// (same host/path);
+#  * a URL that https-serves but redirects through an http:// hop (browser
+#    blocks the hop and the player waits 8s for iframe_timeout) is pinned to
+#    the final https URL from embed_probe.json. 13899796 (micropolisJS) is the
+#    exact game a real SG visitor hit in the 2026-12-16 traffic review.
+PLAY_URL_OVERRIDES = {
+    "13899796": "https://www.graememcc.co.uk/micropolisJS/",
+}
+
 # --- category rebalance: pull obvious items out of "其他" into existing buckets ---
 #    (ordered; first match wins). Targets are existing CAT_META buckets in app.js.
 REBALANCE_RULES = [
@@ -148,6 +163,8 @@ def is_embeddable(g):
     url = g.get("playUrl") or ""
     if not url:
         return False
+    if g.get("_force_embed"):
+        return True
     m = re.match(r"https?://([^/]+)", url, re.I)
     if not m:
         return False
@@ -223,6 +240,15 @@ def main():
             g["playUrl"] = ""
             g["deadLink"] = True
             stats["play_retired"] += 1
+        # https iframe hardening: see PLAY_URL_OVERRIDES comment above
+        if str(g.get("id")) in PLAY_URL_OVERRIDES:
+            if is_embeddable(g):
+                g["_force_embed"] = True
+            g["playUrl"] = PLAY_URL_OVERRIDES[str(g.get("id"))]
+            stats["play_https_fixed"] = stats.get("play_https_fixed", 0) + 1
+        elif g.get("playUrl") and g["playUrl"].lower().startswith("http://") and is_embeddable(g):
+            g["playUrl"] = "https://" + g["playUrl"][7:]
+            stats["play_https_fixed"] = stats.get("play_https_fixed", 0) + 1
         cat, changed = rebalance(g)
         if changed:
             g["category"] = cat
@@ -378,6 +404,7 @@ def main():
 
     stats["output"] = len(deduped)
     stats["core"] = len(core)
+    stats["play_https_fixed"] = stats.get("play_https_fixed", 0)
     stats["extra"] = len(extra)
     stats["core_bytes"] = os.path.getsize(os.path.join(DATA, "games.js"))
     stats["extra_bytes"] = os.path.getsize(os.path.join(DATA, "games-extra.js"))
