@@ -692,6 +692,11 @@
 
   // R-06: game_expose — funnel entry. Fires once per card when it scrolls into view.
   var exposeIO = null;
+  // Session-level dedupe: renderGrid() replaces grid.innerHTML on every load-more /
+  // filter, recreating card nodes (data-exposed resets) and re-observing cards that
+  // were already counted. Measured 2026-12-17: the one real human session reported
+  // 787 exposes for 183 distinct cards (4.3x), 13 short of the 800 SCROLL_BOT cutoff.
+  var exposedSeen = Object.create(null);
   function exposeCards(root) {
     var cards = root.querySelectorAll('.game-card:not([data-exposed])');
     if (!cards.length) return;
@@ -706,6 +711,8 @@
           var c = en.target; exposeIO.unobserve(c);
           if (c.dataset.exposed) return;
           c.dataset.exposed = '1';
+          if (exposedSeen[c.dataset.id]) return;
+          exposedSeen[c.dataset.id] = 1;
           var g = FavHist.byId(+c.dataset.id);
           Tracker.push('game_expose', { game_id: +c.dataset.id, category: g ? g.category : '', list_type: 'grid' });
         });
