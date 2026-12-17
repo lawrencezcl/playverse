@@ -1,5 +1,36 @@
+# PLAYVERSE — a game directory wants to be read. Everything is crawlable except
+# two routes that are not pages:
+#   /embed/g-<id>  chrome-less player document (the indexable URL is /games/g-<id>)
+#   /api/*         anonymous analytics collector
+# The AI-crawler groups are spelled out so answer engines get the same rules even
+# if they ignore "User-agent: *" — that is the GEO entry point here.
+
 User-agent: *
 Allow: /
+Disallow: /embed/
+Disallow: /api/
 
-# Disallow nothing essential; site is fully crawlable
+User-agent: GPTBot
+Allow: /
+Disallow: /embed/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /embed/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /embed/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /embed/
+Disallow: /api/
+
 Sitemap: https://threejsgame.com/sitemap.xml
+
+User-agent: Google-Extended
+Disallow: /

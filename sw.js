@@ -56,6 +56,10 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;          // games / fonts
   if (url.pathname.startsWith('/api/')) return;             // analytics
+  // /embed/g-<id> is served by a Pages Function whose response headers carry the
+  // permissive frame-ancestors CSP. Letting the shell cache answer it would hand a
+  // framed player the homepage's frame-ancestors 'self' copy (or vice versa).
+  if (url.pathname.startsWith('/embed/')) return;
 
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
@@ -66,9 +70,11 @@ self.addEventListener('fetch', (e) => {
         return fresh;
       } catch (err) {
         const cached = await caches.match('/index.html') || await caches.match('/');
-        return cached || new Response('<!doctype html><meta charset="utf-8"><title>离线</title>' +
+        return cached || new Response('<!doctype html><meta charset="utf-8"><title>Offline · 离线</title>' +
           '<body style="background:#0b0e17;color:#eef1fb;font:16px system-ui;padding:40px">' +
-          '<h1>现在没有网络</h1><p>PLAYVERSE 的目录可以离线看，但游戏本体在作者服务器上，需要联网。</p>',
+          '<h1>You are offline · 现在没有网络</h1>' +
+          '<p>The PLAYVERSE catalogue works offline, but each game runs on the author server and needs a connection.</p>' +
+          '<p>PLAYVERSE 的目录可以离线看，但游戏本体在作者服务器上，需要联网。</p>',
           { headers: { 'Content-Type': 'text/html; charset=utf-8' }, status: 200 });
       }
     })());

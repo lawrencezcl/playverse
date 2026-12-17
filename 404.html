@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>页面走丢了 404 | PLAYVERSE</title>
-<meta name="description" content="这个页面不存在或已下线。回到 PLAYVERSE 首页，或用搜索找到你想玩的开源 JS 小游戏。" />
+<title>Page not found · 404 | PLAYVERSE</title>
+<meta name="description" content="This page does not exist or the game was delisted. Search 12,464 free open-source browser games on PLAYVERSE, or head back to the arcade. 页面不存在，可搜索免费开源网页游戏。" />
 <meta name="robots" content="noindex, follow" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/assets/style.css?v=20261213c" />
-<link rel="stylesheet" href="/assets/404.css?v=20261216" />
+<link rel="stylesheet" href="/assets/404.css?v=20261217" />
 </head>
 <body>
 
@@ -25,24 +25,29 @@
   <div class="wrap">
     <div class="nf-card">
       <div class="nf-code">404</div>
-      <h1 class="nf-title">这个页面走丢了</h1>
-      <p class="nf-desc">链接可能已失效，或这款游戏已经下线。用搜索快速找到想玩的游戏，或直接回首页逛逛。</p>
+      <h1 class="nf-title">This page went missing</h1>
+      <p class="nf-desc">The link may be broken, or the game was taken down by its author. Search for what you wanted to play, or browse the whole shelf instead.</p>
+      <!-- The document ships English because a 404 carries no app.js and cannot be
+           localised at runtime; the Chinese paragraph is the compromise, and the
+           /?lang=zh link gives a full Chinese interface instead. -->
+      <p class="nf-desc nf-alt">这个页面走丢了：链接可能已失效，或这款游戏已经下线。可以搜索想玩的游戏，或直接回首页逛逛。</p>
 
       <form class="nf-form" action="/" method="get" role="search">
-        <input class="nf-input" type="search" name="s" placeholder="搜索游戏名、玩法或标签…" aria-label="搜索游戏" />
-        <button class="nf-btn" type="submit">搜索</button>
+        <input class="nf-input" type="search" name="s" placeholder="Search a game, a genre, an engine… 搜索游戏名或玩法" aria-label="Search games" />
+        <button class="nf-btn" type="submit">Search</button>
       </form>
 
       <div class="nf-links">
-        <a href="/category/action">动作</a>
-        <a href="/category/puzzle">益智</a>
-        <a href="/category/racing">竞速</a>
-        <a href="/category/shooter">射击</a>
-        <a href="/category/rpg">角色扮演</a>
-        <a href="/category/casual">休闲</a>
+        <a href="/category/action">Action</a>
+        <a href="/category/puzzle">Puzzle</a>
+        <a href="/category/racing">Racing</a>
+        <a href="/category/shooter">Shooter</a>
+        <a href="/category/rpg">RPG</a>
+        <a href="/category/casual">Casual</a>
       </div>
 
-      <a class="nf-home" href="/">← 回到首页，看全部 12,464 款游戏</a>
+      <a class="nf-home" href="/">← Back to the arcade — all 12,464 games</a>
+      <p class="nf-alt nf-lang"><a href="/?lang=zh">中文界面 · 返回 PLAYVERSE 首页</a></p>
     </div>
   </div>
 </main>

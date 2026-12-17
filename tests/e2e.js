@@ -320,7 +320,8 @@ const names = evs => evs.map(e => e.e);
     check('看大图 卡片 ⤢ 打开全屏大图', shotVisible && modalHidden, `shot=${shotVisible} modalHidden=${modalHidden}`);
 
     const src = await page.locator('#shotImg').getAttribute('src');
-    check('看大图 大图指向封面原图', /^assets\/covers\/.+\.(jpg|png|webp)$/.test(src || ''), String(src));
+    // root-absolute: the same shell is served at /embed/g-<id> one level deep
+    check('看大图 大图指向封面原图', /^\/assets\/covers\/.+\.(jpg|png|webp)$/.test(src || ''), String(src));
 
     const evs = await getEvents(page);
     const sv = evs.filter(e => e.e === 'shot_view').pop();
@@ -485,7 +486,9 @@ const names = evs => evs.map(e => e.e);
     const tail = tailId ? await (await ctx.request.get(`${BASE}/games/g-${tailId}.html`)).text() : '';
     check('SEO 长尾详情页可访问', !!tail && tail.includes('<h1>') && tail.includes('rel="canonical"'), `g-${tailId}`);
     check('SEO 长尾页含 JSON-LD VideoGame', /"@type":\s*"VideoGame"/.test(tail), '');
-    check('SEO 长尾页含玩法速览 + 同类推荐', tail.includes('玩法速览') && tail.includes('同类推荐'), '');
+    check('SEO 长尾页含玩法速览 + 同类推荐', tail.includes('Gameplay at a glance') && tail.includes('Similar games'), '');
+    check('SEO 英文长尾页无中文正文', !/[一-鿿]/.test((tail.match(/<title>([^<]*)<\/title>/) || [])[1] || '') &&
+      /lang="en"/.test(tail), (tail.match(/<title>([^<]*)<\/title>/) || [])[1]);
     check('SEO 长尾页 CTA 走站内', tail.includes('?g=' + tailId), '');
 
     const page = await ctx.newPage();
@@ -525,6 +528,264 @@ const names = evs => evs.map(e => e.e);
       !!fev && fev.utm_source === undefined && fev.first_source === undefined,
       fev ? JSON.stringify({ s: fev.utm_source, f: fev.first_source }) : 'no page_view');
     await fresh.close();
+  }
+
+
+  // ---------- T15: v1.8 双语界面（英文默认 + 运行时中文） ----------
+  {
+    // locale matters: I18N guesses from navigator.language, so pin en-US here and
+    // probe the zh-CN guess separately below.
+    const lc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+    await lc.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await lc.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
+      if (url.startsWith(BASE)) return route.continue();
+      return route.abort();
+    });
+    const lp = await lc.newPage();
+    await lp.goto(BASE, { waitUntil: 'load' });
+    await sleep(900);
+
+    check('v1.8 默认英文界面', await lp.evaluate(() => document.documentElement.lang === 'en'),
+      await lp.evaluate(() => document.documentElement.lang));
+    // The old homepage was Chinese-only chrome. In EN mode none of the static
+    // chrome (topbar / sections / filters / about / footer) may carry CJK.
+    // Whole rendered page, not just the skeleton: the injected SEO link wall used to
+    // be Chinese ("动作冒险 Three.js 小游戏") on a lang="en" document. Only the language
+    // button may carry CJK — naming the target language is the convention.
+    const chromeCJK = await lp.evaluate(() => {
+      const hits = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (!/[\u4e00-\u9fff]/.test(n.nodeValue)) continue;
+        const e = n.parentElement;
+        if (e.id === 'langBtn' || e.closest('#langBtn')) continue;
+        if (e.closest('script,template')) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;   // hidden twin links are machine text
+        hits.push((e.id || e.className || e.tagName) + ':' + n.nodeValue.trim().slice(0, 24));
+      }
+      return hits;
+    });
+    check('v1.8 英文页面零中文残留', chromeCJK.length === 0, chromeCJK.slice(0, 3).join(' | '));
+    check('v1.8 语言按钮以中文提示切换', (await lp.locator('#langBtn').innerText()).trim() === '中文',
+      await lp.locator('#langBtn').innerText());
+    // /embed/g-<id> serves this same document one level deep, so a relative
+    // src="data/games.js" would resolve to /embed/data/games.js and blank the player.
+    check('v1.8 shell 资源全部根绝对路径', await lp.evaluate(() => {
+      const nodes = [...document.querySelectorAll('script[src],link[href],img[src]')];
+      const bad = nodes.map(n => n.getAttribute('src') || n.getAttribute('href'))
+        .filter(u => u && !/^(https?:|\/|data:|#)/.test(u));
+      return bad.length === 0;
+    }), await lp.evaluate(() => [...document.querySelectorAll('script[src],link[href]')]
+      .map(n => n.getAttribute('src') || n.getAttribute('href'))
+      .filter(u => u && !/^(https?:|\/|data:|#)/.test(u)).slice(0, 3).join(',')));
+    check('v1.8 分类标签英文化', await lp.evaluate(() => {
+      const chips = [...document.querySelectorAll('.chip[data-cat]')].map(c => c.textContent.trim());
+      return chips.length > 3 && chips.every(x => !/[\u4e00-\u9fff]/.test(x));
+    }), await lp.evaluate(() => [...document.querySelectorAll('.chip[data-cat]')].slice(0, 4).map(c => c.textContent).join('/')));
+
+    // language switch must NOT reload: the arcade keeps its scroll position, the
+    // player iframe keeps its state, hash routes stay put. Node identity proves it.
+    await lp.evaluate(() => { window.__hdr = document.querySelector('.site-header'); window.__y = window.scrollY; });
+    await lp.click('#langBtn');
+    await sleep(1700);
+    const same = await lp.evaluate(() => document.querySelector('.site-header') === window.__hdr);
+    check('v1.8 切换语言不重新加载页面', same && await lp.evaluate(() => document.documentElement.lang === 'zh-CN'), 'kept:' + same);
+    check('v1.8 中文界面即时生效', await lp.evaluate(() => /把整个互联网/.test(document.querySelector('.hero-title').innerText)),
+      await lp.evaluate(() => document.querySelector('.hero-title').innerText.slice(0, 12)));
+    check('v1.8 中文分类标签还原', await lp.evaluate(() => {
+      const chips = [...document.querySelectorAll('.chip[data-cat]')].map(c => c.textContent.trim());
+      return chips.some(x => /[\u4e00-\u9fff]/.test(x));
+    }), '');
+    // Storage.set JSON-encodes, so the raw key is "zh" — read it the way app.js does
+    check('v1.8 语言偏好写入 localStorage', await lp.evaluate(() => JSON.parse(localStorage.getItem('pv_lang')) === 'zh'),
+      await lp.evaluate(() => localStorage.getItem('pv_lang')));
+    // switching back must restore every slot, incl. the ones that are filled once (ads)
+    await lp.click('#langBtn');
+    await sleep(1700);
+    check('v1.8 切回英文后文案复原', await lp.evaluate(() => /Play right now/.test(document.querySelector('#quickPlay .section-title').innerText)), '');
+    check('v1.8 引擎名英文模式无中文', await lp.evaluate(() => {
+      const o = [...document.querySelectorAll('#engineFilter option')].map(x => x.textContent);
+      return o.length > 2 && o.every(x => !/[\u4e00-\u9fff]/.test(x));
+    }), await lp.evaluate(() => [...document.querySelectorAll('#engineFilter option')].map(x => x.textContent).join('/')));
+    check('v1.8 推广位文案跟随语言', await lp.evaluate(() => {
+      const n = document.querySelector('.ad-fallback b');
+      return !n || !/[\u4e00-\u9fff]/.test(n.textContent);
+    }), '');
+    const langEv = (await getEvents(lp)).filter(e => e.e === 'lang_switch');
+    check('v1.8 lang_switch 埋点上报', langEv.length === 2 && langEv.map(e => e.lang).join(',') === 'zh,en',
+      langEv.map(e => e.lang).join(','));
+
+    // ?lang= must win over the stored preference (a shared zh link stays zh)
+    await lp.goto(BASE + '/?lang=en', { waitUntil: 'load' });
+    await sleep(700);
+    check('v1.8 ?lang= 覆盖已存偏好', await lp.evaluate(() => document.documentElement.lang === 'en'), '');
+
+    // deep link + language: a shared ?lang=zh link keeps Chinese after the hash route
+    await lp.goto(BASE + '/?lang=zh&g=' + EMBED_ID, { waitUntil: 'load' });
+    await sleep(900);
+    check('v1.8 中文深链弹窗本地化', await lp.evaluate(() => {
+      const label = document.getElementById('modalFavLabel');
+      return !document.getElementById('modalOverlay').hidden && /收藏/.test(label ? label.textContent : '');
+    }), '');
+    await lc.close();
+
+    // zh-CN browser => Chinese UI with no click at all (and no /zh/ redirect needed)
+    const zc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
+    await zc.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await zc.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
+      if (url.startsWith(BASE)) return route.continue();
+      return route.abort();
+    });
+    const zp = await zc.newPage();
+    await zp.goto(BASE, { waitUntil: 'load' });
+    await sleep(900);
+    check('v1.8 中文浏览器自动切中文', await zp.evaluate(() => document.documentElement.lang === 'zh-CN'
+      && /把整个互联网/.test(document.querySelector('.hero-title').innerText)), '');
+    check('v1.8 中文下语言按钮显示 EN', (await zp.locator('#langBtn').innerText()).trim() === 'EN',
+      await zp.locator('#langBtn').innerText());
+    // the guessed preference must not be persisted until an explicit toggle
+    check('v1.8 猜测语言不落盘', (await zp.evaluate(() => localStorage.getItem('pv_lang'))) === null,
+      String(await zp.evaluate(() => localStorage.getItem('pv_lang'))));
+    await zc.close();
+  }
+
+  // ---------- T16: v1.8 分享 / 内嵌增长回路 ----------
+  {
+    const sc = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: [] });
+    await sc.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await sc.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
+      if (url.startsWith(BASE)) return route.continue();
+      return route.abort();
+    });
+    const sp = await sc.newPage();
+    await sp.goto(BASE, { waitUntil: 'load' });
+    await sleep(900);
+
+    await sp.evaluate(id => { location.hash = ''; openGameModalById(id); }, EMBED_ID).catch(() => {});
+    await sp.evaluate(id => { document.querySelector('[data-id="' + id + '"]') || null; }, EMBED_ID);
+    // open the detail modal through the real UI path (card -> modal), no internals
+    await sp.goto(BASE + '/?g=' + EMBED_ID, { waitUntil: 'load' });
+    await sleep(900);
+    check('v1.8 分享按钮存在于详情弹窗', await sp.locator('#modalShare').isVisible(), '');
+    check('v1.8 内嵌按钮仅对可嵌游戏出现', await sp.locator('#modalEmbed').isVisible(), '');
+    await sp.click('#modalShare');
+    await sleep(300);
+    check('v1.8 分享面板打开', await sp.locator('#shareOverlay').isVisible(), '');
+    const shareUrl = await sp.evaluate(() => document.getElementById('shareUrl').value);
+    check('v1.8 分享链接指向详情页', /\/games\/g-\d+$/.test(shareUrl), shareUrl);
+    const tw = await sp.evaluate(() => document.getElementById('shareTw').href);
+    check('v1.8 社媒链接带上目标 URL', tw.includes(encodeURIComponent(shareUrl)), tw.slice(0, 60));
+    await sp.click('#shareCopyBtn');
+    await sleep(400);
+    const shareEv = (await getEvents(sp)).filter(e => e.e === 'share_click');
+    check('v1.8 复制链接上报 share_click', shareEv.length >= 1 && shareEv[shareEv.length - 1].game_id === EMBED_ID,
+      JSON.stringify(shareEv.slice(-1)));
+    await sp.keyboard.press('Escape');
+    await sleep(250);
+    check('v1.8 Esc 关闭分享面板', await sp.locator('#shareOverlay').isHidden(), '');
+
+    // embed snippet: iframe of the frameable route + the mandatory credit line
+    await sp.click('#modalEmbed');
+    await sleep(300);
+    const code = await sp.evaluate(() => document.getElementById('embedCode').value);
+    check('v1.8 嵌入代码指向 /embed/ 路由', code.includes('/embed/g-' + EMBED_ID), code.slice(0, 70));
+    check('v1.8 嵌入代码含作者署名回链',
+      code.includes('by ') && code.includes('/games/g-' + EMBED_ID) && /<iframe/.test(code) && /<p>/.test(code), '');
+    await sp.click('#embedCopyBtn');
+    await sleep(400);
+    check('v1.8 复制嵌入代码上报 embed_copy',
+      (await getEvents(sp)).some(e => e.e === 'embed_copy' && e.game_id === EMBED_ID), '');
+
+    // a non-embeddable game must not be offered a snippet that renders blank
+    await sp.goto(BASE + '/?g=' + PLAIN_ID, { waitUntil: 'load' });
+    await sleep(900);
+    check('v1.8 不可嵌游戏隐藏内嵌按钮', await sp.locator('#modalEmbed').isHidden(), '');
+
+    // chrome-less player document (the /embed/ route itself is verified live:
+    // python3 scripts/verify_live.py — a static http.server has no Functions runtime)
+    const ep = await sc.newPage();
+    await ep.goto(BASE + '/?embed=1&play=' + EMBED_ID, { waitUntil: 'load' });
+    await sleep(1600);
+    check('v1.8 embed 模式隐藏站点外壳', await ep.evaluate(() => {
+      const hide = n => { const e = document.querySelector(n); return !e || getComputedStyle(e).display === 'none'; };
+      return document.body.classList.contains('embed-mode') && hide('.site-header') &&
+        hide('.topbar') && hide('.site-footer') && hide('#main-content');
+    }), '');
+    check('v1.8 embed 模式直接起播', await ep.evaluate(() => !document.getElementById('playerLayer').hidden), '');
+    check('v1.8 embed 模式保留署名条', await ep.evaluate(() => {
+      const b = document.getElementById('playerBrand');
+      return !!b && getComputedStyle(b).display !== 'none' && /\/games\/g-\d+$/.test(b.getAttribute('href') || '');
+    }), await ep.evaluate(() => (document.getElementById('playerBrand') || {}).href || ''));
+    await ep.close();
+    await sc.close();
+  }
+
+  // ---------- T17: v1.8 目录卫生 + 街机式首页货架 ----------
+  {
+    const hc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+    await hc.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await hc.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
+      if (url.startsWith(BASE)) return route.continue();
+      return route.abort();
+    });
+    const hp = await hc.newPage();
+    await hp.goto(BASE, { waitUntil: 'load' });
+    await sleep(1200);
+
+    // "click and play" is a promise: rails must never carry a Telegram channel,
+    // a Steam store page or a web-store listing.
+    const railBad = await hp.evaluate(() => {
+      const BAD = /^(t\.me|telegram\.me|store\.steampowered\.com|chrome\.google\.com|chromewebstore\.google\.com|discord\.gg|patreon\.com|ko-?fi\.com|medium\.com|twitter\.com|x\.com)$/i;
+      const byId = {}; (window.GAMES_DATA || []).forEach(g => { byId[g.id] = g; });
+      const bad = [];
+      document.querySelectorAll('#quickRailInner .quick-card, #freshRailInner .quick-card, #trendRow .trend-card').forEach(c => {
+        const g = byId[+c.dataset.id];
+        if (!g) { bad.push('missing:' + c.dataset.id); return; }
+        const m = /^https?:\/\/([^\/]+)/i.exec(g.playUrl || '');
+        const host = m ? m[1].toLowerCase() : '';
+        if (!g.playUrl || g.deadLink || BAD.test(host) || /discord\.com$/i.test(host)) bad.push((g.name || '') + '@' + (host || 'none'));
+      });
+      return bad;
+    });
+    check('v1.8 首页货架只放可直接玩的游戏', railBad.length === 0, railBad.slice(0, 3).join(' | '));
+
+    const railSizes = await hp.evaluate(() => ({
+      quick: document.querySelectorAll('#quickRailInner .quick-card').length,
+      fresh: document.querySelectorAll('#freshRailInner .quick-card').length,
+      trend: document.querySelectorAll('#trendRow .trend-card').length,
+      cats: document.querySelectorAll('#catGrid .cat-card').length,
+    }));
+    check('v1.8 快玩/新鲜/热门三条货架成型', railSizes.quick >= 8 && railSizes.fresh >= 8 && railSizes.trend === 5,
+      JSON.stringify(railSizes));
+    check('v1.8 分类磁贴数量等于真实分类数', railSizes.cats >= 10 && railSizes.cats <= 12, String(railSizes.cats));
+
+    // the static "All" chip used to have no handler at all
+    await hp.click('.chip[data-cat]:not(#chipAll)');
+    await sleep(400);
+    const filtered = await hp.evaluate(() => document.getElementById('activeFilterLabel').textContent);
+    check('v1.8 选择分类后显示筛选态', /Filtered[:：]\s*\S/.test(filtered) && /[A-Za-z]/.test(filtered), filtered);
+    await hp.click('#chipAll');
+    await sleep(400);
+    check('v1.8「全部」按钮可清除筛选', await hp.evaluate(() => document.getElementById('activeFilterLabel').textContent === ''
+      && document.getElementById('chipAll').classList.contains('active')), '');
+
+    // search must match the English genre word too, or an EN visitor finds nothing
+    await hp.fill('#heroSearch', 'puzzle');
+    await hp.press('#heroSearch', 'Enter');
+    await sleep(600);
+    const enGenreHits = await hp.evaluate(() => document.querySelectorAll('#gameGrid .game-card').length);
+    check('v1.8 英文分类词可搜到游戏', enGenreHits > 0, enGenreHits + ' cards');
+    await hc.close();
   }
 
   await browser.close();

@@ -49,8 +49,23 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
+# /embed/g-<id> is served by functions/embed/[id].js, which sets its own headers:
+# Pages does not apply this file to Functions responses. That is the whole trick —
+# the frameable document gets frame-ancestors * while /* below keeps 'self'.
+# Rules are kept here anyway so a future static fallback cannot inherit a
+# framing-blocked response by accident.
+/embed/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=3600
 /games/*
   Cache-Control: public, max-age=3600
 
 /category/*
+  Cache-Control: public, max-age=3600
+
+# zh twins (scripts/seo.py --lang zh) are static HTML too
+/zh/games/*
+  Cache-Control: public, max-age=3600
+
+/zh/category/*
   Cache-Control: public, max-age=3600

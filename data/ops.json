@@ -14,7 +14,9 @@
         125806847,
         284733206,
         160850110
-      ]
+      ],
+      "title_en": "Editor's weekly picks",
+      "note_en": "Hand-picked from high-star games that embed in-site and have real screenshots"
     },
     "newArrival": {
       "title": "新上线",
@@ -28,7 +30,9 @@
         902137162,
         1402121018,
         68475917
-      ]
+      ],
+      "title_en": "Just landed",
+      "note_en": "Recently updated, and the community has noticed"
     },
     "editorPick": {
       "title": "编辑推荐",
@@ -42,7 +46,9 @@
         38603315,
         407346682,
         41811496
-      ]
+      ],
+      "title_en": "Staff favourites",
+      "note_en": "Cross-genre picks for when you want something different"
     }
   }
 }

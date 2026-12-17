@@ -8,7 +8,9 @@
       "fallback": {
         "title": "本周精选",
         "subtitle": "编辑精选，值得一看",
-        "link": "#ops-weeklyPick"
+        "link": "#ops-weeklyPick",
+        "title_en": "Editor's weekly picks",
+        "subtitle_en": "Curated, worth a look"
       }
     },
     "feed": {
@@ -16,7 +18,9 @@
       "fallback": {
         "title": "发现更多好游戏",
         "subtitle": "逛逛全部游戏库",
-        "link": "#explore"
+        "link": "#explore",
+        "title_en": "Find more games worth your time",
+        "subtitle_en": "Browse the whole library"
       }
     },
     "player": {
@@ -24,7 +28,9 @@
       "fallback": {
         "title": "喜欢这款游戏？",
         "subtitle": "收藏它，下次接着玩",
-        "link": "#favorites"
+        "link": "#favorites",
+        "title_en": "Found one you like?",
+        "subtitle_en": "Save it and pick up where you left off"
       }
     }
   }

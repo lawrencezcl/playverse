@@ -720,3 +720,108 @@ img.is-gone{display:none}
 .a2hs-banner span{flex:1}
 .a2hs-banner button{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 6px}
 .a2hs-banner button:hover{color:#fff}
+
+/* ============================================================
+   v1.8 P0 — share / embed sheet, player credit bar, chrome-less
+   embed mode. The share sheet is the only growth loop a portal
+   with no traffic can run by itself, so it gets the same visual
+   weight as the play button.
+   ============================================================ */
+.share-overlay[hidden]{display:none!important}
+.share-overlay{
+  position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:20px;
+  background:rgba(5,7,14,.74);backdrop-filter:blur(8px);
+}
+.share-card{
+  position:relative;width:min(560px,100%);max-height:88vh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:26px;box-shadow:var(--shadow);
+}
+.share-close{
+  position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-2);color:var(--text);cursor:pointer;
+  font-size:14px;display:grid;place-items:center;font-family:inherit;
+}
+.share-close:hover{color:#fff;border-color:var(--brand)}
+.share-head{font-family:'Barlow Condensed','Inter',sans-serif;font-size:22px;font-weight:700;
+  letter-spacing:.3px;color:var(--text);padding-right:38px;line-height:1.25}
+.share-link-row{display:flex;gap:8px;margin-top:16px}
+.share-url{
+  flex:1;min-width:0;background:var(--bg-2);border:1px solid var(--line);border-radius:11px;
+  padding:11px 13px;color:var(--brand-2);font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.share-url:focus{border-color:var(--brand);outline:none}
+.share-btn{
+  border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;
+  font-size:12.5px;font-weight:600;padding:10px 14px;border-radius:11px;transition:.2s;
+  font-family:inherit;white-space:nowrap;
+}
+.share-btn:hover{border-color:var(--brand);filter:brightness(1.08)}
+.share-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff}
+.share-nets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.share-nets a,.share-nets button{
+  display:inline-grid;place-items:center;min-width:74px;height:36px;padding:0 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--bg-2);color:var(--muted);
+  font-size:12.5px;font-weight:600;transition:.2s;cursor:pointer;font-family:inherit;
+}
+.share-nets a:hover,.share-nets button:hover{color:var(--text);border-color:var(--brand-2);transform:translateY(-1px)}
+.share-note{margin-top:12px;font-size:11.5px;line-height:1.7;color:#6f7796}
+.embed-row{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.embed-toggle{width:100%}
+.embed-box[hidden]{display:none}
+.embed-box{margin-top:14px}
+.embed-label{font-family:'Barlow Condensed','Inter',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
+.embed-sub{display:block;margin:8px 0 6px;font-size:11.5px;color:var(--muted)}
+.embed-code{
+  width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:12px;
+  color:var(--text);font-size:11.5px;line-height:1.6;resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.embed-code:focus{border-color:var(--brand);outline:none}
+.embed-actions{display:flex;margin-top:8px}
+.embed-actions .share-btn{width:100%}
+
+/* ---- modal action row: the two new buttons, plus the fav button that had no style ---- */
+.btn-fav,.btn-share,.btn-embed{
+  font-family:'Barlow Condensed','Inter',sans-serif;font-size:16px;font-weight:700;letter-spacing:.4px;
+  padding:11px 18px;border-radius:11px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);cursor:pointer;transition:.2s;
+}
+.btn-fav:hover,.btn-share:hover,.btn-embed:hover{border-color:var(--brand);background:var(--surface-2)}
+.btn-fav[hidden],.btn-share[hidden],.btn-embed[hidden]{display:none}
+
+/* ---- player credit bar (also the only chrome embed visitors see) ---- */
+.player-brand{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--bg-2);
+  font-family:'Barlow Condensed','Inter',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.2px;
+  color:var(--brand-2);white-space:nowrap;
+}
+.player-brand:hover{border-color:var(--brand-2)}
+.pt-actions{display:flex;align-items:center;gap:8px}
+
+/* ---- ?embed=1: the document is the player, nothing else ---- */
+.embed-mode .topbar,.embed-mode .site-header,.embed-mode #main-content,
+.embed-mode .site-footer,.embed-mode .a2hs-banner,.embed-mode .offline-bar,
+.embed-mode .drawer-overlay,.embed-mode .modal-overlay{display:none!important}
+.embed-mode body,.embed-mode{overflow:hidden}
+.embed-mode .player-layer{position:fixed;inset:0;z-index:10;height:100vh}
+.embed-mode .player-layer[hidden]{display:none}
+.embed-mode .pt-actions{display:none}
+.embed-mode #playerBack{display:none}
+.embed-mode .ad-slot-player{display:none}
+.embed-mode .player-brand{cursor:pointer}
+
+/* ---- fresh picks rail: same tile, cooler accent so the two shelves read differently ---- */
+#freshPlay .quick-badge{background:linear-gradient(135deg,rgba(0,224,198,.92),rgba(124,92,255,.92))}
+#freshPlay .bolt{color:var(--brand-2)}
+
+@media (max-width:720px){
+  .share-card{padding:20px;border-radius:16px}
+  .share-head{font-size:19px}
+  .share-link-row{flex-wrap:wrap}
+  .share-link-row .share-btn{flex:1}
+  .share-url{flex-basis:100%}
+  .btn-share,.btn-embed{flex:1;min-width:44%;padding:10px 12px;font-size:14px}
+  .player-brand{margin-left:0;font-size:11.5px;padding:5px 9px}
+}

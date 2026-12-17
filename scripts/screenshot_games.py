@@ -89,6 +89,12 @@ async def capture_one(browser, game, sem):
             user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
         )
         page = await ctx.new_page()
+        # A game that throws alert()/confirm() on load blocks its own main thread, and
+        # every CDP call after that waits forever: that is what stalled a whole batch on
+        # 2026-12-17. Dismiss dialogs on arrival and put a ceiling on every action.
+        page.on("dialog", lambda d: asyncio.ensure_future(d.dismiss()))
+        page.set_default_timeout(20000)
+        page.set_default_navigation_timeout(15000)
         best = None
         try:
             resp = await page.goto(url, wait_until="domcontentloaded", timeout=12000)
@@ -134,7 +140,10 @@ async def capture_one(browser, game, sem):
         except Exception as e:
             return (gid, name, None, str(e)[:60], 0)
         finally:
-            await ctx.close()
+            try:
+                await asyncio.wait_for(ctx.close(), 10)
+            except Exception:
+                pass
 
 
 async def main():
@@ -169,9 +178,14 @@ async def main():
             executable_path=CHROME, headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         )
-        tasks = [capture_one(browser, g, sem) for g in targets]
+        # asyncio.wait_for bounds the whole attempt, so one wedged page cannot hold the
+        # batch open: as_completed blocked for 25 minutes on 25 stuck games last run.
+        tasks = [asyncio.wait_for(capture_one(browser, g, sem), 150) for g in targets]
         for i, coro in enumerate(asyncio.as_completed(tasks), 1):
-            r = await coro
+            try:
+                r = await coro
+            except asyncio.TimeoutError:
+                continue
             results.append(r)
             gid, name, fn, score, frames = r
             if fn:

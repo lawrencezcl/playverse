@@ -20,6 +20,9 @@ const ALLOWED = new Set([
   'game_detail_view', 'shot_view', 'play_start', 'play_end', 'redirect_go', 'external_jump',
   'favorite_add', 'favorite_remove', 'recent_play', 'ad_expose', 'ad_click',
   'outbound_click', 'game_report_dead', 'error',
+  // v1.8: the growth loop is the thing being measured — a share is the only referral
+  // source a portal with no traffic can generate by itself.
+  'share_click', 'embed_copy', 'lang_switch',
 ]);
 
 const MAX_BODY = 64 * 1024;      // 64 KB per beacon

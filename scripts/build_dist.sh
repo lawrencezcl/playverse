@@ -9,9 +9,12 @@ cd "$ROOT"
 rm -rf dist
 mkdir -p dist/data dist/data/extra
 
-cp index.html 404.html robots.txt sitemap.xml _headers _redirects dist/
+cp index.html 404.html robots.txt sitemap.xml llms.txt _headers _redirects dist/
 cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
+# zh twins from scripts/seo.py (--lang zh): the Chinese UI is runtime-only on the SPA,
+# but a crawler/answer engine needs real Chinese URLs to cite.
+if [ -d zh ]; then cp -R zh dist/; fi
 cp data/games.js data/ops.json data/ads.json dist/data/
 
 # Webmaster verification files. Search Console, Bing and Baidu all insist the
@@ -89,7 +92,7 @@ v = h.hexdigest()[:8]
 pat_asset = re.compile(r"(assets/(?:app\.js|style\.css))\?v=[^\"']*")
 # 2) data/games.js has no query yet — add one. app.js reuses this same ?v= for
 #    data/extra/chunk-NN.js (fixed names, same 4h TTL problem).
-pat_data = re.compile(r'(src=)"data/games\.js"')
+pat_data = re.compile(r'(src=)"(/?)data/games\.js"')   # leading / kept: /embed/ depth
 
 # the service worker carries the same hash: a new build = a new cache name,
 # which is what evicts the previous shell instead of leaving it to rot.
@@ -103,7 +106,7 @@ for page in ("dist/index.html", "dist/404.html"):
     p = pathlib.Path(page)
     s = p.read_text(encoding="utf-8")
     s, n1 = pat_asset.subn(lambda m: "%s?v=%s" % (m.group(1), v), s)
-    s, n2 = pat_data.subn(lambda m: '%s"data/games.js?v=%s"' % (m.group(1), v), s)
+    s, n2 = pat_data.subn(lambda m: '%s"%sdata/games.js?v=%s"' % (m.group(1), m.group(2), v), s)
     p.write_text(s, encoding="utf-8")
     print("%s: assets x%d, games.js x%d -> v=%s" % (page, n1, n2, v))
 PY

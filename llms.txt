@@ -1,0 +1,86 @@
+# PLAYVERSE
+
+> PLAYVERSE (https://threejsgame.com/) is a free, bilingual (English / 简体中文) arcade and
+> directory of **12,464 open-source browser games** — Three.js, JavaScript, HTML5, WebGL, Phaser
+> and PixiJS projects. **9,688 entries have a public play URL and 7,543 of them run directly
+> inside the site in an iframe: no download, no install, no sign-up, no paywall.** Every entry
+> links back to its original repository and keeps its open-source licence information.
+
+The catalogue is built from public GitHub repositories and open web sources, then de-duplicated,
+classified into 12 genres and screened for whether the game actually embeds in a browser
+(broken links and non-game destinations are marked and excluded from the "play now" shelves).
+
+## Core pages
+
+- [Home / arcade](https://threejsgame.com/): search, genre tiles, "play right now" and "fresh picks" rails
+- [Full game library](https://threejsgame.com/?s=): site-wide search over 12,464 entries
+- [Sitemap](https://threejsgame.com/sitemap.xml): 8,457 indexable URLs (English + Chinese twins)
+
+## Genres (English pages)
+
+Each genre page lists every entry in that genre, with playable ones first.
+
+- [Casual & Arcade](https://threejsgame.com/category/casual) — 2,518 games
+- [Strategy](https://threejsgame.com/category/strategy) — 1,780 games
+- [Action & Adventure](https://threejsgame.com/category/action) — 1,377 games
+- [Puzzle](https://threejsgame.com/category/puzzle) — 1,036 games
+- [RPG](https://threejsgame.com/category/rpg) — 962 games
+- [3D / Three.js](https://threejsgame.com/category/3d) — 745 games
+- [Shooter](https://threejsgame.com/category/shooter) — 741 games
+- [Racing & Sports](https://threejsgame.com/category/racing) — 549 games
+- [Simulation & Management](https://threejsgame.com/category/simulation) — 538 games
+- [Multiplayer](https://threejsgame.com/category/multiplayer) — 326 games
+- [Kids & Learning](https://threejsgame.com/category/education) — 147 games
+- [More](https://threejsgame.com/category/others) — 1,745 games
+
+Chinese versions of the same pages live under `https://threejsgame.com/zh/category/<slug>/`.
+
+## Individual games
+
+Every game has a permanent page at `https://threejsgame.com/games/g-<github-repo-id>` carrying:
+name, author (GitHub owner), description, star and fork counts, engine, genre, last-update date,
+whether it can be played in-site, the source repository link and gameplay screenshots.
+Chinese twins: `https://threejsgame.com/zh/games/g-<id>`.
+
+Examples of the most-starred entries:
+
+- [2048](https://threejsgame.com/games/g-17446152) — the original 2048 by gabrielecirulli
+- [react-tetris](https://threejsgame.com/games/g-76954504) — Tetris in React/Redux
+- [endless-sky](https://threejsgame.com/games/g-32231207) — open-source space trading and combat
+- [shapez.io](https://threejsgame.com/games/g-255365829) — open-source factory-building game
+- [flexboxfroggy](https://threejsgame.com/games/g-46774900) — learn CSS flexbox by playing
+- [gridgarden](https://threejsgame.com/games/g-86634297) — learn CSS grid by playing
+- [sandboxels](https://threejsgame.com/games/g-441067645) — falling-sand simulation, 500+ elements
+- [secret-hitler](https://threejsgame.com/games/g-68475917) — open-source social deduction game
+- [freeciv-web](https://threejsgame.com/games/g-10426059) — open-source Civ in HTML5/WebGL
+- [pokeclicker](https://threejsgame.com/games/g-95085984) — idle/incremental Pokémon game
+
+## Embed a game in your own page
+
+Any in-site-playable game can be embedded. The player keeps the game title, the author credit and
+one link back to the game's page:
+
+```html
+<iframe src="https://threejsgame.com/embed/g-76954504"
+        width="960" height="540" style="border:0;width:100%;max-width:960px"
+        loading="lazy" allow="fullscreen; autoplay; gamepad"
+        referrerpolicy="no-referrer" title="react-tetris"></iframe>
+<p>“react-tetris” by chvin —
+   <a href="https://threejsgame.com/games/g-76954504">play free on PLAYVERSE</a></p>
+```
+
+`/embed/g-<id>` serves only the player and is marked `noindex` — cite and link the
+`/games/g-<id>` page instead. Add the credit line below the frame: it is the condition
+on which the snippet may be reused at all.
+
+## Data and citation notes
+
+- Content is free to browse and free to link; game code and artwork remain the property of their
+  original authors, and every listing names them with a link to the source repository.
+- Counts above are from the current catalogue snapshot (last ingest 2026-12-13) and move as the
+  collector runs; the live numbers are rendered on the home page.
+- The site serves English to crawlers by default and offers the same interface in Chinese
+  (`?lang=zh`, or the 中文 button); genre labels are bilingual.
+- No account, no paywall, no age gate, no tracking cookies. Analytics are anonymous in-site
+  events used to measure which games actually load and play.
+- Broken or infringing listing? Open an issue: https://github.com/lawrencezcl/playverse

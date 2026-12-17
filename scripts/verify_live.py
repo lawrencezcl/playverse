@@ -160,7 +160,7 @@ print("[8] not-found")
 st, h, body = get("/this-path-should-not-exist-9f3a2b")
 nf = body.decode("utf-8", "replace")
 check("unknown path returns 404 (no soft-404)", st == 404, str(st))
-check("unknown path serves branded 404.html", "页面走丢了" in nf, "fallback is not 404.html")
+check("unknown path serves branded 404.html", "This page went missing" in nf, "fallback is not 404.html")
 check("404 page is noindex", "noindex" in nf.lower(), "404 must not be indexed")
 
 # 9. v1.7 contract: tightened CSP, externalised styles, new UI hooks, edge cache
@@ -185,10 +185,101 @@ if detail:
     dt = body.decode("utf-8", "replace")
     lowd = {k.lower(): v for k, v in h.items()}
     check("detail page uses external detail.css (no <style>)", "/assets/detail.css" in dt and "<style" not in dt)
-    check("detail page has v1.7 guide block", 'class="guide"' in dt and "同类推荐" in dt)
+    check("detail page has v1.7 guide block", 'class="guide"' in dt
+          and ("Similar games" in dt or "同类推荐" in dt))
     check("detail page served via edge cache handler", lowd.get("x-pv-edge") in ("HIT", "MISS"), str(lowd.get("x-pv-edge")))
 st, _, body = get("/this-path-should-not-exist-9f3a2b")
 check("404 page uses external 404.css (no <style>)", b"/assets/404.css" in body and b"<style" not in body)
+
+# 10. v1.8 contract: bilingual surfaces, /embed/ framing, GEO files
+print("[10] v1.8")
+CJK = re.compile(r"[\u4e00-\u9fff]")
+by_kind = {"zh_game": None, "zh_cat": None, "en_game": None}
+for u in urls:
+    rel = u.replace(BASE, "") if u.startswith(BASE) else u
+    if "/zh/games/" in rel and not by_kind["zh_game"]:
+        by_kind["zh_game"] = rel
+    elif "/zh/category/" in rel and not by_kind["zh_cat"]:
+        by_kind["zh_cat"] = rel
+    elif "/games/g-" in rel and not by_kind["en_game"]:
+        by_kind["en_game"] = rel
+check("sitemap carries /zh/ twins", bool(by_kind["zh_game"]) and bool(by_kind["zh_cat"]),
+      str(len([u for u in urls if "/zh/" in u])))
+
+# the frameable player document — Cloudflare does NOT apply _headers to Functions,
+# so this route must carry its own relaxed framing policy
+st, h, body = get("/embed/g-76954504")
+lowe = {k.lower(): v for k, v in h.items()}
+cspe = lowe.get("content-security-policy", "")
+check("GET /embed/g-<id> = 200", st == 200, str(st))
+check("embed CSP allows any ancestor", "frame-ancestors *" in cspe, cspe[-90:])
+check("embed response has no X-Frame-Options", "x-frame-options" not in lowe, str(lowe.get("x-frame-options")))
+check("embed is noindex", "noindex" in lowe.get("x-robots-tag", "").lower(), str(lowe.get("x-robots-tag")))
+check("embed serves the SPA shell", b'playerLayer' in body and b"assets/app.js" in body)
+check("embed edge-cache handler answered", lowe.get("x-pv-edge") in ("HIT", "MISS"), str(lowe.get("x-pv-edge")))
+check("embed is cacheable", "max-age=3600" in lowe.get("cache-control", ""), lowe.get("cache-control", ""))
+st, _, _ = get("/embed/g-0abc")
+check("malformed embed id 404s", st == 404, str(st))
+
+# ... and the rest of the site must still refuse to be framed
+st, h, _ = get("/")
+lowh = {k.lower(): v for k, v in h.items()}
+csp0 = lowh.get("content-security-policy", "")
+check("home CSP still frame-ancestors 'self'", "frame-ancestors 'self'" in csp0, csp0[-90:])
+check("home has exactly one frame-ancestors directive", csp0.count("frame-ancestors") == 1, csp0)
+check("home keeps X-Frame-Options SAMEORIGIN",
+      lowh.get("x-frame-options", "").upper() == "SAMEORIGIN", str(lowh.get("x-frame-options")))
+
+if by_kind["zh_game"]:
+    st, h, body = get(by_kind["zh_game"])
+    zt = body.decode("utf-8", "replace")
+    check("zh detail page 200", st == 200, str(st))
+    check("zh page declares zh-CN", 'lang="zh-CN"' in zt, by_kind["zh_game"])
+    check("zh page points back at the English twin", 'hreflang="en"' in zt and 'hreflang="x-default"' in zt)
+if by_kind["zh_cat"]:
+    st, _, body = get(by_kind["zh_cat"])
+    check("zh category page 200", st == 200, str(st))
+if by_kind["en_game"]:
+    st, _, body = get(by_kind["en_game"])
+    et = re.sub(r'(?:href|src|item)="[^"]*"', "", body.decode("utf-8", "replace"))
+    et = re.sub(r"https?://[^\"\ <]+", "", et)
+    leaked = CJK.findall(et)
+    check("English game page has no CJK in copy", not leaked, "".join(leaked[:8]))
+
+# GEO / AI-crawler surface
+st, h, body = get("/llms.txt")
+lt = body.decode("utf-8", "replace")
+check("GET /llms.txt = 200", st == 200, str(st))
+check("llms.txt states the catalogue + play URL pattern", "PLAYVERSE" in lt and "/games/g-" in lt)
+check("llms.txt is bilingual", bool(CJK.search(lt)))
+st, _, body = get("/robots.txt")
+rt = body.decode("utf-8", "replace")
+check("robots disallows /embed/", "Disallow: /embed/" in rt, rt[:80])
+check("robots allows AI crawlers", all(x in rt for x in ("GPTBot", "ClaudeBot", "PerplexityBot")), "")
+st, h, _ = get("/assets/og-cover-zh.png")
+check("Chinese OG card exists", st == 200, str(st))
+st, h, _ = get("/sw.js")
+check("sw.js served no-store", "no-store" in {k.lower(): v for k, v in h.items()}.get("cache-control", ""),
+      str({k.lower(): v for k, v in h.items()}.get("cache-control")))
+
+# bilingual copy in the runtime data files
+st, _, body = get("/data/ops.json")
+try:
+    ops = json.loads(body)
+    slots = ops.get("slots") or []
+    check("ops slots carry English copy", all("title_en" in x for x in slots) if slots else True,
+          str(list(slots[0])[:6] if slots else ""))
+except Exception as e:
+    check("ops json parses", False, str(e))
+st, _, body = get("/data/ads.json")
+try:
+    ads = json.loads(body)
+    fb = [k for k in (ads.get("fallback") or {}) if isinstance(ads["fallback"][k], dict)]
+    check("ad fallbacks carry English copy",
+          all("title_en" in ads["fallback"][k] for k in fb) if fb else True, str(fb))
+except Exception as e:
+    check("ads json parses", False, str(e))
+
 
 print("\n" + "=" * 56)
 print(f"RESULT: {len(PASS)} passed, {len(FAIL)} failed")

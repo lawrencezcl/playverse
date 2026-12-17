@@ -18,7 +18,9 @@
     redirect_go: '进入中转页(站内承接)', external_jump: '中转页点继续前往(跳走)',
     favorite_add: '收藏', favorite_remove: '取消收藏', recent_play: '写入最近游玩',
     ad_expose: '广告位进入视口', ad_click: '广告点击', outbound_click: '外链点击',
-    game_report_dead: '用户标记打不开', error: 'JS错误/iframe超时'
+    game_report_dead: '用户标记打不开', error: 'JS错误/iframe超时',
+    share_click: '点击分享(系统分享或复制链接)', embed_copy: '复制站内嵌入代码',
+    lang_switch: '切换中英文界面'
   };
   // events must never be time-deduped: they represent real user intents / metric denominators
   var NO_DEDUP = { game_click: 1, play_start: 1, redirect_go: 1, external_jump: 1, game_expose: 1 };
@@ -37,6 +39,243 @@
     '多人在线': { icon: '🌐', color: '#c56cff', ci: 9 },
     '儿童教育': { icon: '🎓', color: '#ff9ec4', ci: 10 },
     '其他':     { icon: '🎲', color: '#8b93b5', ci: 11 }
+  };
+
+  // Genre keys ARE the Chinese literals stored in data/games.js — they are data, not
+  // copy. Never rename them: filters, recommendations and 600+ generated SEO pages
+  // match on them. Localization happens at display time through CAT_EN.
+  var CAT_EN = {
+    '动作冒险': 'Action & Adventure', '解谜益智': 'Puzzle', '策略战棋': 'Strategy',
+    '角色扮演': 'RPG', '射击': 'Shooter', '竞速体育': 'Racing & Sports',
+    '休闲街机': 'Casual & Arcade', '模拟经营': 'Simulation', '3D': '3D',
+    '多人在线': 'Multiplayer', '儿童教育': 'Kids & Learning', '其他': 'More'
+  };
+
+  // Every URL the shell loads is root-absolute on purpose: index.html is also served at
+  // /embed/g-<id>, and a relative "data/games.js" would resolve to /embed/data/games.js there.
+
+  // ============ i18n (v1.8): served HTML is English, Chinese is applied at runtime ============
+  var STR = {
+    en: {
+      'nav.explore': 'Explore', 'nav.categories': 'Genres', 'nav.trending': 'Trending', 'nav.about': 'About',
+      'hdr.fav': 'My favorites', 'hdr.hist': 'Recently played', 'hdr.random': 'Surprise me',
+      'hdr.install': 'Install to your home screen — works offline',
+      'topbar.tag': '🎮 Curated open-source web games',
+      'topbar.right': 'Free forever · Open source · Click and play',
+      'hero.title': 'The whole internet’s<br /><em>best browser games</em><br />in one arcade',
+      'hero.sub.pre': 'From GitHub open-source projects to indie makers — ', 'hero.sub.mid': ' free browser games, sorted by genre. Play them right here, read the source whenever you want. Looking for three.js games? This is the shelf.',
+      'hero.search.ph': 'Search a game, a genre, a tech stack…', 'hero.search.btn': 'Search',
+      'stat.games': 'Games indexed', 'stat.cats': 'Genres', 'stat.playable': 'Playable now', 'stat.updated': 'Last updated',
+      'quick.title': 'Play right now', 'quick.desc': 'No download, no sign-up — click and you are in',
+      'quick.all': 'All games →', 'quick.badge': '▶ Click & play',
+      'fresh.badge': '✦ New',
+      'fresh.title': 'Fresh on the shelf', 'fresh.desc': 'Newly indexed and playable right now',
+      'fresh.all': 'Browse everything →',
+      'cats.title': 'Browse by genre', 'cats.desc': 'Pick the mood you are in',
+      'cat.count': '{n} games',
+      'trend.title': 'Trending picks', 'trend.desc': 'The community’s most-starred work', 'trend.all': 'See all →',
+      'playable.tag': ' · playable here',
+      'explore.title': 'The whole library', 'explore.desc': 'games, take your time',
+      'filter.all': 'All', 'filter.engineAll': 'All engines', 'filter.playable': 'Playable only',
+      'filter.playableTip': 'Show only games you can play in the browser',
+      'filter.engineAria': 'Filter by engine', 'filter.sortAria': 'Sort order',
+      'sort.stars': '★ Most popular', 'sort.updated': 'Recently updated', 'sort.name': 'Name A–Z', 'sort.random': 'Shuffle',
+      'inline.ph': 'Search within these results…', 'loadmore': 'Load more games',
+      'active.filter': 'Filtered: ',
+      'about.title': 'About PLAYVERSE',
+      'about.p1': 'PLAYVERSE is a <strong>free, open-source</strong> arcade of browser games. We collect JavaScript / HTML5 games that are already published and actually playable, sort them into genres, and put them behind one front door.',
+      'about.p2': 'Every entry keeps its original source and open-source licence. “Play” opens the game in-site; if the author’s site refuses embedding we hand you off through an interstitial. “View source” goes straight to the GitHub repo — backing the original author is how open source is supposed to work. A small amount of on-page advertising funds the site.',
+      'about.b1': '⚖️ Open-source licences respected', 'about.b2': '🔓 Free forever',
+      'about.b3': '🌐 Click and play', 'about.b4': '❤️ Favouriting works offline',
+      'about.cardTop': 'Data comes from', 'about.cardP': 'Every entry starts from public search and GitHub open-source repositories, then gets de-duplicated, classified and curated.',
+      'footer.p': 'A curated shelf of the internet’s best open-source JS games · directory only, every game belongs to its author',
+      'footer.meta': 'Built for players & makers. 🧡', 'footer.privacy': 'Privacy policy',
+      'seo.index': 'Three.js games index', 'seo.aria': 'Game index',
+      'modal.aria': 'Game details', 'modal.close': 'Close', 'modal.play': 'Start game',
+      'modal.fav': 'Save', 'modal.faved': 'Saved', 'modal.favTip': 'Save this game',
+      'modal.code': '‹/› View source', 'modal.zoom': '⤢ Full screenshot',
+      'modal.descEmpty': 'The author has not written a description yet — open the source and see what it does.',
+      'modal.star': '★ Stars', 'modal.fork': '🍴 Forks', 'modal.author': '👤 Author', 'modal.updated': '🗓 Updated',
+      'modal.noteEmbed': 'Plays right here. If loading ever fails you can open it in a new tab.',
+      'modal.noteNoEmbed': 'That site refuses embedding, so we route you through an interstitial to the author’s page.',
+      'modal.noteNoUrl': 'No public play URL for this one — open the GitHub repo and run it from the README.',
+      'modal.related': 'Similar games · same genre',
+      'card.playable': '▶ Playable', 'card.zoom': 'View full screenshot', 'card.fav': 'Save', 'card.unfav': 'Remove from favorites',
+      'empty.title': 'No games match', 'empty.desc': 'Try another keyword or loosen the filters.',
+      'empty.data': 'Catalogue not ready', 'empty.dataDesc': 'Run the data scripts to generate data/games.js.',
+      'shot.play': '▶ Play', 'shot.close': 'Close screenshot', 'shot.prev': 'Previous', 'shot.next': 'Next',
+      'shot.hint': 'Double-tap to zoom · pinch · drag to look around · ← → to page',
+      'shot.alt': ' gameplay screenshot',
+      'player.back': '← Back to library', 'player.backTip': 'Go back', 'player.loading': '🎮 Loading the game…',
+      'player.favTip': 'Save', 'player.newtab': '↗ New tab', 'player.newtabTip': 'Open in a new tab',
+      'player.help': 'Won’t load?', 'player.helpTip': 'Switch to the interstitial page instead',
+      'player.dead': 'Report broken', 'player.deadTip': 'Tell us this game no longer works', 'player.close': 'Close',
+      'handoff.kicker': 'Leaving for the author’s site',
+      'handoff.desc': 'This game is made by {owner}. We cannot embed it here, so you can either continue to the author’s site or pick something playable in-site instead.',
+      'handoff.descUnknown': 'This game is made by an open-source author. We cannot embed it here, so you can either continue to the author’s site or pick something playable in-site instead.',
+      'handoff.go': 'Continue to the game →', 'handoff.back': 'Stay, pick another',
+      'handoff.note': 'All rights belong to the original authors; PLAYVERSE only points at them.',
+      'handoff.relTitle': 'Play these right here first 👇',
+      'drawer.aria': 'My games', 'drawer.fav': '❤️ My favorites', 'drawer.hist': '🕑 Recently played', 'drawer.close': 'Close',
+      'drawer.emptyFav': 'Nothing saved yet — go find something worth a ❤️',
+      'drawer.emptyHist': 'No plays yet — go start a round',
+      'drawer.go': 'Explore games →', 'drawer.footHist': 'Showing the last {n}', 'drawer.footFav': '{n} saved',
+      'hist.label': 'Recent searches', 'hist.clear': 'Clear',
+      'sync.export': 'Export sync code', 'sync.import': 'Import sync code',
+      'sync.ph': 'Tap “Export sync code” to generate one, or paste a code from another device here and tap “Import & merge”',
+      'sync.apply': 'Import & merge', 'sync.collapse': 'Collapse',
+      'sync.tipDefault': 'A sync code contains your favorites and recent plays. It is generated and parsed on this device only — it never touches a server. Paste the same code on another device to merge them.',
+      'sync.tipExported': 'Sync code ready ({fav} favorites · {hist} recent plays). Copy it, then tap “Import sync code” on your other device and paste. Nothing is uploaded.',
+      'sync.tipImport': 'Paste the code from your other device below, then tap “Import & merge”. It is parsed on this device only — nothing is uploaded.',
+      'toast.favFull': 'Favorites are full (200) — clear a few before saving more',
+      'toast.faved': '❤️ Saved', 'toast.unfaved': 'Removed from favorites',
+      'toast.noUrl': 'This one has no public play URL yet',
+      'toast.offline': 'You are offline: the catalogue still works, games need a connection',
+      'toast.offlineEnter': 'Offline — the catalogue is still browsable, games need a connection',
+      'toast.synced': 'Sync code generated — copy it to your other device',
+      'toast.mergedNew': 'Merged: {added} new favorites ({total} total)',
+      'toast.mergedNone': 'Merged: nothing new to add ({total} total)',
+      'toast.syncBad': 'That sync code is not valid — check you copied it completely',
+      'toast.installed': 'Installed — see you on the home screen 🎮',
+      'toast.dead': 'Thanks — we will pull broken listings',
+      'toast.random': '🎲 Surprise: ', 'toast.noCover': 'No screenshot for this game yet',
+      'ad.label': 'Sponsored', 'ad.favTitle': 'Found one you like?', 'ad.favSub': 'Save it and pick up where you left off',
+      'ops.fallback': 'Curated',
+      'offline.bar': '📡 You are offline: the catalogue and screenshots you already saw still load, games need a connection',
+      'a2hs.text': '📲 Add PLAYVERSE to your home screen: tap “Share” in Safari → “Add to Home Screen”. Next time it opens instantly and the catalogue works offline.',
+      'a2hs.close': 'Dismiss install hint',
+      'share.btn': '↗ Share', 'share.tip': 'Copy a link to this game', 'share.copied': 'Link copied — paste it anywhere',
+      'share.failed': 'Could not copy the link', 'share.title': 'Play {name} free in your browser on PLAYVERSE',
+      'embed.btn': '⟨⟩ Embed on your site', 'embed.tip': 'Get the iframe snippet',
+      'share.head': 'Share “{name}”', 'share.copy': '⧉ Copy link', 'share.native': '⤴ System share…',
+      'share.note': 'The link goes to this game’s own page, where the author is credited — sharing it is how a small arcade like this gets found.',
+      'embed.head': 'Put this game on your own page', 'embed.label': 'Paste this into your HTML',
+      'embed.copy': '⧉ Copy embed code',
+      'embed.note': 'The player keeps the game name, the author credit and one link back to PLAYVERSE — please leave all three in.',
+      'embed.hide': 'Show the embed code', 'embed.nf': 'This game is no longer on the PLAYVERSE shelf.',
+      'lang.tip': 'Language',
+      'legal.title': 'Privacy policy',
+      'legal.intro': 'PLAYVERSE is a free, open-source directory of browser games. We take your privacy seriously, so this page says exactly what the site collects and what it never touches.',
+      'legal.h1': '1. Local storage',
+      'legal.p1': 'Your favorites, recent plays, search history and interface settings are kept in your browser (localStorage) and are never uploaded to our servers. Clearing your browser data removes them instantly. There is no account system, so we do not collect names, e-mail addresses or other personal identifiers. A “sync code” is your favorites and recent plays encoded on this device; importing parses it locally too, so it never leaves the device or passes through a server.',
+      'legal.h2': '2. Usage statistics',
+      'legal.p2': 'To improve the site we record anonymous interaction events — game clicks, play sessions, search keywords and language switches. Each event carries a random anonymous id used only to measure how well in-site play works and which games people enjoy. No cross-site tracking cookies are set. If a third-party analytics tool (GA4, Umami…) is ever enabled, this policy is updated first.',
+      'legal.h3': '3. Advertising',
+      'legal.p3': 'Advertising may appear on the site to fund its operation, and every placement is labelled. Today the slots show our own recommendations and load no third-party ad scripts. If an ad network is connected, its name, its use of cookies and the opt-out links it provides will be described here before a single ad is served.',
+      'legal.h4': '4. External links and embedded content',
+      'legal.p4': '“Start game” may load the author’s site inside an iframe here, or route you through an interstitial to a third-party page. Those sites have their own privacy policies, which we neither control nor accept responsibility for. The games and their artwork belong to their authors.',
+      'legal.h5': '5. Children',
+      'legal.p5': 'The site is aimed at a general audience. Children should browse it with a guardian’s guidance and keep playing time reasonable.',
+      'legal.h6': '6. Contact',
+      'legal.p6': 'Questions about this policy? Open an issue on GitHub: <a href="https://github.com/lawrencezcl/playverse" target="_blank" rel="noopener">lawrencezcl/playverse</a>.',
+      'legal.updated': 'Last updated: 2026-12-16'
+    },
+    zh: {
+      'nav.explore': '探索游戏', 'nav.categories': '分类', 'nav.trending': '热门榜', 'nav.about': '关于',
+      'hdr.fav': '我的收藏', 'hdr.hist': '最近游玩', 'hdr.random': '手气不错',
+      'hdr.install': '安装到主屏，离线也能打开',
+      'topbar.tag': '🎮 全网开源小游戏精选', 'topbar.right': '完全免费 · 开源收集 · 即点即玩',
+      'hero.title': '把整个互联网<br /><em>好玩的 JS 小游戏</em><br />装进一个网站',
+      'hero.sub.pre': '从 GitHub 开源项目到独立开发者作品，精选 ', 'hero.sub.mid': ' 款免费浏览器小游戏。按类型整理，点开就能在站内玩，源码随便看。',
+      'hero.search.ph': '搜索游戏名、类型、技术栈…', 'hero.search.btn': '搜索',
+      'stat.games': '收录游戏', 'stat.cats': '游戏分类', 'stat.playable': '可直接玩', 'stat.updated': '最近更新',
+      'quick.title': '现在就能玩', 'quick.desc': '不用下载、不用注册，点开直接开一局',
+      'quick.all': '全部游戏 →', 'quick.badge': '▶ 即点即玩',
+      'fresh.badge': '✦ 新上架',
+      'fresh.title': '新鲜上架', 'fresh.desc': '刚收录、现在就能玩',
+      'fresh.all': '逛全部游戏 →',
+      'cats.title': '按类型探索', 'cats.desc': '挑一个你今天的心情', 'cat.count': '{n} 款游戏',
+      'trend.title': '热门精选', 'trend.desc': '社区星标最高的作品', 'trend.all': '查看全部 →',
+      'playable.tag': ' · 站内可玩',
+      'explore.title': '全部游戏库', 'explore.desc': ' 款游戏，慢慢挑',
+      'filter.all': '全部', 'filter.engineAll': '全部引擎', 'filter.playable': '仅可玩',
+      'filter.playableTip': '只显示可直接在线玩的游戏',
+      'filter.engineAria': '按技术筛选', 'filter.sortAria': '排序方式',
+      'sort.stars': '★ 最热门', 'sort.updated': '最近更新', 'sort.name': '名称 A–Z', 'sort.random': '随机打乱',
+      'inline.ph': '在当前结果中搜索…', 'loadmore': '加载更多游戏', 'active.filter': '筛选：',
+      'about.title': '关于 PLAYVERSE',
+      'about.p1': '这是一个<strong>免费、开源</strong>的浏览器小游戏聚合站。我们从公开网络与 GitHub 上收集已经发布、可玩、有趣的 JavaScript / HTML5 游戏项目，按类型整理成一个统一入口，精选后可在站内直接试玩。',
+      'about.p2': '每款游戏都保留原始出处与开源许可信息。点「开始游戏」优先在站内试玩，若作者站禁止嵌入则进入中转页前往；点「查看源码」直达 GitHub 仓库——支持原作者，才是开源生态的正确打开方式。少量展示广告用于支持站点运营。',
+      'about.b1': '⚖️ 尊重开源许可', 'about.b2': '🔓 完全免费', 'about.b3': '🌐 即点即玩', 'about.b4': '❤️ 收藏回访',
+      'about.cardTop': '数据来自', 'about.cardP': '全部条目源于公开搜索与 GitHub 开源仓库，经去重、分类与整理生成。',
+      'footer.p': '收录全网好玩的开源 JS 小游戏 · 数据仅供导航展示，游戏版权归各自作者所有',
+      'footer.meta': 'Built for players & makers. 🧡', 'footer.privacy': '隐私政策',
+      'seo.index': 'Three.js 小游戏索引', 'seo.aria': '游戏索引',
+      'modal.aria': '游戏详情', 'modal.close': '关闭', 'modal.play': '开始游戏',
+      'modal.fav': '收藏', 'modal.faved': '已收藏', 'modal.favTip': '收藏这款游戏', 'modal.code': '‹/› 查看源码',
+      'modal.zoom': '⤢ 看大图',
+      'modal.descEmpty': '这位作者还没有写简介，点开源码看看它在做什么吧。',
+      'modal.star': '★ 星标', 'modal.fork': '🍴 Fork', 'modal.author': '👤 作者', 'modal.updated': '🗓 更新',
+      'modal.noteEmbed': '可直接在站内试玩；若加载失败会提供「新标签打开」。',
+      'modal.noteNoEmbed': '该站不支持站内嵌入，将进入中转页后前往作者网站。',
+      'modal.noteNoUrl': '该作品未提供公开在线地址，前往 GitHub 仓库可按 README 本地运行。',
+      'modal.related': '相似游戏 · 同分类',
+      'card.playable': '▶ 可玩', 'card.zoom': '看大图', 'card.fav': '收藏', 'card.unfav': '取消收藏',
+      'empty.title': '没有找到匹配的游戏', 'empty.desc': '换个关键词或筛选条件试试看～',
+      'empty.data': '数据尚未就绪', 'empty.dataDesc': '请先运行数据脚本生成 data/games.js',
+      'shot.play': '▶ 开一局', 'shot.close': '关闭大图', 'shot.prev': '上一张', 'shot.next': '下一张',
+      'shot.hint': '双击放大 · 双指缩放 · 拖动看细节 · ← → 换一张', 'shot.alt': ' 游戏画面',
+      'player.back': '← 返回游戏库', 'player.backTip': '返回', 'player.loading': '🎮 正在加载游戏…',
+      'player.favTip': '收藏', 'player.newtab': '↗ 新标签', 'player.newtabTip': '在新标签打开',
+      'player.help': '打不开？', 'player.helpTip': '改用中转页继续', 'player.dead': '反馈失效',
+      'player.deadTip': '反馈游戏已失效', 'player.close': '关闭',
+      'handoff.kicker': '即将前往作者网站',
+      'handoff.desc': '这款游戏来自 {owner}，本站无法直接嵌入。你可以继续前往作者网站游玩，或换一款在站内直接玩。',
+      'handoff.descUnknown': '这款游戏来自开源作者，本站无法直接嵌入。你可以继续前往作者网站游玩，或换一款在站内直接玩。',
+      'handoff.go': '继续前往游戏 →', 'handoff.back': '返回，换一款',
+      'handoff.note': '游戏版权归原作者所有，本站仅提供导航服务',
+      'handoff.relTitle': '先在站内玩这些 👇',
+      'drawer.aria': '我的游戏', 'drawer.fav': '❤️ 我的收藏', 'drawer.hist': '🕑 最近游玩', 'drawer.close': '关闭',
+      'drawer.emptyFav': '还没有收藏，去逛逛点个 ❤️ 吧', 'drawer.emptyHist': '还没有游玩记录，去玩一局吧',
+      'drawer.go': '去探索游戏 →', 'drawer.footHist': '仅显示最近 {n} 款', 'drawer.footFav': '已收藏 {n} 款',
+      'hist.label': '最近搜索', 'hist.clear': '清空',
+      'sync.export': '导出同步码', 'sync.import': '导入同步码',
+      'sync.ph': '点「导出同步码」生成，或把另一台设备的同步码粘贴到这里再点「导入并合并」',
+      'sync.apply': '导入并合并', 'sync.collapse': '收起',
+      'sync.tipDefault': '同步码包含你的收藏与最近游玩记录，只在本机生成与解析，不会上传服务器。在另一台设备粘贴同一串同步码即可合并。',
+      'sync.tipExported': '已生成同步码（{fav} 款收藏 · {hist} 条最近游玩）。复制这串码，在另一台设备点「导入同步码」粘贴即可合并；同步码只在本机生成，不会上传。',
+      'sync.tipImport': '把另一台设备的同步码粘贴到下面，再点「导入并合并」。同步码只在本机解析，不会上传。',
+      'toast.favFull': '收藏夹已满（200 款），先清理一些再收藏吧',
+      'toast.faved': '❤️ 已收藏', 'toast.unfaved': '已取消收藏', 'toast.noUrl': '这款游戏暂无在线地址',
+      'toast.offline': '现在没有网络：目录能看，游戏本体要联网才能开',
+      'toast.offlineEnter': '已离线：目录还能看，游戏需要联网',
+      'toast.synced': '同步码已生成，复制去另一台设备导入',
+      'toast.mergedNew': '已合并：新增 {added} 款收藏（共 {total} 款）',
+      'toast.mergedNone': '已合并：没有新增收藏（共 {total} 款）',
+      'toast.syncBad': '同步码无效，请检查是否完整复制',
+      'toast.installed': '已安装，主屏见 🎮', 'toast.dead': '已收到反馈，我们会尽快下架失效游戏',
+      'toast.random': '🎲 手气不错：', 'toast.noCover': '这款游戏还没有截图',
+      'ad.label': '推广', 'ad.favTitle': '喜欢这款游戏？', 'ad.favSub': '收藏它，下次接着玩',
+      'ops.fallback': '精选',
+      'offline.bar': '📡 当前离线：目录和已看过的封面还能看，游戏本体需要联网才能打开',
+      'a2hs.text': '📲 把 PLAYVERSE 加到主屏：点 Safari 底部「分享」→「添加到主屏幕」，下次点开即玩、离线也能翻目录。',
+      'a2hs.close': '关闭安装提示',
+      'share.btn': '↗ 分享', 'share.tip': '复制这款游戏链接', 'share.copied': '链接已复制，可直接粘贴',
+      'share.failed': '复制失败', 'share.title': '在 PLAYVERSE 免费试玩《{name}》',
+      'embed.btn': '⟨⟩ 在站点内嵌', 'embed.tip': '获取 iframe 嵌入代码',
+      'share.head': '分享《{name}》', 'share.copy': '⧉ 复制链接', 'share.native': '⤴ 系统分享…',
+      'share.note': '链接指向这款游戏的独立页面，页面上有完整作者署名——分享它，就是这个小站被更多人找到的方式。',
+      'embed.head': '把这款游戏放到你自己的页面', 'embed.label': '把这段贴进你的 HTML',
+      'embed.copy': '⧉ 复制嵌入代码',
+      'embed.note': '播放器会保留游戏名、作者署名和一条回链 PLAYVERSE，请三条都留下。',
+      'embed.hide': '显示嵌入代码', 'embed.nf': '这款游戏已不在 PLAYVERSE 目录中。',
+      'lang.tip': '语言',
+      'legal.title': '隐私政策',
+      'legal.intro': 'PLAYVERSE 是一个免费的开源小游戏导航站。我们重视你的隐私，本政策说明本站如何收集与使用信息。',
+      'legal.h1': '1. 本地存储',
+      'legal.p1': '你的收藏、最近游玩记录、搜索历史与界面设置保存在浏览器本地（localStorage），不会上传到本站服务器。你可以随时清除浏览器数据删除这些信息。本站不设账号系统，不收集姓名、邮箱等个人身份信息；「收藏同步码」仅在本机由收藏与最近游玩记录编码生成，导入时也只在本机解析，不会上传或经过任何服务器。',
+      'legal.h2': '2. 使用统计',
+      'legal.p2': '为优化站点，我们记录匿名交互事件（如游戏点击、试玩开始、搜索词、语言切换），这些事件带随机匿名标识，仅用于统计站内承接率与热点内容，不写入跨站跟踪 Cookie。未来若启用第三方分析（如 GA4 / Umami），将遵循其隐私政策，并先在此更新说明。',
+      'legal.h3': '3. 广告',
+      'legal.p3': '本站可能展示广告以支持运营，每个广告位都会明确标注。当前广告位使用自家推荐占位，不加载第三方广告脚本。若接入广告平台，我们会在放出第一条广告之前，在此说明其名称、Cookie 使用情况与退出方式。',
+      'legal.h4': '4. 外部链接与嵌入内容',
+      'legal.p4': '点「开始游戏」可能在站内 iframe 中加载作者网站，或经中转页前往第三方网站。这些网站的隐私政策由其各自所有，本站不对其内容负责。游戏及其素材版权归原作者所有。',
+      'legal.h5': '5. 未成年人',
+      'legal.p5': '本站面向一般受众，建议未成年人在监护人指导下使用，注意合理安排游戏时间。',
+      'legal.h6': '6. 联系我们',
+      'legal.p6': '如对本政策有疑问，可通过 GitHub 仓库 <a href="https://github.com/lawrencezcl/playverse" target="_blank" rel="noopener">lawrencezcl/playverse</a> 提出 issue。',
+      'legal.updated': '更新日期：2026-12-16'
+    }
   };
 
   // ============ Storage (R-02 / R-06): namespace pv_favs / pv_recent, memory fallback ============
@@ -69,6 +308,73 @@
       }
     };
   })();
+
+  var I18N = (function () {
+    var saved = null;
+    try { saved = Storage.get('pv_lang', null); } catch (e) {}
+    // /?lang=zh|en wins over everything: the Chinese SEO pages under /zh/ link into the
+    // app with it, so a crawler-friendly Chinese entry point still lands on a Chinese UI.
+    var param = null;
+    try { param = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var guess = (navigator.language || '').toLowerCase();
+    var lang = (param === 'zh' || param === 'en') ? param
+      : ((saved === 'zh' || saved === 'en') ? saved : (guess.indexOf('zh') === 0 ? 'zh' : 'en'));
+    function t(key, vars) {
+      var s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+      if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] == null ? '' : vars[k]; });
+      return s;
+    }
+    function applyStatic() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      var i, nodes;
+      nodes = document.querySelectorAll('[data-i18n]');
+      for (i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+      nodes = document.querySelectorAll('[data-i18n-html]');
+      for (i = 0; i < nodes.length; i++) nodes[i].innerHTML = t(nodes[i].getAttribute('data-i18n-html'));
+      nodes = document.querySelectorAll('[data-i18n-ph]');
+      for (i = 0; i < nodes.length; i++) nodes[i].setAttribute('placeholder', t(nodes[i].getAttribute('data-i18n-ph')));
+      nodes = document.querySelectorAll('[data-i18n-title]');
+      for (i = 0; i < nodes.length; i++) {
+        nodes[i].setAttribute('title', t(nodes[i].getAttribute('data-i18n-title')));
+        nodes[i].setAttribute('aria-label', t(nodes[i].getAttribute('data-i18n-title')));
+      }
+      // dialogs and <select>s want the accessible name without a hover tooltip
+      nodes = document.querySelectorAll('[data-i18n-aria]');
+      for (i = 0; i < nodes.length; i++) nodes[i].setAttribute('aria-label', t(nodes[i].getAttribute('data-i18n-aria')));
+      var sel = document.getElementById('langBtn');
+      if (sel) sel.textContent = lang === 'zh' ? 'EN' : '中文';
+    }
+    return {
+      get: function () { return lang; },
+      t: t,
+      applyStatic: applyStatic,
+      isZh: function () { return lang === 'zh'; },
+      // Data files carry one string per copy slot (ops.json titles, ads.json fallbacks).
+      // Prefer the field for the active language, fall back to the other one.
+      pick: function (en, zh) { return lang === 'zh' ? (zh || en || '') : (en || zh || ''); },
+      label: function (cat) { return lang === 'zh' ? cat : (CAT_EN[cat] || cat); },
+      set: function (next) {
+        if (next !== 'zh' && next !== 'en') return lang;
+        lang = next;
+        try { Storage.set('pv_lang', lang); } catch (e) {}
+        return lang;
+      },
+      remember: function () { try { Storage.set('pv_lang', lang); } catch (e) {} },
+      toggle: function () { return I18N.set(lang === 'zh' ? 'en' : 'zh'); }
+    };
+  })();
+  function t(k, v) { return I18N.t(k, v); }
+  function catLabel(c) { return I18N.label(c); }
+
+  // Genre keys are Chinese in the data, so an English visitor typing "racing" would
+  // otherwise match nothing. Search reads this instead of the raw category.
+  function catWords(g) { return g.category + ' ' + (CAT_EN[g.category] || '') + ' ' + (CAT_EN[g.category] || '').toLowerCase(); }
+
+  // "原生 JS" is the only Chinese value in the engine taxonomy. The option VALUE stays the
+  // data string (filtering compares g.engine directly); only what the visitor reads changes.
+  var ENGINE_EN = { '原生 JS': 'Vanilla JS' };
+  function engLabel(e) { return (!I18N.isZh() && ENGINE_EN[e]) ? ENGINE_EN[e] : (e || ''); }
 
   // ============ Tracker (R-06): 16 events, queue, flush @10 / 30s / pagehide ============
   var Tracker = (function () {
@@ -272,7 +578,7 @@
       ? 'loading="eager" fetchpriority="high" decoding="async"'
       : 'loading="lazy" decoding="async"';
     if (hasCover(g)) {
-      return '<img src="assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" ' + load +
+      return '<img src="/assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" ' + load +
         ' width="480" height="270" data-cover="1" />' +
         '<div class="cov-fallback cov-designed ' + fallbackClass(g) + ' is-hidden">' + designedFace(g) + '</div>';
     }
@@ -300,7 +606,8 @@
       if (state.engine !== '全部' && g.engine !== state.engine) return false;
       if (state.playableOnly && !g.playUrl) return false;
       if (q) {
-        var blob = (g.name + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + g.category + ' ' + g.engine + ' ' + (g.topics || []).join(' ')).toLowerCase();
+        var blob = (g.name + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + catWords(g) + ' ' +
+          g.engine + ' ' + (g.topics || []).join(' ')).toLowerCase();
         if (blob.indexOf(q) === -1) return false;
       }
       return true;
@@ -314,32 +621,32 @@
 
   function favHeart(g) {
     var on = FavHist.hasFav(g.id);
-    return '<button class="card-fav' + (on ? ' on' : '') + '" data-fav="' + g.id + '" title="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '❤️' : '🤍') + '</button>';
+    return '<button class="card-fav' + (on ? ' on' : '') + '" data-fav="' + g.id + '" title="' + t(on ? 'card.unfav' : 'card.fav') + '">' + (on ? '❤️' : '🤍') + '</button>';
   }
 
   function cardHTML(g) {
-    var badge = g.playUrl ? '<span class="play-badge">▶ 可玩</span>' : '';
+    var badge = g.playUrl ? '<span class="play-badge">' + t('card.playable') + '</span>' : '';
     // NOTE: the old card printed `curated_desc`, which is template-assembled from
     // GitHub topics ("《X》是一款围绕「a、b、c」主题...") -- credible in bulk, but on a
     // shop card it reads like machine output and eats a third of the artwork.
     // Cards now carry name + taxonomy only; the long copy lives in the modal.
-    var eng = g.engine ? '<span class="card-eng">' + escapeAttr(g.engine) + '</span>' : '';
+    var eng = g.engine ? '<span class="card-eng">' + escapeAttr(engLabel(g.engine)) + '</span>' : '';
     // ⤢ opens the full-frame screenshot. Covers are 16:9 real gameplay captures
     // that the card crops to 1.5:1, so most of the frame is invisible in the grid.
-    var zoom = hasCover(g) ? '<button class="card-zoom" data-zoom="' + g.id + '" title="看大图" aria-label="看大图">⤢</button>' : '';
+    var zoom = hasCover(g) ? '<button class="card-zoom" data-zoom="' + g.id + '" title="' + t('card.zoom') + '" aria-label="' + t('card.zoom') + '">⤢</button>' : '';
     return '<article class="game-card" data-id="' + g.id + '">' +
       '<div class="card-cover">' + imgTag(g) +
       '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + zoom + '</div>' +
       '<div class="card-body">' +
       '<div class="card-title">' + escapeAttr(g.name) + '</div>' +
-      '<div class="card-foot"><span class="card-cat">' + escapeAttr(g.category) + '</span>' + eng + '</div>' +
+      '<div class="card-foot"><span class="card-cat">' + escapeAttr(catLabel(g.category)) + '</span>' + eng + '</div>' +
       '</div></article>';
   }
 
   function renderGrid() {
     var list = filtered(), grid = el('gameGrid'), slice = list.slice(0, state.shown);
     if (!slice.length) {
-      grid.innerHTML = '<div class="empty"><h3>没有找到匹配的游戏</h3><p>换个关键词或筛选条件试试看～</p></div>';
+      grid.innerHTML = '<div class="empty"><h3>' + escapeAttr(t('empty.title')) + '</h3><p>' + escapeAttr(t('empty.desc')) + '</p></div>';
     } else {
       var html = slice.map(cardHTML);
       // R-03: insert feed ad slot after 6th card
@@ -352,10 +659,10 @@
     var unfiltered = state.cat === '全部' && state.engine === '全部' && !state.query.trim() && !state.playableOnly;
     el('resultCount').textContent = (unfiltered ? (window.__TOTAL__ || list.length) : list.length).toLocaleString();
     var lbl = [];
-    if (state.cat !== '全部') lbl.push(state.cat);
-    if (state.engine !== '全部') lbl.push(state.engine);
-    if (state.playableOnly) lbl.push('仅可玩');
-    el('activeFilterLabel').textContent = lbl.length ? '筛选：' + lbl.join(' · ') : '';
+    if (state.cat !== '全部') lbl.push(catLabel(state.cat));
+    if (state.engine !== '全部') lbl.push(engLabel(state.engine));
+    if (state.playableOnly) lbl.push(t('filter.playable'));
+    el('activeFilterLabel').textContent = lbl.length ? t('active.filter') + lbl.join(' · ') : '';
     el('loadMore').style.display = state.shown < list.length ? 'inline-block' : 'none';
     grid.querySelectorAll('.game-card').forEach(function (c) {
       c.addEventListener('click', function (e) {
@@ -373,9 +680,9 @@
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         var added = FavHist.toggleFav(+b.dataset.fav);
-        if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
+        if (added === 'full') { toast(t('toast.favFull')); return; }
         b.classList.toggle('on', added); b.textContent = added ? '❤️' : '🤍';
-        toast(added ? '❤️ 已收藏' : '已取消收藏');
+        toast(added ? t('toast.faved') : t('toast.unfaved'));
         updateFavCount();
       });
     });
@@ -412,13 +719,14 @@
     var cfg = null;
     var observed = new WeakSet();
     function load(cb) {
-      fetch('data/ads.json').then(function (r) { return r.json(); }).then(function (j) { cfg = j; cb && cb(); }).catch(function () { cfg = null; cb && cb(); });
+      fetch('/data/ads.json').then(function (r) { return r.json(); }).then(function (j) { cfg = j; cb && cb(); }).catch(function () { cfg = null; cb && cb(); });
     }
     function fallbackHTML(slot) {
       var f = (cfg && cfg.slots && cfg.slots[slot] && cfg.slots[slot].fallback) || {};
       return '<a class="ad-fallback" href="' + (f.link || '#explore') + '">' +
-        '<span class="ad-label">推广</span><b>' + escapeAttr(f.title || '发现好游戏') + '</b>' +
-        '<span>' + escapeAttr(f.subtitle || '点开看看') + '</span></a>';
+        '<span class="ad-label">' + escapeAttr(t('ad.label')) + '</span><b>' +
+        escapeAttr(I18N.pick(f.title_en, f.title) || t('ad.favTitle')) + '</b>' +
+        '<span>' + escapeAttr(I18N.pick(f.subtitle_en, f.subtitle) || t('ad.favSub')) + '</span></a>';
     }
     function fill(node) {
       if (!node || node.dataset.filled) return;
@@ -451,7 +759,15 @@
     }
     function renderAll() { document.querySelectorAll('.ad-slot').forEach(fill); }
     function renderFeed() { document.querySelectorAll('.ad-slot-feed').forEach(fill); }
-    return { load: load, renderAll: renderAll, renderFeed: renderFeed };
+    // Slots are filled once and left alone: a real AdSense <ins> must not be torn out and
+    // re-pushed on every redraw. Fallback cards are our own copy though, so a language
+    // switch has to invalidate exactly those.
+    function refresh() {
+      if (cfg && cfg.enabled && cfg.publisherId) { renderAll(); return; }
+      document.querySelectorAll('.ad-slot').forEach(function (n) { n.dataset.filled = ''; });
+      renderAll();
+    }
+    return { load: load, renderAll: renderAll, renderFeed: renderFeed, refresh: refresh };
   })();
 
   // ============ Ops (R-09): editorial slots from ops.json ============
@@ -460,16 +776,16 @@
       var ids = (slot.ids || []).slice(0, 8);
       var cards = ids.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
       if (!cards.length) return '';
-      return '<div class="ops-block"><div class="ops-head"><h3>' + escapeAttr(slot.title || '精选') + '</h3>' +
-        (slot.note ? '<span>' + escapeAttr(slot.note) + '</span>' : '') + '</div>' +
+      return '<div class="ops-block"><div class="ops-head"><h3>' + escapeAttr(I18N.pick(slot.title_en, slot.title) || t('ops.fallback')) + '</h3>' +
+        (I18N.pick(slot.note_en, slot.note) ? '<span>' + escapeAttr(I18N.pick(slot.note_en, slot.note)) + '</span>' : '') + '</div>' +
         '<div class="ops-row">' + cards.map(function (g) {
           return '<div class="ops-item" data-id="' + g.id + '">' + imgTag(g) +
             '<div class="ops-name">' + escapeAttr(g.name) + '</div>' +
-            '<div class="ops-sub">★ ' + stars(g.stars) + ' · ' + escapeAttr(g.category) + '</div></div>';
+            '<div class="ops-sub">★ ' + stars(g.stars) + ' · ' + escapeAttr(catLabel(g.category)) + '</div></div>';
         }).join('') + '</div></div>';
     }
     function load() {
-      fetch('data/ops.json').then(function (r) { return r.json(); }).then(function (cfg) {
+      fetch('/data/ops.json').then(function (r) { return r.json(); }).then(function (cfg) {
         var wrap = el('opsSlots'); if (!wrap || !cfg.slots) return;
         var html = '';
         ['weeklyPick', 'newArrival', 'editorPick'].forEach(function (key) {
@@ -487,14 +803,15 @@
 
   // ============ Modal (detail) ============
   var currentGame = null;
-  function openModal(id) {
+  function openModal(id, quiet) {
     var g = FavHist.byId(id); if (!g) return;
     currentGame = g;
     // NOTE: opening the detail card is NOT a game_click. game_click is reserved for
     // the "start/play" button so that 承接率 = (play_start+redirect_go)/game_click stays <= 100%.
-    Tracker.push('game_detail_view', { game_id: g.id });
+    // quiet = a redraw of an already-counted view (language switch), never a new view.
+    if (!quiet) Tracker.push('game_detail_view', { game_id: g.id });
     el('modalCover').innerHTML = imgTag(g) +
-      (hasCover(g) ? '<button class="cover-zoom" id="modalZoom" type="button">⤢ 看大图</button>' : '');
+      (hasCover(g) ? '<button class="cover-zoom" id="modalZoom" type="button">' + t('modal.zoom') + '</button>' : '');
     bindCoverErrors(el('modalCover'));
     // the cover itself is a button: tapping a screenshot should enlarge it,
     // not do nothing (it used to be inert dead space in the dialog)
@@ -502,29 +819,37 @@
     el('modalCover').onclick = hasCover(g) ? function () { Shot.open(g.id); } : null;
     var mz = el('modalZoom');
     if (mz) mz.addEventListener('click', function (e) { e.stopPropagation(); Shot.open(g.id); });
-    var tags = '<span>' + escapeAttr(g.category) + '</span><span class="eng">' + escapeAttr(g.engine) + '</span>' +
+    var tags = '<span>' + escapeAttr(catLabel(g.category)) + '</span><span class="eng">' + escapeAttr(engLabel(g.engine)) + '</span>' +
       (g.language ? '<span>' + escapeAttr(g.language) + '</span>' : '') +
       (g.license && g.license !== 'NOASSERTION' ? '<span>' + escapeAttr(g.license) + '</span>' : '');
     el('modalTags').innerHTML = tags;
     el('modalTitle').textContent = g.name;
     // R-10: curated_desc for top games, fallback otherwise
-    el('modalDesc').textContent = g.curated_desc || g.desc || '这位作者还没有写简介，点开源码看看它在做什么吧。';
+    // desc is the upstream GitHub blurb (mostly English), curated_desc is our own
+    // Chinese write-up — showing either one in the other language reads as noise.
+    el('modalDesc').textContent = I18N.isZh()
+      ? (g.curated_desc || g.desc || t('modal.descEmpty'))
+      : (g.desc || t('modal.descEmpty'));
     el('modalMeta').innerHTML =
-      '<div>★ 星标<b>' + (g.stars || 0).toLocaleString() + '</b></div>' +
-      '<div>🍴 Fork<b>' + (g.forks || 0).toLocaleString() + '</b></div>' +
-      '<div>👤 作者<b>' + escapeAttr(g.owner) + '</b></div>' +
-      '<div>🗓 更新<b>' + escapeAttr(g.updated || '—') + '</b></div>';
+      '<div>' + escapeAttr(t('modal.star')) + '<b>' + (g.stars || 0).toLocaleString() + '</b></div>' +
+      '<div>' + escapeAttr(t('modal.fork')) + '<b>' + (g.forks || 0).toLocaleString() + '</b></div>' +
+      '<div>' + escapeAttr(t('modal.author')) + '<b>' + escapeAttr(g.owner) + '</b></div>' +
+      '<div>' + escapeAttr(t('modal.updated')) + '<b>' + escapeAttr(g.updated || '—') + '</b></div>';
     var play = el('modalPlay');
     if (g.playUrl && safeUrl(g.playUrl)) {
       play.classList.remove('disabled'); play.disabled = false;
     } else { play.classList.add('disabled'); play.disabled = true; }
     syncModalFav();
+    // an embed snippet for a game that refuses framing would hand the visitor a blank
+    // box, so the button only appears for games we know we can frame
+    var embBtn = el('modalEmbed');
+    if (embBtn) embBtn.hidden = !g.embed;
     var code = el('modalCode');
     var repo = safeUrl(g.repoUrl);
     if (repo) { code.href = repo; code.style.display = ''; } else { code.style.display = 'none'; }
     el('modalNote').textContent = g.playUrl
-      ? (g.embed ? '可直接在站内试玩；若加载失败会提供「新标签打开」。' : '该站不支持站内嵌入，将进入中转页后前往作者网站。')
-      : '该作品未提供公开在线地址，前往 GitHub 仓库可按 README 本地运行。';
+      ? (g.embed ? t('modal.noteEmbed') : t('modal.noteNoEmbed'))
+      : t('modal.noteNoUrl');
     renderRelated(g); // v1.7 FEAT-02: same-category recommendations (in-site distribution)
     el('modalOverlay').hidden = false; document.body.style.overflow = 'hidden';
     AdSlots.renderAll();
@@ -532,18 +857,21 @@
   // v1.7 FEAT-02: 3 same-category neighbours, embeddable first then by stars.
   function renderRelated(g) {
     var box = el('modalRelated'); if (!box) return;
-    var pool = ALL.filter(function (x) { return x.id !== g.id && x.category === g.category; });
+    var same = ALL.filter(function (x) { return x.id !== g.id && x.category === g.category; });
+    // Never point a "play this next" slot at a Telegram channel or a store page.
+    var clean = same.filter(playableHere);
+    var pool = clean.length >= 3 ? clean : same;
     pool.sort(function (a, b) {
       return ((b.embed ? 1 : 0) - (a.embed ? 1 : 0)) || ((b.stars || 0) - (a.stars || 0));
     });
     var rel = pool.slice(0, 3);
     if (!rel.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    box.innerHTML = '<div class="related-title">相似游戏 · 同分类</div><div class="related-row">' +
+    box.innerHTML = '<div class="related-title">' + escapeAttr(t('modal.related')) + '</div><div class="related-row">' +
       rel.map(function (x) {
         return '<button type="button" class="related-item" data-id="' + x.id + '">' +
           '<span class="related-name">' + escapeAttr(x.name) + '</span>' +
-          '<span class="related-meta">★ ' + stars(x.stars) + (x.embed ? ' · 站内可玩' : '') + '</span></button>';
+          '<span class="related-meta">★ ' + stars(x.stars) + (x.embed ? escapeAttr(t('playable.tag')) : '') + '</span></button>';
       }).join('') + '</div>';
     box.querySelectorAll('.related-item').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openModal(+b.dataset.id); });
@@ -553,7 +881,7 @@
     if (!currentGame) return;
     var on = FavHist.hasFav(currentGame.id);
     el('modalFav').classList.toggle('on', on);
-    el('modalFavLabel').textContent = on ? '已收藏' : '收藏';
+    el('modalFavLabel').textContent = on ? t('modal.faved') : t('modal.fav');
   }
   function closeModal() { el('modalOverlay').hidden = true; document.body.style.overflow = ''; }
 
@@ -590,24 +918,24 @@
     }
     function reset() { scale = 1; tx = 0; ty = 0; F() && F().style.removeProperty('transform'); L().classList.remove('zoomed'); }
 
-    function render() {
+    function render(quiet) {
       var g = pool[at]; if (!g) return;
       el('shotName').textContent = g.name;
-      el('shotMeta').textContent = g.category + ' · ★ ' + stars(g.stars) + (g.engine ? ' · ' + g.engine : '');
+      el('shotMeta').textContent = catLabel(g.category) + ' · ★ ' + stars(g.stars) + (g.engine ? ' · ' + engLabel(g.engine) : '');
       var img = el('shotImg');
-      img.alt = g.name + ' 游戏画面';
-      img.src = 'assets/covers/' + g.cover;
+      img.alt = g.name + t('shot.alt');
+      img.src = '/assets/covers/' + g.cover;
       el('shotCount').textContent = (at + 1) + ' / ' + pool.length;
       el('shotPrev').disabled = at <= 0;
       el('shotNext').disabled = at >= pool.length - 1;
       reset();
-      Tracker.push('shot_view', { game_id: g.id, mode: 'lightbox' });
+      if (!quiet) Tracker.push('shot_view', { game_id: g.id, mode: 'lightbox' });
     }
 
     function open(id) {
       var g = FavHist.byId(id);
       if (!g) return;
-      if (!g.cover) { toast('这款游戏还没有截图'); return; }
+      if (!g.cover) { toast(t('toast.noCover')); return; }
       // Page through the list the visitor is actually looking at (same order as the grid).
       var list = filtered().filter(hasCover), i = -1;
       for (var k = 0; k < list.length; k++) if (list[k].id === id) { i = k; break; }
@@ -714,7 +1042,8 @@
         else if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, scale / 1.3);
       });
     }
-    return { open: open, close: close, bind: bind, isOpen: function () { return !L().hidden; } };
+    return { open: open, close: close, bind: bind, isOpen: function () { return !L().hidden; },
+      refresh: function () { if (!L().hidden) render(true); } };
   })();
 
 
@@ -734,8 +1063,11 @@
     function open(g) {
       activeGame = g; playStart = 0; pausedAt = 0; pausedTotal = 0; started = false;
       el('playerTitle').textContent = g.name;
+      // credit bar: in embed mode this is the only thing that ties the frame back to us
+      var brand = el('playerBrand');
+      if (brand) { brand.href = Share.pageUrl(g); brand.title = g.name; }
       el('playerLayer').hidden = false; document.body.style.overflow = 'hidden';
-      el('playerStage').innerHTML = '<div class="player-loading" id="playerLoading">🎮 正在加载游戏…</div>';
+      el('playerStage').innerHTML = '<div class="player-loading" id="playerLoading">' + escapeAttr(t('player.loading')) + '</div>';
       el('playerFav').textContent = FavHist.hasFav(g.id) ? '❤️' : '🤍';
       var url = safeUrl(g.playUrl);
       // CSP frame-src is https: — on an https page an http:// iframe is blocked
@@ -797,7 +1129,7 @@
     function reportDead() {
       if (!activeGame) return;
       Tracker.push('game_report_dead', { game_id: activeGame.id, reason: 'user_report' });
-      toast('已收到反馈，我们会尽快下架失效游戏');
+      toast(t('toast.dead'));
     }
     return { open: open, end: end, newTab: newTab, reportDead: reportDead, get active() { return activeGame; } };
   })();
@@ -811,12 +1143,12 @@
       // our domain: PV + ad slot + recommendations). external_jump is what leaves.
       Tracker.push('redirect_go', { game_id: g.id, embed: g.embed ? 'allow' : 'unknown' });
       el('handoffTitle').textContent = g.name;
-      el('handoffDesc').textContent = '这款游戏来自 ' + (g.owner || '开源作者') + '，本站无法直接嵌入。你可以继续前往作者网站游玩，或换一款在站内直接玩。';
+      el('handoffDesc').textContent = g.owner ? t('handoff.desc', { owner: g.owner }) : t('handoff.descUnknown');
       // 3 related recommendations (embeddable first)
-      var pool = ALL.filter(function (x) { return x.id !== g.id && x.embed && x.playUrl; }).slice(0, 3);
-      if (pool.length < 3) pool = ALL.filter(function (x) { return x.id !== g.id && x.playUrl; }).slice(0, 3);
+      var pool = ALL.filter(function (x) { return x.id !== g.id && x.embed && playableHere(x); }).slice(0, 3);
+      if (pool.length < 3) pool = ALL.filter(function (x) { return x.id !== g.id && playableHere(x); }).slice(0, 3);
       el('handoffRelated').innerHTML = pool.length
-        ? '<div class="handoff-rel-title">先在站内玩这些 👇</div><div class="handoff-rel-row">' + pool.map(function (x) {
+        ? '<div class="handoff-rel-title">' + escapeAttr(t('handoff.relTitle')) + '</div><div class="handoff-rel-row">' + pool.map(function (x) {
             return '<button class="handoff-rel" data-id="' + x.id + '">' + escapeAttr(x.name) + '</button>';
           }).join('') + '</div>'
         : '';
@@ -833,7 +1165,7 @@
       window.open(safeUrl(activeGame.playUrl), '_blank', 'noopener');
     }
     function close() { activeGame = null; el('handoffLayer').hidden = true; document.body.style.overflow = ''; }
-    return { open: open, go: go, close: close };
+    return { open: open, go: go, close: close, get active() { return activeGame; } };
   })();
 
   // ============ SyncCode (v1.7 FEAT-01): cross-device favourites via a copyable code ============
@@ -886,23 +1218,115 @@
     return { export: exportCode, importCode: importCode, decode: decode };
   })();
 
+  // ============ Share / Embed (v1.8 P0) ============
+  // The site had no share affordance at all: a visitor who liked a game had no way to
+  // tell anyone. Sharing is the only referral channel a portal with zero traffic can
+  // generate by itself, so it is worth more than any new rail.
+  // Links point at /games/g-<id>, the indexable page with the real OG card, so every
+  // share is also a backlink that search engines can see.
+  var Share = (function () {
+    var game = null;
+    function pageUrl(g) { return location.origin + '/games/g-' + g.id; }
+    function snippet(g) {
+      // /embed/g-<id> is a dedicated document: Pages skips _headers for Functions
+      // responses, so that route can carry frame-ancestors * while the rest of the
+      // site keeps frame-ancestors 'self'. A query on the homepage could not.
+      return '<iframe src="' + location.origin + '/embed/g-' + g.id + '" ' +
+        'width="960" height="540" style="border:0;width:100%;max-width:960px" ' +
+        'loading="lazy" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" ' +
+        'title="' + g.name + '"></iframe>\n' +
+        '<p>&ldquo;' + g.name + '&rdquo; by ' + g.owner + ' &mdash; ' +
+        '<a href="' + pageUrl(g) + '">play free on PLAYVERSE</a></p>';
+    }
+    function hardCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1200px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      return ok;
+    }
+    function copy(text, mode) {
+      var gid = game ? game.id : null;
+      function done(ok) {
+        toast(ok ? t('share.copied') : t('share.failed'));
+        if (ok) Tracker.push(mode === 'embed' ? 'embed_copy' : 'share_click', { game_id: gid, mode: mode });
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(hardCopy(text)); });
+      } else { done(hardCopy(text)); }
+    }
+    function open(g, wantEmbed) {
+      if (!g) return;
+      game = g;
+      var url = pageUrl(g), text = t('share.title', { name: g.name }), enc = encodeURIComponent;
+      el('shareHead').textContent = t('share.head', { name: g.name });
+      el('shareUrl').value = url;
+      el('shareNativeBtn').hidden = !navigator.share;
+      el('shareTw').href = 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url);
+      el('shareRd').href = 'https://www.reddit.com/submit?type=LINK&title=' + enc(text) + '&url=' + enc(url);
+      el('shareHn').href = 'https://news.ycombinator.com/submitlink?u=' + enc(url) + '&t=' + enc(text);
+      el('shareWb').href = 'https://service.weibo.com/share/share.php?title=' + enc(text + ' ' + url);
+      el('shareTg').href = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
+      // Only games we have verified can be framed get an embed snippet: handing someone
+      // an iframe that shows a blank box is worse than not offering the button.
+      var can = !!g.embed && playableHere(g);
+      el('embedRow').hidden = !can;
+      if (can) el('embedCode').value = snippet(g);
+      el('embedBox').hidden = !can || !wantEmbed;
+      el('embedToggle').hidden = !can || !!wantEmbed;
+      el('shareOverlay').hidden = false;
+      document.body.style.overflow = 'hidden';
+      el('shareClose').focus();
+    }
+    function close() { el('shareOverlay').hidden = true; document.body.style.overflow = ''; }
+    function native() {
+      if (!game) return;
+      if (!navigator.share) { copy(pageUrl(game), 'link'); return; }
+      navigator.share({ title: 'PLAYVERSE', text: t('share.title', { name: game.name }), url: pageUrl(game) })
+        .then(function () { Tracker.push('share_click', { game_id: game.id, mode: 'native' }); })
+        .catch(function () { /* the visitor closed the sheet */ });
+    }
+    function bind() {
+      el('shareClose').addEventListener('click', close);
+      el('shareOverlay').addEventListener('click', function (e) { if (e.target === el('shareOverlay')) close(); });
+      el('shareCopyBtn').addEventListener('click', function () { copy(pageUrl(game), 'link'); });
+      el('shareUrl').addEventListener('focus', function () { this.select(); });
+      el('shareNativeBtn').addEventListener('click', native);
+      el('embedToggle').addEventListener('click', function () {
+        el('embedBox').hidden = false; this.hidden = true;
+        Tracker.push('share_click', { game_id: game ? game.id : null, mode: 'embed_open' });
+      });
+      el('embedCopyBtn').addEventListener('click', function () { copy(el('embedCode').value, 'embed'); });
+      document.querySelectorAll('#shareNets a[data-net]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          Tracker.push('share_click', { game_id: game ? game.id : null, mode: a.dataset.net });
+        });
+      });
+    }
+    return { open: open, close: close, bind: bind, pageUrl: pageUrl,
+      refresh: function () { if (game && !el('shareOverlay').hidden) open(game, !el('embedBox').hidden); } };
+  })();
+
   // ============ Drawer (favorites / history) ============
   var Drawer = (function () {
     function renderFoot(label) {
       el('drawerFoot').innerHTML = '<span class="drawer-count">' + escapeAttr(label) + '</span>' +
         '<span class="drawer-sync">' +
-        '<button type="button" class="sync-link" id="syncExportBtn">导出同步码</button>' +
-        '<button type="button" class="sync-link" id="syncImportBtn">导入同步码</button></span>';
+        '<button type="button" class="sync-link" id="syncExportBtn">' + escapeAttr(t('sync.export')) + '</button>' +
+        '<button type="button" class="sync-link" id="syncImportBtn">' + escapeAttr(t('sync.import')) + '</button></span>';
       el('syncExportBtn').addEventListener('click', function () {
-        el('syncTip').textContent = '已生成同步码（' + FavHist.favs().length + ' 款收藏 · ' +
-          FavHist.hist().length + ' 条最近游玩）。复制这串码，在另一台设备点「导入同步码」粘贴即可合并；同步码只在本机生成，不会上传。';
+        el('syncTip').textContent = t('sync.tipExported', {
+          fav: FavHist.favs().length, hist: FavHist.hist().length });
         el('syncText').value = SyncCode.export();
         el('syncPanel').hidden = false;
         el('syncText').focus(); el('syncText').select();
-        toast('同步码已生成，复制去另一台设备导入');
+        toast(t('toast.synced'));
       });
       el('syncImportBtn').addEventListener('click', function () {
-        el('syncTip').textContent = '把另一台设备的同步码粘贴到下面，再点「导入并合并」。同步码只在本机解析，不会上传。';
+        el('syncTip').textContent = t('sync.tipImport');
         el('syncText').value = '';
         el('syncPanel').hidden = false;
         el('syncText').focus();
@@ -912,15 +1336,15 @@
       var body = el('drawerBody'), list = tab === 'fav' ? FavHist.favs() : FavHist.hist().map(function (h) { return h.id; });
       if (!list.length) {
         body.innerHTML = '<div class="drawer-empty"><div>🎮</div><p>' +
-          (tab === 'fav' ? '还没有收藏，去逛逛点个 ❤️ 吧' : '还没有游玩记录，去玩一局吧') + '</p>' +
-          '<button class="drawer-go-explore">去探索游戏 →</button></div>';
+          escapeAttr(tab === 'fav' ? t('drawer.emptyFav') : t('drawer.emptyHist')) + '</p>' +
+          '<button class="drawer-go-explore">' + escapeAttr(t('drawer.go')) + '</button></div>';
         body.querySelector('.drawer-go-explore').addEventListener('click', function () { close(); el('explore').scrollIntoView({ behavior: 'smooth' }); });
         renderFoot(''); return;
       }
       var cards = list.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
       body.innerHTML = cards.map(function (g) {
         return '<div class="drawer-item" data-id="' + g.id + '">' + imgTag(g) +
-          '<div class="drawer-item-info"><b>' + escapeAttr(g.name) + '</b><span>★ ' + stars(g.stars) + ' · ' + escapeAttr(g.category) + '</span></div>' +
+          '<div class="drawer-item-info"><b>' + escapeAttr(g.name) + '</b><span>★ ' + stars(g.stars) + ' · ' + escapeAttr(catLabel(g.category)) + '</span></div>' +
           '<button class="drawer-item-play" data-play="' + g.id + '">▶</button></div>';
       }).join('');
       bindCoverErrors(body);
@@ -933,7 +1357,7 @@
       body.querySelectorAll('.drawer-item-play').forEach(function (b) {
         b.addEventListener('click', function (e) { e.stopPropagation(); close(); playGame(+b.dataset.play); });
       });
-      renderFoot(tab === 'hist' ? '仅显示最近 ' + cards.length + ' 款' : '已收藏 ' + cards.length + ' 款');
+      renderFoot(tab === 'hist' ? t('drawer.footHist', { n: cards.length }) : t('drawer.footFav', { n: cards.length }));
     }
     function open(which) { tab = which || 'fav'; el('drawerOverlay').hidden = false; document.body.style.overflow = 'hidden';
       el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); }); render(); }
@@ -947,12 +1371,12 @@
   // same game twice still yields two clicks (PM ruling: no 1.5s dedup here).
   var clickInFlight = false;
   function playGame(id) {
-    var g = FavHist.byId(id); if (!g || !g.playUrl) { toast('这款游戏暂无在线地址'); return; }
+    var g = FavHist.byId(id); if (!g || !g.playUrl) { toast(t('toast.noUrl')); return; }
     if (clickInFlight) return;
     clickInFlight = true;
     setTimeout(function () { clickInFlight = false; }, 600);  // covers the route flip only
     Tracker.push('game_click', { game_id: g.id, entry: 'play', embed: g.embed ? 'allow' : 'unknown', category: g.category });
-    if (!navigator.onLine) toast('现在没有网络：目录能看，游戏本体要联网才能开');
+    if (!navigator.onLine) toast(t('toast.offline'));
     if (g.embed) { location.hash = '#/play/' + g.id; }
     else { location.hash = '#/go/' + g.id; }
   }
@@ -996,7 +1420,7 @@
       if (loading || exhausted) { cb && cb(); return; }
       loading = true;
       var n = loaded + 1;
-      var name = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
+      var name = '/data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
       var s = document.createElement('script');
       s.src = name;
       s.onload = function () {
@@ -1019,7 +1443,7 @@
     // replaying chunks 1..(c-1). Merge is id-deduped like loadNext.
     function loadChunk(n, cb, retried) {
       if (!(n >= 1)) { cb && cb(); return; }
-      var file = 'data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
+      var file = '/data/extra/chunk-' + (n < 10 ? '0' + n : n) + '.js' + (ASSET_V ? '?v=' + ASSET_V : '');
       var s = document.createElement('script');
       s.src = file;
       s.onload = function () {
@@ -1057,11 +1481,11 @@
       var items = list();
       if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
       box.hidden = false;
-      box.innerHTML = '<span class="hist-label">最近搜索</span>' +
+      box.innerHTML = '<span class="hist-label">' + escapeAttr(t('hist.label')) + '</span>' +
         items.map(function (q) {
           return '<button type="button" class="hist-chip" data-q="' + escapeAttr(q) + '">' + escapeAttr(q) + '</button>';
         }).join('') +
-        '<button type="button" class="hist-clear" id="histClear">清空</button>';
+        '<button type="button" class="hist-clear" id="histClear">' + escapeAttr(t('hist.clear')) + '</button>';
       box.querySelectorAll('.hist-chip').forEach(function (b) {
         b.addEventListener('click', function () { apply(b.dataset.q); });
       });
@@ -1075,124 +1499,264 @@
     return { push: push, list: list, render: render };
   })();
 
-  // ============ init ============
-  function init() {
-    if (!GAMES.length) el('gameGrid').innerHTML = '<div class="empty"><h3>数据尚未就绪</h3><p>请先运行数据脚本生成 data/games.js</p></div>';
+  // ============ Catalogue hygiene (v1.8 P0) ============
+  // Not every entry that has a playUrl is something you can play: some point at a
+  // Telegram channel, a Steam store page or a Chrome-web-store listing. They stay in the
+  // searchable catalogue (it is a directory too), but they must never occupy the arcade
+  // rails or a "play this next" slot, where the promise is literally click-and-play.
+  var BAD_PLAY_HOST = /^(t\.me|telegram\.me|store\.steampowered\.com|chrome\.google\.com|chromewebstore\.google\.com|discord\.gg|patreon\.com|ko-?fi\.com|medium\.com|twitter\.com|x\.com)$/i;
+  function playHost(g) {
+    var m = /^https?:\/\/([^\/]+)/i.exec((g && g.playUrl) || "");
+    return m ? m[1].toLowerCase() : "";
+  }
+  function playableHere(g) {
+    if (!g || !g.playUrl || g.deadLink) return false;
+    var h = playHost(g);
+    return !BAD_PLAY_HOST.test(h) && !/(^|\.)discord\.com$/i.test(h) && !/(^|\.)medium\.com$/i.test(h);
+  }
 
-    // stats (real numbers, R-11)
-    var cats = {}, engines = {}, playable = 0, latest = '';
+  // ============ Home rails (v1.8 P0: an arcade, not a directory) ============
+  // Each block is a re-runnable function instead of inline init code: switching language
+  // rebuilds the copy in place, so the front door never needs a reload to change tongue.
+  var _stats = null;
+  function catalogueStats() {
+    if (_stats) return _stats;
+    var cats = {}, engines = {}, playable = 0, latest = "";
     GAMES.forEach(function (g) {
-      cats[g.category] = (cats[g.category] || 0) + 1; if (g.engine) engines[g.engine] = 1;
-      if (g.playUrl) playable++; if (g.updated > latest) latest = g.updated;
+      cats[g.category] = (cats[g.category] || 0) + 1;
+      if (g.engine) engines[g.engine] = 1;
+      if (g.playUrl) playable++;
+      if (g.updated > latest) latest = g.updated;
     });
+    _stats = { cats: cats, engines: engines, playable: playable, latest: latest };
+    return _stats;
+  }
+  var _genres = null;
+  function genreOrder() {
+    if (_genres) return _genres;
+    var st = catalogueStats(), all = window.__CAT_COUNTS__ || null;
+    _genres = Object.keys(CAT_META).filter(function (c) { return st.cats[c]; });
+    // counts from the WHOLE catalogue, not the 600-entry first-paint slice, or the tiles
+    // contradict the headline total
+    _genres.sort(function (a, b) {
+      return (all ? (all[b] || 0) - (all[a] || 0) : st.cats[b] - st.cats[a]);
+    });
+    return _genres;
+  }
+
+  function renderStats() {
+    var st = catalogueStats();
     el('statGames').textContent = (window.__TOTAL__ || GAMES.length).toLocaleString();
-    var allPlayable = window.__PLAYABLE__ || playable;
-    el('statCats').textContent = Object.keys(cats).length;
-    el('statPlayable').textContent = allPlayable.toLocaleString();
-    el('statUpdated').textContent = latest ? latest.slice(0, 7) : '—';
+    el('statCats').textContent = Object.keys(st.cats).length;
+    el('statPlayable').textContent = (window.__PLAYABLE__ || st.playable).toLocaleString();
+    el('statUpdated').textContent = st.latest ? st.latest.slice(0, 7) : '—';
     if (el('heroCount')) el('heroCount').textContent = (window.__TOTAL__ || GAMES.length).toLocaleString();
+  }
 
-    // engine filter options
-    var engSel = el('engineFilter');
-    Object.keys(engines).sort().forEach(function (e) {
-      var o = document.createElement('option'); o.value = e; o.textContent = e; engSel.appendChild(o);
-    });
-
-    // category cards — counts come from the WHOLE catalogue, not the 600-entry
-    // first-paint slice, otherwise the tiles contradict the headline total
-    var catCountsAll = window.__CAT_COUNTS__ || null;
-    var catOrder = Object.keys(CAT_META).filter(function (c) { return cats[c]; });
-    catOrder.sort(function (a, b) { return (catCountsAll ? (catCountsAll[b] || 0) - (catCountsAll[a] || 0) : cats[b] - cats[a]); });
-    el('catGrid').innerHTML = catOrder.map(function (c) {
+  function renderCatGrid() {
+    var st = catalogueStats(), all = window.__CAT_COUNTS__ || null;
+    el('catGrid').innerHTML = genreOrder().map(function (c) {
       var m = CAT_META[c];
-      var n = catCountsAll ? (catCountsAll[c] || 0) : cats[c];
+      var n = all ? (all[c] || 0) : st.cats[c];
       return '<div class="cat-card ' + catClass(c) + '" data-cat="' + c + '">' +
-        '<div class="cat-ico">' + m.icon + '</div><div><div class="cat-name">' + c + '</div>' +
-        '<div class="cat-count">' + n.toLocaleString() + ' 款游戏</div></div></div>';
+        '<div class="cat-ico">' + m.icon + '</div><div><div class="cat-name">' + escapeAttr(catLabel(c)) + '</div>' +
+        '<div class="cat-count">' + escapeAttr(t('cat.count', { n: n.toLocaleString() })) + '</div></div></div>';
     }).join('');
     el('catGrid').querySelectorAll('.cat-card').forEach(function (c) {
       c.addEventListener('click', function () {
-        state.cat = c.dataset.cat; state.shown = PAGE_SIZE;
-        document.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('active', x.dataset.cat === state.cat); });
-        renderGrid(); el('explore').scrollIntoView({ behavior: 'smooth' });
-        Tracker.push('filter_change', { filter_type: 'cat', value: state.cat });
+        setGenre(c.dataset.cat);
+        el('explore').scrollIntoView({ behavior: 'smooth' });
       });
     });
+  }
 
-    // filter chips
-    var chipWrap = document.querySelector('.filter-left');
-    catOrder.slice(0, 9).forEach(function (c) {
+  function setGenre(cat) {
+    state.cat = cat; state.shown = PAGE_SIZE;
+    document.querySelectorAll('.chip').forEach(function (x) {
+      x.classList.toggle('active', x.dataset.cat === cat);
+    });
+    renderGrid();
+    Tracker.push('filter_change', { filter_type: 'cat', value: cat });
+  }
+
+  function renderChips() {
+    var wrap = document.querySelector('.filter-left'); if (!wrap) return;
+    wrap.querySelectorAll('.chip[data-cat]:not(#chipAll)').forEach(function (n) { n.remove(); });
+    // The static "All" chip used to have no handler at all, so the only way back to the
+    // unfiltered grid after picking a genre was to reload.
+    var all = el('chipAll');
+    if (all && !all.__bound) {
+      all.__bound = 1;
+      all.addEventListener('click', function () {
+        state.cat = '全部'; state.shown = PAGE_SIZE; renderGrid();
+        wrap.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('active'); });
+        all.classList.add('active');
+        Tracker.push('filter_change', { filter_type: 'cat', value: '全部' });
+      });
+    }
+    if (all) all.classList.toggle('active', state.cat === '全部');
+    genreOrder().slice(0, 9).forEach(function (c) {
       var b = document.createElement('button');
-      b.className = 'chip'; b.dataset.cat = c; b.textContent = c;
+      b.className = 'chip' + (state.cat === c ? ' active' : '');
+      b.dataset.cat = c; b.textContent = catLabel(c);
       b.addEventListener('click', function () {
         state.cat = c; state.shown = PAGE_SIZE;
-        document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('active'); });
+        wrap.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('active'); });
         b.classList.add('active'); renderGrid();
         Tracker.push('filter_change', { filter_type: 'cat', value: c });
       });
-      chipWrap.appendChild(b);
+      wrap.appendChild(b);
     });
+    var all = el('chipAll');
+    if (all) all.classList.toggle('active', state.cat === '全部');
+  }
 
-    // trending
-    var top = GAMES.slice().sort(function (a, b) { return (b.stars || 0) - (a.stars || 0); }).slice(0, 5);
+  function renderTrending() {
+    var top = GAMES.filter(function (g) { return playableHere(g) && g.cover; })
+      .sort(function (a, b) { return (b.stars || 0) - (a.stars || 0); }).slice(0, 5);
     el('trendRow').innerHTML = top.map(function (g, i) {
       return '<div class="trend-card" data-id="' + g.id + '"><span class="trend-rank">' + (i + 1) + '</span>' + imgTag(g) +
         '<div class="trend-overlay"><h4>' + escapeAttr(g.name) + '</h4>' +
-        '<div class="t-meta"><span>★ ' + stars(g.stars) + '</span><span>· ' + escapeAttr(g.category) + '</span></div></div></div>';
+        '<div class="t-meta"><span>★ ' + stars(g.stars) + '</span><span>· ' + escapeAttr(catLabel(g.category)) + '</span></div></div></div>';
     }).join('');
     bindCoverErrors(el('trendRow'));
     el('trendRow').querySelectorAll('.trend-card').forEach(function (c) {
       c.addEventListener('click', function () { openModal(+c.dataset.id); });
     });
+  }
 
-    // ---- quick play rail: games visible right below the hero (mobile above-the-fold) ----
-    // Ordered by cover "pop" score (scripts/score_covers.py) blended with stars,
-    // not by stars alone -- a famous game whose board is a flat beige grid should
-    // not occupy the first slot on a phone.
-    (function quickRail() {
-      var wrap = el('quickRailInner'); if (!wrap) return;
-      var CFS = window.__COVER_SCORES__ || {};
-      var maxStars = 1;
-      GAMES.forEach(function (g) { if ((g.stars || 0) > maxStars) maxStars = g.stars; });
-      function pop(g) {
-        var s = CFS[String(g.id)];
-        var visual = (typeof s === 'number') ? s / 100 : 0.42;   // median fallback
-        var fame = Math.min((g.stars || 0) / maxStars, 1);
-        return visual * 0.72 + fame * 0.28;
-      }
-      var pool = GAMES.filter(function (g) { return g.playUrl && g.embed === 1 && g.cover; })
-        .sort(function (a, b) { return pop(b) - pop(a); });
-      if (pool.length < 6) pool = GAMES.filter(function (g) { return g.playUrl; })
-        .sort(function (a, b) { return pop(b) - pop(a); });
-      // one per category first (variety), then backfill by score
-      var seen = {}, pick = [];
-      pool.forEach(function (g) {
-        if (pick.length >= 14) return;
-        if (seen[g.category]) return;
-        seen[g.category] = 1; pick.push(g);
-      });
-      pool.forEach(function (g) {
-        if (pick.length >= 14) return;
-        if (pick.indexOf(g) === -1) pick.push(g);
-      });
-      wrap.innerHTML = pick.slice(0, 14).map(function (g, i) {
-        return '<article class="quick-card" data-id="' + g.id + '">' +
-          '<div class="quick-cover">' + imgTag(g, i < 4) +
-          '<span class="quick-badge">▶ 即点即玩</span>' +
-          '</div>' +
-          '<div class="quick-meta"><div class="quick-name">' + escapeAttr(g.name) + '</div>' +
-          '<div class="quick-sub">' + escapeAttr(g.category) + ' · ★ ' + stars(g.stars) + '</div></div>' +
-          '</article>';
-      }).join('');
-      bindCoverErrors(wrap);
-      wrap.querySelectorAll('.quick-card').forEach(function (c) {
-        c.addEventListener('click', function () { openModal(+c.dataset.id); });
-      });
-    })();
+  // ---- shared rail card markup (quick play + fresh picks use the same tile) ----
+  function railCards(wrapId, games, eager, badgeKey) {
+    var wrap = el(wrapId); if (!wrap || !games.length) return;
+    wrap.innerHTML = games.map(function (g, i) {
+      return '<article class="quick-card" data-id="' + g.id + '">' +
+        '<div class="quick-cover">' + imgTag(g, i < (eager || 4)) +
+        '<span class="quick-badge">' + escapeAttr(t(badgeKey || 'quick.badge')) + '</span>' +
+        '</div>' +
+        '<div class="quick-meta"><div class="quick-name">' + escapeAttr(g.name) + '</div>' +
+        '<div class="quick-sub">' + escapeAttr(catLabel(g.category)) + ' · ★ ' + stars(g.stars) + '</div></div>' +
+        '</article>';
+    }).join('');
+    bindCoverErrors(wrap);
+    wrap.querySelectorAll('.quick-card').forEach(function (c) {
+      c.addEventListener('click', function () { openModal(+c.dataset.id); });
+    });
+  }
 
-    renderGrid();
-    Ops.load();
-    AdSlots.load(function () { AdSlots.renderAll(); });
+  // ---- quick play rail: the games above the fold on a phone ----
+  // Ordered by cover "pop" score (scripts/score_covers.py) blended with stars, not by
+  // stars alone -- a famous game whose board is a flat beige grid should not take the
+  // first slot on a phone.
+  function renderQuickRail() {
+    var CFS = window.__COVER_SCORES__ || {};
+    var maxStars = 1;
+    GAMES.forEach(function (g) { if ((g.stars || 0) > maxStars) maxStars = g.stars; });
+    function pop(g) {
+      var s = CFS[String(g.id)];
+      var visual = (typeof s === 'number') ? s / 100 : 0.42;   // median fallback
+      var fame = Math.min((g.stars || 0) / maxStars, 1);
+      return visual * 0.72 + fame * 0.28;
+    }
+    var pool = GAMES.filter(function (g) { return playableHere(g) && g.embed === 1 && g.cover; })
+      .sort(function (a, b) { return pop(b) - pop(a); });
+    if (pool.length < 6) pool = GAMES.filter(playableHere).sort(function (a, b) { return pop(b) - pop(a); });
+    // one per genre first (variety), then backfill by score
+    var seen = {}, pick = [];
+    pool.forEach(function (g) {
+      if (pick.length >= 14 || seen[g.category]) return;
+      seen[g.category] = 1; pick.push(g);
+    });
+    pool.forEach(function (g) { if (pick.length < 14 && pick.indexOf(g) === -1) pick.push(g); });
+    railCards('quickRailInner', pick.slice(0, 14));
+  }
+
+  // ---- fresh picks: the reason to come back ----
+  // A directory has no reason to revisit; a shelf that visibly moves does. `updated` is
+  // real metadata from the collector, so this rail stays honest without an ops workflow.
+  function renderFreshRail() {
+    var wrap = el('freshRailInner'); if (!wrap) return;
+    var pool = GAMES.filter(function (g) { return playableHere(g) && g.updated; })
+      .sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
+    var seen = {}, pick = [];
+    for (var i = 0; i < pool.length && pick.length < 14; i++) {
+      var g = pool[i];
+      if (seen[g.category] && pick.length < 8) continue;   // spread the first 8 across genres
+      seen[g.category] = (seen[g.category] || 0) + 1; pick.push(g);
+    }
+    railCards('freshRailInner', pick, 4, 'fresh.badge');
+  }
+
+  // the engine <select> is built once from the data, so a language pass has to relabel it
+  function refreshEngineLabels() {
+    var sel = el('engineFilter');
+    if (!sel) return;
+    for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      if (o.value !== '全部') o.textContent = engLabel(o.value);
+    }
+  }
+
+  function renderHome() {
+    renderStats(); renderCatGrid(); renderChips(); renderTrending(); refreshEngineLabels();
+    renderQuickRail(); renderFreshRail(); renderGrid(); Ops.load(); AdSlots.refresh();
+  }
+
+  function applyLang() {
+    I18N.applyStatic();
+    renderHome();
+    SearchHist.render();
+    Drawer.refresh();
+    Share.refresh();
+    AdSlots.refresh();
+    if (currentGame && !el('modalOverlay').hidden) openModal(currentGame.id, true);
+    if (Handoff.active) Handoff.open(Handoff.active, true);
+    Shot.refresh();
+    var loading = el('playerLoading');
+    if (loading) loading.textContent = t('player.loading');
+  }
+
+  // ============ embed document (/embed/g-<id>) ============
+  // See functions/embed/[id].js for why this is a route and not a query. The id may sit
+  // in a lazy catalogue chunk, and only data/game-index.tsv says which one, so a long-tail
+  // embed costs one small cached fetch before the player can start.
+  function openEmbed(id) {
+    if (FavHist.byId(id)) { location.hash = '#/play/' + id; return; }
+    fetch('/data/game-index.tsv').then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+      var chunk = 0;
+      txt.split('\n').forEach(function (line) {
+        var sp = line.indexOf(' ');
+        if (sp > 0 && line.slice(0, sp) === String(id)) chunk = Number(line.slice(sp + 1)) || 0;
+      });
+      if (!chunk) { embedMissing(); return; }
+      DataLoader.loadChunk(chunk, function () {
+        if (FavHist.byId(id)) location.hash = '#/play/' + id; else embedMissing();
+      });
+    }).catch(function () { embedMissing(); });
+  }
+  function embedMissing() {
+    el('playerLayer').hidden = false;
+    el('playerStage').innerHTML = '<div class="player-loading">' + escapeAttr(t('embed.nf')) + '</div>';
+  }
+
+  // ============ init ============
+  function init() {
+    I18N.applyStatic();
+    // ?embed=1 serves the player as a standalone document so third-party sites can
+    // iframe it. Same origin, same telemetry, no site chrome — and no way to hide the
+    // credit bar, which is the condition on which the snippet may be reused at all.
+    var bootParams = null;
+    try { bootParams = new URLSearchParams(window.location.search); } catch (e) {}
+    var embedId = (/^\/embed\/g-(\d+)$/.exec(location.pathname) || [])[1] || '';
+    if (embedId || (bootParams && bootParams.get('embed'))) document.body.classList.add('embed-mode');
+    if (!GAMES.length) el('gameGrid').innerHTML = '<div class="empty"><h3>' + escapeAttr(t('empty.data')) + '</h3><p>' + escapeAttr(t('empty.dataDesc')) + '</p></div>';
+
+    var engSel = el('engineFilter');
+    Object.keys(catalogueStats().engines).sort().forEach(function (e) {
+      var o = document.createElement('option'); o.value = e; o.textContent = engLabel(e); engSel.appendChild(o);
+    });
+    renderHome();   // stats / genre tiles / chips / rails / grid
+
+    AdSlots.load(function () { AdSlots.refresh(); });
     updateFavCount();
 
     // events
@@ -1239,7 +1803,7 @@
     function rollDice() {
       var pool = filtered().length ? filtered() : ALL;
       var pick = pool[Math.floor(Math.random() * pool.length)];
-      if (pick) { toast('🎲 手气不错：' + pick.name); openModal(pick.id); }
+      if (pick) { toast(t('toast.random') + pick.name); openModal(pick.id); }
     }
     var deferredInstall = null;
     window.addEventListener('beforeinstallprompt', function (e) {
@@ -1251,7 +1815,7 @@
       if (!deferredInstall) return;
       deferredInstall.prompt();
       deferredInstall.userChoice.then(function (res) {
-        if (res && res.outcome === 'accepted') { toast('已安装，主屏见 🎮'); el('installBtn').hidden = true; }
+        if (res && res.outcome === 'accepted') { toast(t('toast.installed')); el('installBtn').hidden = true; }
         deferredInstall = null;
       });
     });
@@ -1263,7 +1827,7 @@
     }
     // A phone that opened the app from the home screen with no signal should be
     // told why the game will not start, instead of staring at a blank iframe.
-    window.addEventListener('offline', function () { toast('已离线：目录还能看，游戏需要联网'); });
+    window.addEventListener('offline', function () { toast(t('toast.offlineEnter')); });
 
     // ---- v1.7 FEAT-05: persistent offline bar + iOS add-to-home-screen hint ----
     (function pwaHints() {
@@ -1295,11 +1859,23 @@
     el('modalFav').addEventListener('click', function () {
       if (!currentGame) return;
       var added = FavHist.toggleFav(currentGame.id);
-      if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
-      syncModalFav(); updateFavCount(); toast(added ? '❤️ 已收藏' : '已取消收藏');
+      if (added === 'full') { toast(t('toast.favFull')); return; }
+      syncModalFav(); updateFavCount(); toast(added ? t('toast.faved') : t('toast.unfaved'));
     });
 
     Shot.bind();
+
+    // ---- v1.8 P0: share, embed, language switch ----
+    Share.bind();
+    el('modalShare').addEventListener('click', function () { if (currentGame) Share.open(currentGame, false); });
+    el('modalEmbed').addEventListener('click', function () { if (currentGame) Share.open(currentGame, true); });
+    var pShare = el('playerShare');
+    if (pShare) pShare.addEventListener('click', function () { if (Player.active) Share.open(Player.active, false); });
+    el('langBtn').addEventListener('click', function () {
+      var next = I18N.toggle();
+      applyLang();
+      Tracker.push('lang_switch', { lang: next });
+    });
 
     // player events
     el('playerBack').addEventListener('click', function () { history.length > 1 ? history.back() : (location.hash = '', route()); });    el('playerClose').addEventListener('click', function () { location.hash = ''; route(); });
@@ -1307,8 +1883,8 @@
     el('playerFav').addEventListener('click', function () {
       if (!Player.active) return;
       var added = FavHist.toggleFav(Player.active.id);
-      if (added === 'full') { toast('收藏夹已满（200 款），先清理一些再收藏吧'); return; }
-      this.textContent = added ? '❤️' : '🤍'; updateFavCount(); toast(added ? '❤️ 已收藏' : '已取消收藏');
+      if (added === 'full') { toast(t('toast.favFull')); return; }
+      this.textContent = added ? '❤️' : '🤍'; updateFavCount(); toast(added ? t('toast.faved') : t('toast.unfaved'));
     });
     el('playerHelp').addEventListener('click', function () { if (Player.active) { var g = Player.active; Player.end(); location.hash = '#/go/' + g.id; } });
     var deadBtn = el('playerDead');
@@ -1331,10 +1907,10 @@
         updateFavCount(); Drawer.refresh();
         el('syncPanel').hidden = true;
         toast(merged.added > 0
-          ? ('已合并：新增 ' + merged.added + ' 款收藏（共 ' + merged.total + ' 款）')
-          : ('已合并：没有新增收藏（共 ' + merged.total + ' 款）'));
+          ? t('toast.mergedNew', { added: merged.added, total: merged.total })
+          : t('toast.mergedNone', { total: merged.total }));
       } catch (err) {
-        toast('同步码无效，请检查是否完整复制');
+        toast(t('toast.syncBad'));
       }
     });
     el('drawerOverlay').querySelectorAll('.drawer-tab').forEach(function (t) {
@@ -1346,17 +1922,19 @@
       });
     });
 
-    // legal (privacy policy) — footer link injected
-    var legalLink = document.createElement('a');
-    legalLink.href = '#'; legalLink.textContent = '隐私政策'; legalLink.className = 'footer-link';
-    legalLink.addEventListener('click', function (e) { e.preventDefault(); el('legalOverlay').hidden = false; document.body.style.overflow = 'hidden'; });
-    var footerMeta = document.querySelector('.footer-meta');
-    if (footerMeta) { footerMeta.appendChild(document.createTextNode(' · ')); footerMeta.appendChild(legalLink); }
+    // legal (privacy policy) — the link lives in the HTML so a language pass can relabel it
+    var privacyLink = el('privacyLink');
+    if (privacyLink) {
+      privacyLink.addEventListener('click', function (e) {
+        e.preventDefault(); el('legalOverlay').hidden = false; document.body.style.overflow = 'hidden';
+      });
+    }
     el('legalClose').addEventListener('click', function () { el('legalOverlay').hidden = true; document.body.style.overflow = ''; });
     el('legalOverlay').addEventListener('click', function (e) { if (e.target === el('legalOverlay')) { el('legalOverlay').hidden = true; document.body.style.overflow = ''; } });
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (!el('shareOverlay').hidden) { Share.close(); return; }
       if (Shot.isOpen()) { Shot.close(); return; }
       closeModal(); Drawer.close();
       if (!el('playerLayer').hidden) { location.hash = ''; route(); }
@@ -1383,14 +1961,16 @@
       var sParam = params.get('s');
       if (sParam) { el('heroSearch').value = sParam; el('inlineSearch').value = sParam; doSearch(sParam); }
       var playParam = params.get('play');
-      if (playParam && !location.hash) location.hash = '#/play/' + (+playParam || 0);
+      if (embedId) openEmbed(+embedId);
+      else if (playParam && !location.hash) location.hash = '#/play/' + (+playParam || 0);
       // PWA shortcut / share target: /?random=1 rolls the dice on launch
       if (params.get('random')) setTimeout(rollDice, 400);
     } catch (e) { /* best-effort */ }
     window.addEventListener('hashchange', route);
     route();
 
-    Tracker.push('page_view', { source: location.hash ? 'deeplink' : (new URLSearchParams(location.search).get('src') === 'pwa' ? 'pwa' : 'direct') });
+    Tracker.push('page_view', { source: embedId ? 'embed'
+      : location.hash ? 'deeplink' : (new URLSearchParams(location.search).get('src') === 'pwa' ? 'pwa' : 'direct') });
   }
 
   // drawer tab variable (shared with Drawer.open)

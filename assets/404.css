@@ -13,6 +13,12 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .nf-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px}
 .nf-links a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:13.5px;transition:.18s}
 .nf-links a:hover{color:var(--text);border-color:var(--brand)}
+/* v1.8: a 404 loads no app.js, so both languages have to be printed. The Chinese
+   paragraph is styled as an alternate (left rule) rather than dangling prose. */
+.nf-alt{text-align:left;border-left:2px solid var(--line);padding-left:12px;margin:-14px 0 26px;font-size:14px}
+.nf-lang{margin:14px 0 0;font-size:13.5px;border-color:transparent;padding-left:0}
+.nf-lang a{color:var(--brand-2)}
+.nf-lang a:hover{text-decoration:underline}
 .nf-home{display:inline-flex;align-items:center;gap:8px;color:var(--brand-2);font-weight:700;font-size:15px}
 .nf-home:hover{text-decoration:underline}
 @media(max-width:640px){

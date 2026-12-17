@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<!-- Primary meta -->
-<title>Three.js Games | PLAYVERSE — 免费开源 JS 小游戏大全</title>
-<meta name="description" content="收录 12000+ 款免费开源的 Three.js / JavaScript / HTML5 浏览器小游戏，按类型精选分类，即点即玩、可看源码。找好玩的 three.js 游戏，就来 threejsgame.com。" />
-<meta name="keywords" content="three.js games,threejs游戏,Three.js 小游戏,JS 小游戏,HTML5 游戏,开源游戏,免费游戏,浏览器游戏,WebGL 游戏,game aggregator" />
+<!-- Primary meta. English is what crawlers and the indexable pages speak; the Chinese
+     UI is applied at runtime from the dictionary in assets/app.js (see STR in app.js). -->
+<title>Three.js Games &amp; Free Browser Games — PLAYVERSE, 12,000+ playable picks</title>
+<meta name="description" content="A curated arcade of 12,000+ free open-source Three.js / JavaScript / HTML5 browser games, sorted by genre. Click and play in-site, read the source whenever you want. No download, no sign-up." />
+<meta name="keywords" content="three.js games,threejs demo,browser games,html5 games,free web games,open source games,js games,play online,no download,webgl games,game aggregator" />
 <meta name="author" content="PLAYVERSE" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="theme-color" content="#0a0a12" />
@@ -16,33 +17,34 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="PLAYVERSE — Three.js Games" />
-<meta property="og:locale" content="zh_CN" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="zh_CN" />
 <meta property="og:url" content="https://threejsgame.com/" />
-<meta property="og:title" content="Three.js Games | PLAYVERSE — 免费开源 JS 小游戏大全" />
-<meta property="og:description" content="12000+ 款免费开源 Three.js / JavaScript / HTML5 浏览器小游戏，按类型精选，即点即玩、可看源码。" />
+<meta property="og:title" content="Three.js Games &amp; Free Browser Games — PLAYVERSE" />
+<meta property="og:description" content="12,000+ curated free open-source Three.js / JavaScript / HTML5 browser games, sorted by genre. Click and play, read the source." />
 <meta property="og:image" content="https://threejsgame.com/assets/og-cover.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Three.js Games | PLAYVERSE — 免费开源 JS 小游戏大全" />
-<meta name="twitter:description" content="12000+ 款免费开源 Three.js / JavaScript / HTML5 浏览器小游戏，即点即玩、可看源码。" />
+<meta name="twitter:title" content="Three.js Games &amp; Free Browser Games — PLAYVERSE" />
+<meta name="twitter:description" content="12,000+ free open-source Three.js / JavaScript / HTML5 browser games. Click and play, read the source." />
 <meta name="twitter:image" content="https://threejsgame.com/assets/og-cover.png" />
 
 <!-- Icons -->
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
 <link rel="apple-touch-icon" href="/assets/pwa/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
 
 <link rel="preload" href="/assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="assets/style.css?v=20261213c" />
+<link rel="stylesheet" href="/assets/style.css?v=20261213c" />
 
 <!-- SEO: structured data is injected between the markers below by scripts/seo.py -->
 <!-- SEO:JSONLD:START -->
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PLAYVERSE — Three.js Games", "alternateName": "threejsgame.com", "url": "https://threejsgame.com/", "description": "免费开源 Three.js / JavaScript / HTML5 浏览器小游戏聚合站", "inLanguage": "zh-CN", "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://threejsgame.com/?s={search_term_string}"}, "query-input": "required name=search_term_string"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "热门 Three.js 小游戏", "numberOfItems": 30, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "2048", "url": "https://threejsgame.com/games/g-17446152", "image": "https://threejsgame.com/assets/covers/17446152.jpg"}, {"@type": "ListItem", "position": 2, "name": "warriorjs", "url": "https://threejsgame.com/games/g-34798315", "image": "https://threejsgame.com/assets/covers/34798315.jpg"}, {"@type": "ListItem", "position": 3, "name": "react-tetris", "url": "https://threejsgame.com/games/g-76954504", "image": "https://threejsgame.com/assets/covers/76954504.jpg"}, {"@type": "ListItem", "position": 4, "name": "endless-sky", "url": "https://threejsgame.com/games/g-32231207", "image": "https://threejsgame.com/assets/covers/32231207.jpg"}, {"@type": "ListItem", "position": 5, "name": "flexboxfroggy", "url": "https://threejsgame.com/games/g-46774900", "image": "https://threejsgame.com/assets/covers/46774900.jpg"}, {"@type": "ListItem", "position": 6, "name": "shapez.io", "url": "https://threejsgame.com/games/g-255365829", "image": "https://threejsgame.com/assets/covers/255365829.jpg"}, {"@type": "ListItem", "position": 7, "name": "server-survival", "url": "https://threejsgame.com/games/g-1100973251", "image": "https://threejsgame.com/assets/covers/1100973251.jpg"}, {"@type": "ListItem", "position": 8, "name": "gridgarden", "url": "https://threejsgame.com/games/g-86634297", "image": "https://threejsgame.com/assets/covers/86634297.jpg"}, {"@type": "ListItem", "position": 9, "name": "isocity", "url": "https://threejsgame.com/games/g-231135514", "image": "https://threejsgame.com/assets/covers/231135514.jpg"}, {"@type": "ListItem", "position": 10, "name": "sandspiel", "url": "https://threejsgame.com/games/g-153937474", "image": "https://threejsgame.com/assets/covers/153937474.jpg"}, {"@type": "ListItem", "position": 11, "name": "deck-of-cards", "url": "https://threejsgame.com/games/g-41811496", "image": "https://threejsgame.com/assets/covers/41811496.jpg"}, {"@type": "ListItem", "position": 12, "name": "OpenFrontIO", "url": "https://threejsgame.com/games/g-902137162", "image": "https://threejsgame.com/assets/covers/902137162.jpg"}, {"@type": "ListItem", "position": 13, "name": "paint-board", "url": "https://threejsgame.com/games/g-534574923", "image": "https://threejsgame.com/assets/covers/534574923.jpg"}, {"@type": "ListItem", "position": 14, "name": "LiveGalGame", "url": "https://threejsgame.com/games/g-1065677698", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 15, "name": "freeciv-web", "url": "https://threejsgame.com/games/g-10426059", "image": "https://threejsgame.com/assets/covers/10426059.jpg"}, {"@type": "ListItem", "position": 16, "name": "easystarjs", "url": "https://threejsgame.com/games/g-5961186", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 17, "name": "AncientBeast", "url": "https://threejsgame.com/games/g-2089437", "image": "https://threejsgame.com/assets/covers/2089437.jpg"}, {"@type": "ListItem", "position": 18, "name": "battle-city", "url": "https://threejsgame.com/games/g-83436064", "image": "https://threejsgame.com/assets/covers/83436064.jpg"}, {"@type": "ListItem", "position": 19, "name": "yulegeyu", "url": "https://threejsgame.com/games/g-537406874", "image": "https://threejsgame.com/assets/covers/537406874.jpg"}, {"@type": "ListItem", "position": 20, "name": "Hypersomnia", "url": "https://threejsgame.com/games/g-11343009", "image": "https://threejsgame.com/assets/covers/11343009.jpg"}, {"@type": "ListItem", "position": 21, "name": "vimmaster", "url": "https://threejsgame.com/games/g-1045681332", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 22, "name": "pacman", "url": "https://threejsgame.com/games/g-48824336", "image": "https://threejsgame.com/assets/covers/48824336.jpg"}, {"@type": "ListItem", "position": 23, "name": "Game-Save-Manager", "url": "https://threejsgame.com/games/g-738276167", "image": "https://threejsgame.com/assets/covers/738276167.jpg"}, {"@type": "ListItem", "position": 24, "name": "tower_game", "url": "https://threejsgame.com/games/g-125806847", "image": "https://threejsgame.com/assets/covers/125806847.jpg"}, {"@type": "ListItem", "position": 25, "name": "bonsai", "url": "https://threejsgame.com/games/g-74796411", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 26, "name": "k8sgames", "url": "https://threejsgame.com/games/g-1158430198", "image": "https://threejsgame.com/assets/covers/1158430198.jpg"}, {"@type": "ListItem", "position": 27, "name": "flatris", "url": "https://threejsgame.com/games/g-20853547", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 28, "name": "handle", "url": "https://threejsgame.com/games/g-453157608", "image": "https://threejsgame.com/assets/covers/453157608.jpg"}, {"@type": "ListItem", "position": 29, "name": "daxigua", "url": "https://threejsgame.com/games/g-333688683", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 30, "name": "one-html-page-challenge", "url": "https://threejsgame.com/games/g-194445383", "image": "https://threejsgame.com/assets/covers/194445383.jpg"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PLAYVERSE — Three.js Games", "alternateName": "threejsgame.com", "url": "https://threejsgame.com/", "description": "Directory of free open-source Three.js / JavaScript / HTML5 browser games", "inLanguage": ["en", "zh-CN"], "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://threejsgame.com/?s={search_term_string}"}, "query-input": "required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Popular Three.js games", "numberOfItems": 30, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "2048", "url": "https://threejsgame.com/games/g-17446152", "image": "https://threejsgame.com/assets/covers/17446152.jpg"}, {"@type": "ListItem", "position": 2, "name": "warriorjs", "url": "https://threejsgame.com/games/g-34798315", "image": "https://threejsgame.com/assets/covers/34798315.jpg"}, {"@type": "ListItem", "position": 3, "name": "react-tetris", "url": "https://threejsgame.com/games/g-76954504", "image": "https://threejsgame.com/assets/covers/76954504.jpg"}, {"@type": "ListItem", "position": 4, "name": "endless-sky", "url": "https://threejsgame.com/games/g-32231207", "image": "https://threejsgame.com/assets/covers/32231207.jpg"}, {"@type": "ListItem", "position": 5, "name": "flexboxfroggy", "url": "https://threejsgame.com/games/g-46774900", "image": "https://threejsgame.com/assets/covers/46774900.jpg"}, {"@type": "ListItem", "position": 6, "name": "shapez.io", "url": "https://threejsgame.com/games/g-255365829", "image": "https://threejsgame.com/assets/covers/255365829.jpg"}, {"@type": "ListItem", "position": 7, "name": "server-survival", "url": "https://threejsgame.com/games/g-1100973251", "image": "https://threejsgame.com/assets/covers/1100973251.jpg"}, {"@type": "ListItem", "position": 8, "name": "gridgarden", "url": "https://threejsgame.com/games/g-86634297", "image": "https://threejsgame.com/assets/covers/86634297.jpg"}, {"@type": "ListItem", "position": 9, "name": "isocity", "url": "https://threejsgame.com/games/g-231135514", "image": "https://threejsgame.com/assets/covers/231135514.jpg"}, {"@type": "ListItem", "position": 10, "name": "sandspiel", "url": "https://threejsgame.com/games/g-153937474", "image": "https://threejsgame.com/assets/covers/153937474.jpg"}, {"@type": "ListItem", "position": 11, "name": "deck-of-cards", "url": "https://threejsgame.com/games/g-41811496", "image": "https://threejsgame.com/assets/covers/41811496.jpg"}, {"@type": "ListItem", "position": 12, "name": "OpenFrontIO", "url": "https://threejsgame.com/games/g-902137162", "image": "https://threejsgame.com/assets/covers/902137162.jpg"}, {"@type": "ListItem", "position": 13, "name": "paint-board", "url": "https://threejsgame.com/games/g-534574923", "image": "https://threejsgame.com/assets/covers/534574923.jpg"}, {"@type": "ListItem", "position": 14, "name": "LiveGalGame", "url": "https://threejsgame.com/games/g-1065677698", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 15, "name": "freeciv-web", "url": "https://threejsgame.com/games/g-10426059", "image": "https://threejsgame.com/assets/covers/10426059.jpg"}, {"@type": "ListItem", "position": 16, "name": "easystarjs", "url": "https://threejsgame.com/games/g-5961186", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 17, "name": "AncientBeast", "url": "https://threejsgame.com/games/g-2089437", "image": "https://threejsgame.com/assets/covers/2089437.jpg"}, {"@type": "ListItem", "position": 18, "name": "battle-city", "url": "https://threejsgame.com/games/g-83436064", "image": "https://threejsgame.com/assets/covers/83436064.jpg"}, {"@type": "ListItem", "position": 19, "name": "yulegeyu", "url": "https://threejsgame.com/games/g-537406874", "image": "https://threejsgame.com/assets/covers/537406874.jpg"}, {"@type": "ListItem", "position": 20, "name": "Hypersomnia", "url": "https://threejsgame.com/games/g-11343009", "image": "https://threejsgame.com/assets/covers/11343009.jpg"}, {"@type": "ListItem", "position": 21, "name": "vimmaster", "url": "https://threejsgame.com/games/g-1045681332", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 22, "name": "pacman", "url": "https://threejsgame.com/games/g-48824336", "image": "https://threejsgame.com/assets/covers/48824336.jpg"}, {"@type": "ListItem", "position": 23, "name": "Game-Save-Manager", "url": "https://threejsgame.com/games/g-738276167", "image": "https://threejsgame.com/assets/covers/738276167.jpg"}, {"@type": "ListItem", "position": 24, "name": "tower_game", "url": "https://threejsgame.com/games/g-125806847", "image": "https://threejsgame.com/assets/covers/125806847.jpg"}, {"@type": "ListItem", "position": 25, "name": "bonsai", "url": "https://threejsgame.com/games/g-74796411", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 26, "name": "k8sgames", "url": "https://threejsgame.com/games/g-1158430198", "image": "https://threejsgame.com/assets/covers/1158430198.jpg"}, {"@type": "ListItem", "position": 27, "name": "flatris", "url": "https://threejsgame.com/games/g-20853547", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 28, "name": "handle", "url": "https://threejsgame.com/games/g-453157608", "image": "https://threejsgame.com/assets/covers/453157608.jpg"}, {"@type": "ListItem", "position": 29, "name": "daxigua", "url": "https://threejsgame.com/games/g-333688683", "image": "https://threejsgame.com/assets/og-cover.png"}, {"@type": "ListItem", "position": 30, "name": "one-html-page-challenge", "url": "https://threejsgame.com/games/g-194445383", "image": "https://threejsgame.com/assets/covers/194445383.jpg"}]}</script>
 <!-- SEO:JSONLD:END -->
 </head>
 <body>
@@ -50,8 +52,8 @@
 <!-- ===== Top bar ===== -->
 <div class="topbar">
   <div class="wrap topbar-inner">
-    <span class="topbar-tag">🎮 全网开源小游戏精选</span>
-    <span class="topbar-right">完全免费 · 开源收集 · 即点即玩</span>
+    <span class="topbar-tag" data-i18n="topbar.tag">🎮 Curated open-source web games</span>
+    <span class="topbar-right" data-i18n="topbar.right">Free forever · Open source · Click and play</span>
   </div>
 </div>
 
@@ -63,26 +65,27 @@
       <span class="brand-name">PLAY<span>VERSE</span></span>
     </a>
     <nav class="main-nav">
-      <a href="#explore" class="active">探索游戏</a>
-      <a href="#categories">分类</a>
-      <a href="#trending">热门榜</a>
-      <a href="#about">关于</a>
+      <a href="#explore" class="active" data-i18n="nav.explore">Explore</a>
+      <a href="#categories" data-i18n="nav.categories">Genres</a>
+      <a href="#trending" data-i18n="nav.trending">Trending</a>
+      <a href="#about" data-i18n="nav.about">About</a>
     </nav>
     <div class="header-actions">
-      <button class="btn-icon" id="favBtn" title="我的收藏" aria-label="我的收藏">❤️ <span class="btn-badge" id="favCount"></span></button>
-      <button class="btn-icon" id="historyBtn" title="最近游玩" aria-label="最近游玩">🕑</button>
-      <button class="btn-random" id="randomBtn" title="随机开一局">🎲 手气不错</button>
-      <button class="btn-icon btn-install" id="installBtn" hidden title="安装到主屏，离线也能打开" aria-label="安装到主屏">⤓</button>
+      <button class="btn-icon" id="favBtn" data-i18n-title="hdr.fav" aria-label="My favorites">❤️ <span class="btn-badge" id="favCount"></span></button>
+      <button class="btn-icon" id="historyBtn" data-i18n-title="hdr.hist" aria-label="Recently played">🕑</button>
+      <button class="btn-random" id="randomBtn" data-i18n-title="hdr.random" data-i18n="hdr.random">🎲 Surprise me</button>
+      <button class="btn-icon" id="langBtn" data-i18n-title="lang.tip" aria-label="Language">中文</button>
+      <button class="btn-icon btn-install" id="installBtn" hidden data-i18n-title="hdr.install" aria-label="Install to your home screen">⤓</button>
     </div>
   </div>
 </header>
 
 <main id="main-content">
 <!-- v1.7 FEAT-05: offline notice + iOS add-to-home-screen hint -->
-<div class="offline-bar" id="offlineBar" hidden>📡 当前离线：目录和已看过的封面还能看，游戏本体需要联网才能打开</div>
+<div class="offline-bar" id="offlineBar" hidden data-i18n="offline.bar">📡 You are offline: the catalogue and screenshots you already saw still load, games need a connection</div>
 <div class="a2hs-banner" id="a2hsBanner" hidden>
-  <span>📲 把 PLAYVERSE 加到主屏：点 Safari 底部「分享」→「添加到主屏幕」，下次点开即玩、离线也能翻目录。</span>
-  <button type="button" id="a2hsClose" aria-label="关闭安装提示">✕</button>
+  <span data-i18n="a2hs.text">📲 Add PLAYVERSE to your home screen: tap “Share” in Safari → “Add to Home Screen”. Next time it opens instantly and the catalogue works offline.</span>
+  <button type="button" id="a2hsClose" data-i18n-title="a2hs.close" aria-label="Dismiss install hint">✕</button>
 </div>
 <!-- ===== Hero ===== -->
 <section class="hero" id="top">
@@ -91,20 +94,20 @@
   <div class="wrap hero-inner">
     <div class="hero-content">
       <div class="hero-kicker"><span class="dot"></span> THE OPEN-SOURCE ARCADE</div>
-      <h1 class="hero-title">把整个互联网<br /><em>好玩的 JS 小游戏</em><br />装进一个网站</h1>
-      <p class="hero-sub">从 GitHub 开源项目到独立开发者作品，精选 <b id="heroCount">—</b> 款免费浏览器小游戏。按类型整理，点开就能在站内玩，源码随便看。</p>
+      <h1 class="hero-title" data-i18n-html="hero.title">The whole internet’s<br /><em>best browser games</em><br />in one arcade</h1>
+      <p class="hero-sub"><span data-i18n="hero.sub.pre">From GitHub open-source projects to indie makers — </span><b id="heroCount">—</b><span data-i18n="hero.sub.mid"> free browser games, sorted by genre. Play them right here, read the source whenever you want.</span></p>
       <div class="hero-search">
         <span class="search-icon">⌕</span>
-        <input type="text" id="heroSearch" placeholder="搜索游戏名、类型、技术栈…" autocomplete="off" />
-        <button id="heroSearchBtn">搜索</button>
+        <input type="text" id="heroSearch" data-i18n-ph="hero.search.ph" placeholder="Search a game, a genre, a tech stack…" autocomplete="off" />
+        <button id="heroSearchBtn" data-i18n="hero.search.btn">Search</button>
       </div>
       <!-- v1.7 FEAT-03: recent search keywords (localStorage pv_searches) -->
       <div class="search-hist" id="searchHist" hidden></div>
       <div class="hero-stats" id="heroStats">
-        <div class="stat"><b id="statGames">—</b><span>收录游戏</span></div>
-        <div class="stat"><b id="statCats">—</b><span>游戏分类</span></div>
-        <div class="stat"><b id="statPlayable">—</b><span>可直接玩</span></div>
-        <div class="stat"><b id="statUpdated">—</b><span>最近更新</span></div>
+        <div class="stat"><b id="statGames">—</b><span data-i18n="stat.games">Games indexed</span></div>
+        <div class="stat"><b id="statCats">—</b><span data-i18n="stat.cats">Genres</span></div>
+        <div class="stat"><b id="statPlayable">—</b><span data-i18n="stat.playable">Playable now</span></div>
+        <div class="stat"><b id="statUpdated">—</b><span data-i18n="stat.updated">Last updated</span></div>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -122,13 +125,27 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2 class="section-title"><span class="bolt">⚡</span> 现在就能玩</h2>
-        <p class="section-desc">不用下载、不用注册，点开直接开一局</p>
+        <h2 class="section-title"><span class="bolt">⚡</span> <span data-i18n="quick.title">Play right now</span></h2>
+        <p class="section-desc" data-i18n="quick.desc">No download, no sign-up — click and you are in</p>
       </div>
-      <a href="#explore" class="see-all">全部游戏 →</a>
+      <a href="#explore" class="see-all" data-i18n="quick.all">All games →</a>
     </div>
   </div>
   <div class="quick-rail" id="quickRail"><div class="quick-rail-inner" id="quickRailInner"></div></div>
+</section>
+
+<!-- ===== Fresh picks rail (v1.8 P0): the reason to come back ===== -->
+<section class="quick-section" id="freshPlay">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title"><span class="bolt">✨</span> <span data-i18n="fresh.title">Fresh on the shelf</span></h2>
+        <p class="section-desc" data-i18n="fresh.desc">Newly indexed and playable right now</p>
+      </div>
+      <a href="#explore" class="see-all" data-i18n="fresh.all">Browse everything →</a>
+    </div>
+  </div>
+  <div class="quick-rail"><div class="quick-rail-inner" id="freshRailInner"></div></div>
 </section>
 
 <!-- ===== Categories strip ===== -->
@@ -136,8 +153,8 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2 class="section-title">按类型探索</h2>
-        <p class="section-desc">挑一个你今天的心情</p>
+        <h2 class="section-title" data-i18n="cats.title">Browse by genre</h2>
+        <p class="section-desc" data-i18n="cats.desc">Pick the mood you are in</p>
       </div>
     </div>
     <div class="cat-grid" id="catGrid"></div>
@@ -149,10 +166,10 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2 class="section-title"><span class="flame">🔥</span> 热门精选</h2>
-        <p class="section-desc">社区星标最高的作品</p>
+        <h2 class="section-title"><span class="flame">🔥</span> <span data-i18n="trend.title">Trending picks</span></h2>
+        <p class="section-desc" data-i18n="trend.desc">The community’s most-starred work</p>
       </div>
-      <a href="#explore" class="see-all">查看全部 →</a>
+      <a href="#explore" class="see-all" data-i18n="trend.all">See all →</a>
     </div>
     <div class="trend-row" id="trendRow"></div>
   </div>
@@ -172,47 +189,47 @@
   <div class="wrap">
     <div class="section-head explore-head">
       <div>
-        <h2 class="section-title">全部游戏库</h2>
-        <p class="section-desc"><span id="resultCount">—</span> 款游戏，慢慢挑</p>
+        <h2 class="section-title" data-i18n="explore.title">The whole library</h2>
+        <p class="section-desc"><span id="resultCount">—</span> <span data-i18n="explore.desc">games, take your time</span></p>
       </div>
       <div class="view-note" id="activeFilterLabel"></div>
     </div>
 
     <div class="filter-bar">
       <div class="filter-left">
-        <button class="chip active" data-cat="全部">全部</button>
+        <button class="chip active" id="chipAll" data-cat="全部" data-i18n="filter.all">All</button>
         <!-- category chips injected -->
       </div>
       <div class="filter-right">
         <label class="select-wrap">
-          <select id="engineFilter" aria-label="按技术筛选">
-            <option value="全部">全部引擎</option>
+          <select id="engineFilter" data-i18n-aria="filter.engineAria" aria-label="Filter by engine">
+            <option value="全部" data-i18n="filter.engineAll">All engines</option>
           </select>
         </label>
         <label class="select-wrap">
-          <select id="sortFilter" aria-label="排序方式">
-            <option value="stars">★ 最热门</option>
-            <option value="updated">最近更新</option>
-            <option value="name">名称 A–Z</option>
-            <option value="random">随机打乱</option>
+          <select id="sortFilter" data-i18n-aria="filter.sortAria" aria-label="Sort order">
+            <option value="stars" data-i18n="sort.stars">★ Most popular</option>
+            <option value="updated" data-i18n="sort.updated">Recently updated</option>
+            <option value="name" data-i18n="sort.name">Name A–Z</option>
+            <option value="random" data-i18n="sort.random">Shuffle</option>
           </select>
         </label>
-        <label class="switch-wrap" title="只显示可直接在线玩的游戏">
+        <label class="switch-wrap" data-i18n-title="filter.playableTip" title="Show only games you can play in the browser">
           <input type="checkbox" id="playableOnly" />
           <span class="switch"></span>
-          <span class="switch-label">仅可玩</span>
+          <span class="switch-label" data-i18n="filter.playable">Playable only</span>
         </label>
       </div>
     </div>
 
     <div class="search-inline">
       <span>⌕</span>
-      <input type="text" id="inlineSearch" placeholder="在当前结果中搜索…" />
+      <input type="text" id="inlineSearch" data-i18n-ph="inline.ph" placeholder="Search within these results…" />
     </div>
 
     <div class="game-grid" id="gameGrid"></div>
     <div class="load-more-wrap">
-      <button class="load-more" id="loadMore">加载更多游戏</button>
+      <button class="load-more" id="loadMore" data-i18n="loadmore">Load more games</button>
     </div>
   </div>
 </section>
@@ -221,26 +238,26 @@
 <section class="about-section" id="about">
   <div class="wrap about-inner">
     <div class="about-text">
-      <h2 class="section-title">关于 PLAYVERSE</h2>
-      <p>这是一个<strong>免费、开源</strong>的浏览器小游戏聚合站。我们从公开网络与 GitHub 上收集已经发布、可玩、有趣的 JavaScript / HTML5 游戏项目，按类型整理成一个统一入口，精选后可在站内直接试玩。</p>
-      <p>每款游戏都保留原始出处与开源许可信息。点「开始游戏」优先在站内试玩，若作者站禁止嵌入则进入中转页前往；点「查看源码」直达 GitHub 仓库——支持原作者，才是开源生态的正确打开方式。少量展示广告用于支持站点运营。</p>
+      <h2 class="section-title" data-i18n="about.title">About PLAYVERSE</h2>
+      <p data-i18n-html="about.p1">PLAYVERSE is a <strong>free, open-source</strong> arcade of browser games. We collect JavaScript / HTML5 games that are already published and actually playable, sort them into genres, and put them behind one front door.</p>
+      <p data-i18n-html="about.p2">Every entry keeps its original source and open-source licence. “Play” opens the game in-site; if the author’s site refuses embedding we hand you off through an interstitial. “View source” goes straight to the GitHub repo — backing the original author is how open source is supposed to work. A small amount of on-page advertising funds the site.</p>
       <div class="about-badges">
-        <span>⚖️ 尊重开源许可</span><span>🔓 完全免费</span><span>🌐 即点即玩</span><span>❤️ 收藏回访</span>
+        <span data-i18n="about.b1">⚖️ Open-source licences respected</span><span data-i18n="about.b2">🔓 Free forever</span><span data-i18n="about.b3">🌐 Click and play</span><span data-i18n="about.b4">❤️ Favouriting works offline</span>
       </div>
     </div>
     <div class="about-card">
-      <div class="about-card-top">数据来自</div>
+      <div class="about-card-top" data-i18n="about.cardTop">Data comes from</div>
       <div class="about-card-logo">GitHub <span>opensource</span></div>
-      <p>全部条目源于公开搜索与 GitHub 开源仓库，经去重、分类与整理生成。</p>
+      <p data-i18n="about.cardP">Every entry starts from public search and GitHub open-source repositories, then gets de-duplicated, classified and curated.</p>
     </div>
   </div>
 </section>
 
 <!-- SEO: crawlable static game index (populated by scripts/seo.py, visually hidden but readable by crawlers) -->
-<section class="seo-index" id="seoIndex" aria-label="游戏索引">
-  <h2>Three.js 小游戏索引</h2>
+<section class="seo-index" id="seoIndex" data-i18n-aria="seo.aria" aria-label="Game index">
+  <h2 data-i18n="seo.index">Three.js games index</h2>
   <!-- SEO:INDEX:START -->
-<ul><li><a href="/category/action">动作冒险 Three.js 小游戏</a></li><li><a href="/category/puzzle">解谜益智 Three.js 小游戏</a></li><li><a href="/category/strategy">策略战棋 Three.js 小游戏</a></li><li><a href="/category/rpg">角色扮演 Three.js 小游戏</a></li><li><a href="/category/shooter">射击 Three.js 小游戏</a></li><li><a href="/category/racing">竞速体育 Three.js 小游戏</a></li><li><a href="/category/casual">休闲街机 Three.js 小游戏</a></li><li><a href="/category/simulation">模拟经营 Three.js 小游戏</a></li><li><a href="/category/3d">3D Three.js 小游戏</a></li><li><a href="/category/multiplayer">多人在线 Three.js 小游戏</a></li><li><a href="/category/education">儿童教育 Three.js 小游戏</a></li><li><a href="/category/others">其他 Three.js 小游戏</a></li><li><a href="/games/g-17446152">2048</a> — The source code for 2048</li><li><a href="/games/g-34798315">warriorjs</a> — 🏰 An exciting game of programming and Artificial Intelligence</li><li><a href="/games/g-76954504">react-tetris</a> — Use React, Redux, Immutable to code Tetris. 🎮</li><li><a href="/games/g-32231207">endless-sky</a> — Space exploration, trading, and combat game.</li><li><a href="/games/g-46774900">flexboxfroggy</a> — A game for learning CSS flexbox 🐸</li><li><a href="/games/g-255365829">shapez.io</a> — shapez is an open source base building game on Steam inspired by factorio!</li><li><a href="/games/g-1100973251">server-survival</a> — Tower defense game that teaches cloud architecture. Build infrastructure, survive traffic,</li><li><a href="/games/g-86634297">gridgarden</a> — A game for learning CSS grid layout 🥕</li><li><a href="/games/g-231135514">isocity</a> — A isometric city builder in JavaScript</li><li><a href="/games/g-153937474">sandspiel</a> — Creative cellular automata browser game</li><li><a href="/games/g-41811496">deck-of-cards</a> — Deck of Cards (old version)</li><li><a href="/games/g-902137162">OpenFrontIO</a> — Online browser-based RTS game</li><li><a href="/games/g-534574923">paint-board</a> — 🎨  A powerful multi-end drawing board that brings together a lot of creative brushes to ex</li><li><a href="/games/g-1065677698">LiveGalGame</a> — 修复了现实世界里和异性对话没有选择项的 Bug</li><li><a href="/games/g-10426059">freeciv-web</a> — Freeciv-web is an Open Source strategy game implemented in HTML5 and WebGL, which can be p</li><li><a href="/games/g-5961186">easystarjs</a> — An asynchronous A* pathfinding API written in Javascript.</li><li><a href="/games/g-2089437">AncientBeast</a> — The Turn Based Strategy Game/eSport. Master your beasts! 🐺</li><li><a href="/games/g-83436064">battle-city</a> — 🎮 Battle city remake built with react.</li><li><a href="/games/g-537406874">yulegeyu</a> — 鱼了个鱼（yulegeyu）是程序员鱼皮基于 Vue 3、TypeScript、Vite 与 Ant Design Vue 实现的纯前端开源三消 H5 网页小游戏，完整复刻了热门叠</li><li><a href="/games/g-11343009">Hypersomnia</a> — Multiplayer top-down shooter made from scratch in C++. Web version: https://play.hypersomn</li><li><a href="/games/g-1045681332">vimmaster</a> — VIM Master: in-browser game that teaches core Vim motions and editing commands through sho</li><li><a href="/games/g-48824336">pacman</a> — 基于HTML5的吃豆人游戏 - 经典游戏开发样例_Pacman based on HTML5</li><li><a href="/games/g-738276167">Game-Save-Manager</a> — Easily backup and restore your game saves anytime</li><li><a href="/games/g-125806847">tower_game</a> — 💒 HTML5 Canvas Tower Building Game 🏢🏬🏦🏯🏰</li><li><a href="/games/g-74796411">bonsai</a> — The procedural generation voxel engine</li><li><a href="/games/g-1158430198">k8sgames</a> — Learn Kubernetes by playing. Deploy pods, fix CrashLoopBackOff, type real kubectl commands</li><li><a href="/games/g-20853547">flatris</a> — Fast-paced two-player web game</li><li><a href="/games/g-453157608">handle</a> — A Chinese Hanzi variation of Wordle - 汉字 Wordle</li><li><a href="/games/g-333688683">daxigua</a> — 合成大西瓜（daxigua）开源魔改与快速发布项目由程序员鱼皮整理制作，基于 Cocos2d-js 物理引擎与 Canvas 刚体碰撞实现经典的合成大西瓜 H5 休闲网页小游戏，并</li><li><a href="/games/g-194445383">one-html-page-challenge</a> — Can you create something cool without modern tools?</li><li><a href="/games/g-284733206">CyberCodeOnline</a> — Cyberpunk Text MMO RPG, built with React.js &amp; Typescript</li><li><a href="/games/g-51061236">snake</a> — A silly snake game on the browser URL</li><li><a href="/games/g-23320068">blockly-games</a> — Games for tomorrow&#x27;s programmers.</li><li><a href="/games/g-160850110">Evolve</a> — An incremental game about evolving a civilization</li><li><a href="/games/g-50200097">phaser-es6-webpack</a> — A bootstrap project for create games with Phaser + ES6 + Webpack.</li><li><a href="/games/g-409048369">moyu</a> — 2000个摸鱼小游戏、小工具源码集合及在线演示</li><li><a href="/games/g-27923115">casino-server</a> — :fire: An online poker game server powered by Redis, node.js and socket.io</li><li><a href="/games/g-91297510">Expo-Crossy-Road</a> — 🐥🚙 Crossy Road game clone made in Expo (iOS, Android, web), THREE.js, Tween, React Native.</li><li><a href="/games/g-1158098428">MCTier</a> — A virtual LAN gaming tool built for gamers, compatible with all LAN games. Easily bypass n</li><li><a href="/games/g-751013910">Razzia</a> — A self-hosted, open-source quiz platform for smaller events.</li><li><a href="/games/g-178379053">kubeinvaders</a> — Gamified Chaos Engineering Tool for Kubernetes</li><li><a href="/games/g-444190165">sprig</a> — 🍃 Learn to code by making games in a JavaScript web-based game editor.</li><li><a href="/games/g-243930206">pikachu-volleyball</a> — Pikachu Volleyball reimplemented in JavaScript by reverse engineering the original game</li><li><a href="/games/g-1238424658">mykonos-island-voxels</a> — A browser-based isometric island builder with the soft, sun-bleached look of Mykonos. Vani</li><li><a href="/games/g-233732978">dotnet-console-games</a> — Game examples implemented as .NET console applications primarily for providing education a</li><li><a href="/games/g-813394708">XStreaming</a> — Open source Xbox streaming(remote play) client that allows you stream Xbox and play xCloud</li><li><a href="/games/g-189204570">quadplay</a> — The quadplay✜ fantasy console</li><li><a href="/games/g-1402121018">genex-desktop</a> — Open-source desktop app for AI-native game dev. Build in Unreal Engine, Unity, Godot, Robl</li><li><a href="/games/g-17141004">floppybird</a> — Floppy Bird (OS)</li><li><a href="/games/g-59441745">contained.af</a> — A stupid game for learning about containers, capabilities, and syscalls.</li><li><a href="/games/g-36055767">emoji-minesweeper</a> — :boom::bomb::boom:</li><li><a href="/games/g-190750590">Never-Blink</a> — 👀Blink and lose.</li><li><a href="/games/g-48744267">FXGLGames</a> — This repo contains sample games built with FXGL</li><li><a href="/games/g-121100479">so-many-games</a> — 小游戏集合，一个场景一个游戏，Cocos Creator+TypeScript 制作，2018年春节无聊之作。连载中</li><li><a href="/games/g-92997616">expo-three</a> — Utilities for using THREE.js on Expo</li><li><a href="/games/g-68475917">secret-hitler</a> — A web adaptation of the social deduction board game Secret Hitler, originally developed in</li><li><a href="/games/g-77648370">openscope</a> — openScope Air Traffic Control Simulator</li><li><a href="/games/g-289740382">lainTSX</a> — WebGL implementation of the Serial Experiments Lain PSX game</li><li><a href="/games/g-673299319">gallery</a> — Digital exhibition project developed based on three.js.</li><li><a href="/games/g-117901765">pillar-valley</a> — 👾A cross-platform video game built with Expo and three.js</li><li><a href="/games/g-1062041316">Questarr</a> — Questarr is an *Arr-inspired game manager that helps you discover, track, and automaticall</li><li><a href="/games/g-187229297">nibbler</a> — Chess analysis GUI for UCI engines, with extra features for Leela (Lc0) in particular.</li><li><a href="/games/g-167024556">phaser-catch-the-cat</a> — An HTML5 game &#x27;Catch The Cat&#x27; powered by Phaser 3</li><li><a href="/games/g-188906795">Kaetram-Open</a> — Kaetram is an open-source 2D HTML5 MMORPG. It is an extended version of BrowserQuest (BQ).</li><li><a href="/games/g-1110128989">Aurora-OS.js</a> — Aurora OS.js — extensible web OS game and hacking simulator framework for developers and g</li><li><a href="/games/g-1129412343">wolfcha</a> — AI Werewolf game. You take one seat, LLM players fill the rest. AI 狼人杀。</li><li><a href="/games/g-1241158851">game-icon-pack</a> — 800+ rounded style icons</li><li><a href="/games/g-11308080">node-gamedig</a> — Query game servers and not only! Node.JS/Deno/Bun or Bash (via the CLI).</li><li><a href="/games/g-13899796">micropolisJS</a> — A port of Micropolis to JS/HTML5</li><li><a href="/games/g-1355162478">leonida</a> — LEONIDA — a GTA VI-style open-world crime sandbox that runs in the browser (Three.js + Rap</li><li><a href="/games/g-95085984">pokeclicker</a> — The new and improved version of the popular idle/incremental PokéClicker</li><li><a href="/games/g-553264839">Peacock</a> — The Peacock Project is a HITMAN™ World of Assassination trilogy server replacement.</li><li><a href="/games/g-155432305">invaderz</a> — Space invaders, but the invaders evolve with genetic algorithm</li><li><a href="/games/g-129701983">wechatGame-all</a> — 微信小游戏集合，搜集的小游戏源码</li><li><a href="/games/g-1260546940">InternalBeyond</a> — 【Project-IB】边界之外：离线运行的单文件个人网站式项目，旨于维系情感的连续性。A single-file offline personal website, built </li><li><a href="/games/g-191574606">scribble.rs</a> — The free and privacy respecting pictionary game - Play at https://scribblers.bios-marcel.l</li><li><a href="/games/g-40529356">screeps</a> — TooAngel NPC / bot / source code for screeps</li><li><a href="/games/g-574833688">Termino.js</a> — Create a web based terminal on any website - great for games, animations and real world ap</li><li><a href="/games/g-2594863">DuckHunt-JS</a> — DuckHunt ported to JS and HTML5</li><li><a href="/games/g-200978523">ddz_game</a> — ddz_game 是一款其他的开源 原生 JS 小游戏，可在浏览器直接游玩。</li><li><a href="/games/g-5737604">quadtree-js</a> — A lightweight quadtree implementation for javascript</li><li><a href="/games/g-38980972">GameBoy-Online</a> — JavaScript GameBoy Color emulator.</li><li><a href="/games/g-1151925632">taoyuan</a> — 桃源乡: 一款文字版田园模拟经营游戏，灵感来自星露谷物语，采用像素 + 中国风视觉设计。</li><li><a href="/games/g-102725263">react-native-game-engine-handbook</a> — A React Native app showcasing some examples using react-native-game-engine 🐒✨</li><li><a href="/games/g-122245069">GoNorth</a> — GoNorth is a story and content planning tool for RPGs and other open world games.</li><li><a href="/games/g-26097329">gamehub.io</a> — Real-time multiplayer game server based on Node + Express + SocketIO + MongoDB + ElasticSe</li><li><a href="/games/g-118349038">wechat-weapp-Game-TNFB</a> — 实时在线答题微信小程序，类似头脑王者</li><li><a href="/games/g-80847105">Overmind</a> — AI for Screeps, a multiplayer programming strategy game</li><li><a href="/games/g-98410793">candybox2.github.io</a> — candybox2.github.io 是一款其他的开源 原生 JS 小游戏，可在浏览器直接游玩。</li><li><a href="/games/g-166296001">Design-Patterns-JavaScript</a> — A game to test your familiarity with the ‘Gang of Four’ design patterns implemented in Jav</li><li><a href="/games/g-149516564">reldens</a> — Reldens - You can make it - Open Source MMORPG Platform</li><li><a href="/games/g-45434054">d-zone</a> — An ambient life simulation driven by user activity within a Discord server</li><li><a href="/games/g-786549193">worldguessr</a> — Free &amp; Open source version of Geoguessr</li><li><a href="/games/g-1454221776">guizang-game-skill</a> — 歸藏 Game Skill：让 AI 从零做出能在浏览器里玩的 3D 动作游戏，附可玩演示《雾锁山门》。Agent skill for Claude Code / Codex th</li><li><a href="/games/g-1316388080">Claude-of-Tanks</a> — A World of Tanks-style armored combat simulator built directly with Three.js and Vite: 311</li><li><a href="/games/g-358006855">sightread</a> — 🎹 Learn to play piano</li><li><a href="/games/g-342961897">prismarine-web-client</a> — Minecraft web client running in your browser</li><li><a href="/games/g-702043840">threejs-tetris-react</a> — 🎮 3D Tetris game — 俄罗斯方块</li><li><a href="/games/g-561399884">Slash-The-Hordes</a> — Rougelite game, made in Cocos Creator</li><li><a href="/games/g-209198646">YarnClassic</a> — A tool for writing interactive dialogue in games!</li><li><a href="/games/g-239178174">dino3d</a> — 🦖 Google Chrome T-Rex Run! in 3D (WebGL experiment)</li><li><a href="/games/g-1113957394">ogame-vue-ts</a> — 一个基于 Vue 3 和 TypeScript 构建的现代化 OGame 太空策略游戏</li><li><a href="/games/g-432978301">rubiks-cube</a> — Rubik&#x27;s cube（魔方游戏）— threejs</li><li><a href="/games/g-634600436">suroi</a> — An open-source 2D battle royale game inspired by surviv.io. Work in progress.</li><li><a href="/games/g-228096495">ordinary-puzzles-app</a> — Mobile and web puzzle game built with React-Native</li><li><a href="/games/g-458438312">pokemon-style-game</a> — pokemon-style-game 是一款其他的开源 原生 JS 小游戏，可在浏览器直接游玩。</li><li><a href="/games/g-441067645">sandboxels</a> — In-browser falling-sand simulation game with over 500 elements and thousands of reactions.</li><li><a href="/games/g-101526901">socket-io-game</a> — Building a multiplayer online game with socket.io</li><li><a href="/games/g-104024833">React-2048-game</a> — :video_game: A fancy 2048 game build with react, redux best practices.</li><li><a href="/games/g-1845258">zengm</a> — Basketball GM (and other ZenGM games) are single-player sports management simulation games</li><li><a href="/games/g-224933723">openingtree</a> — Consolidated view of all your chess games from chess.com, lichess, grandmaster games or cu</li><li><a href="/games/g-554726122">project_web3_battle_game</a> — With a stunning design, interactive gameplay, smart wallet pairing, live interaction with </li><li><a href="/games/g-12182334">monopoly</a> — A fully functional Monopoly game in JavaScript and HTML/CSS. Play online: https://www.intr</li><li><a href="/games/g-493495194">nesbox</a> — Online multiplayer games platform</li><li><a href="/games/g-536085049">GameSentry</a> — 一款提高安全测试效率的工具</li><li><a href="/games/g-365625482">mk48</a> — Mk48.io ship combat game (repository commits may lag behind game updates)</li><li><a href="/games/g-209048263">TOSIOS</a> — The Open-Source IO Shooter is an open-source multiplayer game in the browser</li><li><a href="/games/g-1286309178">GameBlocks</a> — Concise, self-explanatory building blocks for AI coding agents to prototype browser-based </li><li><a href="/games/g-1415202039">inkline-town</a> — A town simulation in pale isometric line art, implemented with Ritmo ECS and PixiJs 3D</li><li><a href="/games/g-1450691405">reference-to-game</a> — Input-agnostic reference-to-game skill: preserve style and colors while building playable </li><li><a href="/games/g-126971030">thing-editor</a> — pixi.js based visual game editor</li><li><a href="/games/g-1432384811">AI-All-Round-Bench</a> — AI全能测评 | AI All-Round Bench: timed challenge benchmarks for AI coding agents, organized in</li><li><a href="/games/g-70352847">javascript-guessing-game</a> — You know there are too many JavaScript libraries when there is a game for it 🎯</li><li><a href="/games/g-254933953">Koi</a> — Koi Farm, a koi breeding game</li><li><a href="/games/g-78062659">Rotten-Soup</a> — A roguelike built with Vue, Vuetify, Tiled, rot.js, and PixiJS! Playable at https://rotten</li><li><a href="/games/g-691441580">Echo-Live</a> — 一款基于 Echo 的用于无声系虚拟主播直播的仿视觉小说对话框 OBS 插件</li><li><a href="/games/g-27056451">EgretGameEngine</a> — A game client engine in Egret</li><li><a href="/games/g-17910854">HappyFunTimes</a> — A System for creating 10-100+ player local games</li><li><a href="/games/g-437460137">word-master</a> — A Mastermind-like word guessing game</li><li><a href="/games/g-58505248">patchbay</a> — An alternative Secure Scuttlebutt client interface that is fully compatible with Patchwork</li><li><a href="/games/g-83148290">phaserquest</a> — Reproduction of Mozilla&#x27;s BrowserQuest using Phaser, socket.io and Node.js</li><li><a href="/games/g-423216273">gba.js.org</a> — Emulate GBA games for free, right in your browser.</li><li><a href="/games/g-65576660">clusterio</a> — internet communication for factorio mods</li><li><a href="/games/g-163403745">slotjs</a> — 🎰 Circular slot machine mobile-first SPA built using JavaScript, CSS variables and Emojis!</li><li><a href="/games/g-473287783">fighting-game</a> — fighting-game 是一款动作冒险的开源 原生 JS 小游戏，可在浏览器直接游玩。</li><li><a href="/games/g-464201268">lynxverse.io</a> — gamification service with a focus on charitable activities</li><li><a href="/games/g-431662331">geohub</a> — Free, open source geoguessr alternative</li><li><a href="/games/g-67820229">SpaceCompany</a> — An incremental game about Space Mining</li><li><a href="/games/g-147823587">js-equality-game</a> — The Worst Minesweeper 💣 Ever</li><li><a href="/games/g-395492135">roadroller</a> — Roadroller: Flattens Your JavaScript Demo</li><li><a href="/games/g-48848173">quantum-game</a> — Quantum Game (old version) - a puzzle game with real quantum mechanics in a browser</li><li><a href="/games/g-405584559">rewind</a> — A beatmap/replay analyzer for the rhythm game called osu!</li><li><a href="/games/g-664004">HTML5-Asteroids</a> — Pure Javascript Asteroids</li><li><a href="/games/g-25872408">CodeGame</a> — 🎮 JavaScript AI tank game</li><li><a href="/games/g-108989452">voxelengine3</a> — Voxel-engine in Javascript</li><li><a href="/games/g-152572325">star-battle</a> — 🎮 A spaceship shooting game developed using JavaScript ES6, Canvas</li><li><a href="/games/g-775526813">video2game</a> — Code release of Video2Game</li><li><a href="/games/g-1246774332">type-pal</a> — 用 TypeScript 从零重写《仙剑奇侠传》（1995），浏览器里能通关，附可视化编辑器 · A from-scratch TypeScript remake of PAL (</li><li><a href="/games/g-260727621">steam-deploy</a> — Github Action to deploy a game to Steam</li><li><a href="/games/g-373876355">cuberun</a> — A small 3D game built with react-three-fiber</li></ul>
+<ul><li><a href="/category/action">Action &amp; Adventure Three.js Games</a></li><li><a href="/category/puzzle">Puzzle Three.js Games</a></li><li><a href="/category/strategy">Strategy Three.js Games</a></li><li><a href="/category/rpg">RPG Three.js Games</a></li><li><a href="/category/shooter">Shooter Three.js Games</a></li><li><a href="/category/racing">Racing &amp; Sports Three.js Games</a></li><li><a href="/category/casual">Casual &amp; Arcade Three.js Games</a></li><li><a href="/category/simulation">Simulation Three.js Games</a></li><li><a href="/category/3d">3D Games Three.js Games</a></li><li><a href="/category/multiplayer">Multiplayer Three.js Games</a></li><li><a href="/category/education">Kids &amp; Education Three.js Games</a></li><li><a href="/category/others">More Three.js Games</a></li><li><a href="/games/g-17446152">2048</a> — The source code for 2048</li><li><a href="/games/g-34798315">warriorjs</a> — 🏰 An exciting game of programming and Artificial Intelligence</li><li><a href="/games/g-76954504">react-tetris</a> — Use React, Redux, Immutable to code Tetris. 🎮</li><li><a href="/games/g-32231207">endless-sky</a> — Space exploration, trading, and combat game.</li><li><a href="/games/g-46774900">flexboxfroggy</a> — A game for learning CSS flexbox 🐸</li><li><a href="/games/g-255365829">shapez.io</a> — shapez is an open source base building game on Steam inspired by factorio!</li><li><a href="/games/g-1100973251">server-survival</a> — Tower defense game that teaches cloud architecture. Build infrastructure, survive traffic,</li><li><a href="/games/g-86634297">gridgarden</a> — A game for learning CSS grid layout 🥕</li><li><a href="/games/g-231135514">isocity</a> — A isometric city builder in JavaScript</li><li><a href="/games/g-153937474">sandspiel</a> — Creative cellular automata browser game</li><li><a href="/games/g-41811496">deck-of-cards</a> — Deck of Cards (old version)</li><li><a href="/games/g-902137162">OpenFrontIO</a> — Online browser-based RTS game</li><li><a href="/games/g-534574923">paint-board</a> — 🎨 A powerful multi-end drawing board that brings together a lot of creative brushes to exp</li><li><a href="/games/g-1065677698">LiveGalGame</a> — Play LiveGalGame free in your browser: an open-source others title made with vanilla JavaS</li><li><a href="/games/g-10426059">freeciv-web</a> — Freeciv-web is an Open Source strategy game implemented in HTML5 and WebGL, which can be p</li><li><a href="/games/g-5961186">easystarjs</a> — An asynchronous A* pathfinding API written in Javascript.</li><li><a href="/games/g-2089437">AncientBeast</a> — The Turn Based Strategy Game/eSport. Master your beasts! 🐺</li><li><a href="/games/g-83436064">battle-city</a> — 🎮 Battle city remake built with react.</li><li><a href="/games/g-537406874">yulegeyu</a> — Play yulegeyu free in your browser: an open-source puzzle title made with vanilla JavaScri</li><li><a href="/games/g-11343009">Hypersomnia</a> — Multiplayer top-down shooter made from scratch in C++. Web version: https://play.hypersomn</li><li><a href="/games/g-1045681332">vimmaster</a> — VIM Master: in-browser game that teaches core Vim motions and editing commands through sho</li><li><a href="/games/g-48824336">pacman</a> — pacman is a free open-source casual &amp; arcade game built with Canvas under the MIT lice</li><li><a href="/games/g-738276167">Game-Save-Manager</a> — Easily backup and restore your game saves anytime</li><li><a href="/games/g-125806847">tower_game</a> — 💒 HTML5 Canvas Tower Building Game 🏢🏬🏦🏯🏰</li><li><a href="/games/g-74796411">bonsai</a> — The procedural generation voxel engine</li><li><a href="/games/g-1158430198">k8sgames</a> — Learn Kubernetes by playing. Deploy pods, fix CrashLoopBackOff, type real kubectl commands</li><li><a href="/games/g-20853547">flatris</a> — Fast-paced two-player web game</li><li><a href="/games/g-453157608">handle</a> — handle is a free open-source puzzle game built with vanilla JavaScript under the MIT licen</li><li><a href="/games/g-333688683">daxigua</a> — daxigua brings a puzzle experience to the web, built on Canvas and last updated 2026-11-23</li><li><a href="/games/g-194445383">one-html-page-challenge</a> — Can you create something cool without modern tools?</li><li><a href="/games/g-284733206">CyberCodeOnline</a> — Cyberpunk Text MMO RPG, built with React.js &amp; Typescript</li><li><a href="/games/g-51061236">snake</a> — A silly snake game on the browser URL</li><li><a href="/games/g-23320068">blockly-games</a> — Games for tomorrow&#x27;s programmers.</li><li><a href="/games/g-160850110">Evolve</a> — An incremental game about evolving a civilization</li><li><a href="/games/g-50200097">phaser-es6-webpack</a> — A bootstrap project for create games with Phaser + ES6 + Webpack.</li><li><a href="/games/g-409048369">moyu</a> — A others browser game written in vanilla JavaScript by haiyong-dev. It is open source on G</li><li><a href="/games/g-27923115">casino-server</a> — :fire: An online poker game server powered by Redis, node.js and socket.io</li><li><a href="/games/g-91297510">Expo-Crossy-Road</a> — 🐥🚙 Crossy Road game clone made in Expo (iOS, Android, web), THREE.js, Tween, React Native.</li><li><a href="/games/g-1158098428">MCTier</a> — MCTier is a free open-source 3d games game built with vanilla JavaScript, playable right i</li><li><a href="/games/g-751013910">Razzia</a> — A self-hosted, open-source quiz platform for smaller events.</li><li><a href="/games/g-178379053">kubeinvaders</a> — Gamified Chaos Engineering Tool for Kubernetes</li><li><a href="/games/g-444190165">sprig</a> — 🍃 Learn to code by making games in a JavaScript web-based game editor.</li><li><a href="/games/g-243930206">pikachu-volleyball</a> — Pikachu Volleyball reimplemented in JavaScript by reverse engineering the original game</li><li><a href="/games/g-1238424658">mykonos-island-voxels</a> — A browser-based isometric island builder with the soft, sun-bleached look of Mykonos. Vani</li><li><a href="/games/g-233732978">dotnet-console-games</a> — Game examples implemented as .NET console applications primarily for providing education a</li><li><a href="/games/g-813394708">XStreaming</a> — Open source Xbox streaming(remote play) client that allows you stream Xbox and play xCloud</li><li><a href="/games/g-189204570">quadplay</a> — The quadplay✜ fantasy console</li><li><a href="/games/g-1402121018">genex-desktop</a> — Open-source desktop app for AI-native game dev. Build in Unreal Engine, Unity, Godot, Robl</li><li><a href="/games/g-17141004">floppybird</a> — Floppy Bird (OS)</li><li><a href="/games/g-59441745">contained.af</a> — A stupid game for learning about containers, capabilities, and syscalls.</li><li><a href="/games/g-36055767">emoji-minesweeper</a> — :boom::bomb::boom:</li><li><a href="/games/g-190750590">Never-Blink</a> — 👀Blink and lose.</li><li><a href="/games/g-48744267">FXGLGames</a> — This repo contains sample games built with FXGL</li><li><a href="/games/g-121100479">so-many-games</a> — so-many-games brings a others experience to the web, built on vanilla JavaScript and last </li><li><a href="/games/g-92997616">expo-three</a> — Utilities for using THREE.js on Expo</li><li><a href="/games/g-68475917">secret-hitler</a> — A web adaptation of the social deduction board game Secret Hitler, originally developed in</li><li><a href="/games/g-77648370">openscope</a> — openScope Air Traffic Control Simulator</li><li><a href="/games/g-289740382">lainTSX</a> — WebGL implementation of the Serial Experiments Lain PSX game</li><li><a href="/games/g-673299319">gallery</a> — Digital exhibition project developed based on three.js.</li><li><a href="/games/g-117901765">pillar-valley</a> — 👾A cross-platform video game built with Expo and three.js</li><li><a href="/games/g-1062041316">Questarr</a> — Questarr is an *Arr-inspired game manager that helps you discover, track, and automaticall</li><li><a href="/games/g-187229297">nibbler</a> — Chess analysis GUI for UCI engines, with extra features for Leela (Lc0) in particular.</li><li><a href="/games/g-167024556">phaser-catch-the-cat</a> — An HTML5 game &#x27;Catch The Cat&#x27; powered by Phaser 3</li><li><a href="/games/g-188906795">Kaetram-Open</a> — Kaetram is an open-source 2D HTML5 MMORPG. It is an extended version of BrowserQuest (BQ).</li><li><a href="/games/g-1110128989">Aurora-OS.js</a> — Aurora OS.js — extensible web OS game and hacking simulator framework for developers and g</li><li><a href="/games/g-1129412343">wolfcha</a> — wolfcha brings a others experience to the web, built on vanilla JavaScript and last update</li><li><a href="/games/g-1241158851">game-icon-pack</a> — 800+ rounded style icons</li><li><a href="/games/g-11308080">node-gamedig</a> — Query game servers and not only! Node.JS/Deno/Bun or Bash (via the CLI).</li><li><a href="/games/g-13899796">micropolisJS</a> — A port of Micropolis to JS/HTML5</li><li><a href="/games/g-1355162478">leonida</a> — LEONIDA — a GTA VI-style open-world crime sandbox that runs in the browser (Three.js + Rap</li><li><a href="/games/g-95085984">pokeclicker</a> — The new and improved version of the popular idle/incremental PokéClicker</li><li><a href="/games/g-553264839">Peacock</a> — The Peacock Project is a HITMAN™ World of Assassination trilogy server replacement.</li><li><a href="/games/g-155432305">invaderz</a> — Space invaders, but the invaders evolve with genetic algorithm</li><li><a href="/games/g-129701983">wechatGame-all</a> — wechatGame-all brings a others experience to the web, built on vanilla JavaScript and last</li><li><a href="/games/g-1260546940">InternalBeyond</a> — InternalBeyond is a free open-source others game built with HTML5, playable right in your </li><li><a href="/games/g-191574606">scribble.rs</a> — The free and privacy respecting pictionary game - Play at https://scribblers.bios-marcel.l</li><li><a href="/games/g-40529356">screeps</a> — TooAngel NPC / bot / source code for screeps</li><li><a href="/games/g-574833688">Termino.js</a> — Create a web based terminal on any website - great for games, animations and real world ap</li><li><a href="/games/g-2594863">DuckHunt-JS</a> — DuckHunt ported to JS and HTML5</li><li><a href="/games/g-200978523">ddz_game</a> — ddz_game brings a others experience to the web, built on vanilla JavaScript and last updat</li><li><a href="/games/g-5737604">quadtree-js</a> — A lightweight quadtree implementation for javascript</li><li><a href="/games/g-38980972">GameBoy-Online</a> — JavaScript GameBoy Color emulator.</li><li><a href="/games/g-1151925632">taoyuan</a> — taoyuan is a free open-source simulation game built with vanilla JavaScript, playable righ</li><li><a href="/games/g-102725263">react-native-game-engine-handbook</a> — A React Native app showcasing some examples using react-native-game-engine 🐒✨</li><li><a href="/games/g-122245069">GoNorth</a> — GoNorth is a story and content planning tool for RPGs and other open world games.</li><li><a href="/games/g-26097329">gamehub.io</a> — Real-time multiplayer game server based on Node + Express + SocketIO + MongoDB + ElasticSe</li><li><a href="/games/g-118349038">wechat-weapp-Game-TNFB</a> — Play wechat-weapp-Game-TNFB free in your browser: an open-source others title made with va</li><li><a href="/games/g-80847105">Overmind</a> — AI for Screeps, a multiplayer programming strategy game</li><li><a href="/games/g-98410793">candybox2.github.io</a> — Candy Box 2</li><li><a href="/games/g-166296001">Design-Patterns-JavaScript</a> — A game to test your familiarity with the ‘Gang of Four’ design patterns implemented in Jav</li><li><a href="/games/g-149516564">reldens</a> — Reldens - You can make it - Open Source MMORPG Platform</li><li><a href="/games/g-45434054">d-zone</a> — An ambient life simulation driven by user activity within a Discord server</li><li><a href="/games/g-786549193">worldguessr</a> — Free &amp; Open source version of Geoguessr</li><li><a href="/games/g-1454221776">guizang-game-skill</a> — guizang-game-skill is a free open-source action &amp; adventure game built with Three.js u</li><li><a href="/games/g-1316388080">Claude-of-Tanks</a> — A World of Tanks-style armored combat simulator built directly with Three.js and Vite: 311</li><li><a href="/games/g-358006855">sightread</a> — 🎹 Learn to play piano</li><li><a href="/games/g-342961897">prismarine-web-client</a> — Minecraft web client running in your browser</li><li><a href="/games/g-702043840">threejs-tetris-react</a> — threejs-tetris-react is a free open-source casual &amp; arcade game built with Three.js, p</li><li><a href="/games/g-561399884">Slash-The-Hordes</a> — Rougelite game, made in Cocos Creator</li><li><a href="/games/g-209198646">YarnClassic</a> — A tool for writing interactive dialogue in games!</li><li><a href="/games/g-239178174">dino3d</a> — 🦖 Google Chrome T-Rex Run! in 3D (WebGL experiment)</li><li><a href="/games/g-1113957394">ogame-vue-ts</a> — Play ogame-vue-ts free in your browser: an open-source casual &amp; arcade title made with</li><li><a href="/games/g-432978301">rubiks-cube</a> — A 3d games browser game written in Three.js by pengfeiw. It is open source on GitHub (MIT)</li><li><a href="/games/g-634600436">suroi</a> — An open-source 2D battle royale game inspired by surviv.io. Work in progress.</li><li><a href="/games/g-228096495">ordinary-puzzles-app</a> — Mobile and web puzzle game built with React-Native</li><li><a href="/games/g-458438312">pokemon-style-game</a> — pokemon-style-game is a free open-source others game built with vanilla JavaScript, playab</li><li><a href="/games/g-441067645">sandboxels</a> — In-browser falling-sand simulation game with over 500 elements and thousands of reactions.</li><li><a href="/games/g-101526901">socket-io-game</a> — Building a multiplayer online game with socket.io</li><li><a href="/games/g-104024833">React-2048-game</a> — :video_game: A fancy 2048 game build with react, redux best practices.</li><li><a href="/games/g-1845258">zengm</a> — Basketball GM (and other ZenGM games) are single-player sports management simulation games</li><li><a href="/games/g-224933723">openingtree</a> — Consolidated view of all your chess games from chess.com, lichess, grandmaster games or cu</li><li><a href="/games/g-554726122">project_web3_battle_game</a> — With a stunning design, interactive gameplay, smart wallet pairing, live interaction with </li><li><a href="/games/g-12182334">monopoly</a> — A fully functional Monopoly game in JavaScript and HTML/CSS. Play online: https://www.intr</li><li><a href="/games/g-493495194">nesbox</a> — Online multiplayer games platform</li><li><a href="/games/g-536085049">GameSentry</a> — A others browser game written in vanilla JavaScript by GrowthEase. It is open source on Gi</li><li><a href="/games/g-365625482">mk48</a> — Mk48.io ship combat game (repository commits may lag behind game updates)</li><li><a href="/games/g-209048263">TOSIOS</a> — The Open-Source IO Shooter is an open-source multiplayer game in the browser</li><li><a href="/games/g-1286309178">GameBlocks</a> — Concise, self-explanatory building blocks for AI coding agents to prototype browser-based </li><li><a href="/games/g-1415202039">inkline-town</a> — A town simulation in pale isometric line art, implemented with Ritmo ECS and PixiJs 3D</li><li><a href="/games/g-1450691405">reference-to-game</a> — Input-agnostic reference-to-game skill: preserve style and colors while building playable </li><li><a href="/games/g-126971030">thing-editor</a> — pixi.js based visual game editor</li><li><a href="/games/g-1432384811">AI-All-Round-Bench</a> — AI-All-Round-Bench brings a 3d games experience to the web, built on Three.js and last upd</li><li><a href="/games/g-70352847">javascript-guessing-game</a> — You know there are too many JavaScript libraries when there is a game for it 🎯</li><li><a href="/games/g-254933953">Koi</a> — Koi Farm, a koi breeding game</li><li><a href="/games/g-78062659">Rotten-Soup</a> — A roguelike built with Vue, Vuetify, Tiled, rot.js, and PixiJS! Playable at https://rotten</li><li><a href="/games/g-691441580">Echo-Live</a> — Echo-Live is a free open-source rpg game built with vanilla JavaScript under the GPL-3.0 l</li><li><a href="/games/g-27056451">EgretGameEngine</a> — A game client engine in Egret</li><li><a href="/games/g-17910854">HappyFunTimes</a> — A System for creating 10-100+ player local games</li><li><a href="/games/g-437460137">word-master</a> — A Mastermind-like word guessing game</li><li><a href="/games/g-58505248">patchbay</a> — An alternative Secure Scuttlebutt client interface that is fully compatible with Patchwork</li><li><a href="/games/g-83148290">phaserquest</a> — Reproduction of Mozilla&#x27;s BrowserQuest using Phaser, socket.io and Node.js</li><li><a href="/games/g-423216273">gba.js.org</a> — Emulate GBA games for free, right in your browser.</li><li><a href="/games/g-65576660">clusterio</a> — internet communication for factorio mods</li><li><a href="/games/g-163403745">slotjs</a> — 🎰 Circular slot machine mobile-first SPA built using JavaScript, CSS variables and Emojis!</li><li><a href="/games/g-473287783">fighting-game</a> — fighting-game brings a action &amp; adventure experience to the web, built on vanilla Java</li><li><a href="/games/g-464201268">lynxverse.io</a> — gamification service with a focus on charitable activities</li><li><a href="/games/g-431662331">geohub</a> — Free, open source geoguessr alternative</li><li><a href="/games/g-67820229">SpaceCompany</a> — An incremental game about Space Mining</li><li><a href="/games/g-147823587">js-equality-game</a> — The Worst Minesweeper 💣 Ever</li><li><a href="/games/g-395492135">roadroller</a> — Roadroller: Flattens Your JavaScript Demo</li><li><a href="/games/g-48848173">quantum-game</a> — Quantum Game (old version) - a puzzle game with real quantum mechanics in a browser</li><li><a href="/games/g-405584559">rewind</a> — A beatmap/replay analyzer for the rhythm game called osu!</li><li><a href="/games/g-664004">HTML5-Asteroids</a> — Pure Javascript Asteroids</li><li><a href="/games/g-25872408">CodeGame</a> — 🎮 JavaScript AI tank game</li><li><a href="/games/g-108989452">voxelengine3</a> — Voxel-engine in Javascript</li><li><a href="/games/g-152572325">star-battle</a> — 🎮 A spaceship shooting game developed using JavaScript ES6, Canvas</li><li><a href="/games/g-775526813">video2game</a> — Code release of Video2Game</li><li><a href="/games/g-1246774332">type-pal</a> — type-pal is a free open-source rpg game built with vanilla JavaScript under the GPL-3.0 li</li><li><a href="/games/g-260727621">steam-deploy</a> — Github Action to deploy a game to Steam</li><li><a href="/games/g-373876355">cuberun</a> — A small 3D game built with react-three-fiber</li></ul>
 <!-- SEO:INDEX:END -->
 </section>
 
@@ -252,15 +269,16 @@
     <div class="footer-brand">
       <span class="brand-mark small">▶</span> PLAYVERSE
     </div>
-    <p>收录全网好玩的开源 JS 小游戏 · 数据仅供导航展示，游戏版权归各自作者所有</p>
-    <p class="footer-meta">Built for players & makers. 🧡</p>
+    <p data-i18n="footer.p">A curated shelf of the internet’s best open-source JS games · directory only, every game belongs to its author</p>
+    <p class="footer-meta"><span data-i18n="footer.meta">Built for players &amp; makers. 🧡</span>
+      · <a href="#" class="footer-link" id="privacyLink" data-i18n="footer.privacy">Privacy policy</a></p>
   </div>
 </footer>
 
 <!-- ===== Game detail modal ===== -->
 <div class="modal-overlay" id="modalOverlay" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-label="游戏详情">
-    <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+  <div class="modal" role="dialog" aria-modal="true" data-i18n-aria="modal.aria" aria-label="Game details">
+    <button class="modal-close" id="modalClose" data-i18n-title="modal.close" aria-label="Close">✕</button>
     <div class="modal-cover" id="modalCover"></div>
     <div class="modal-body">
       <div class="modal-tags" id="modalTags"></div>
@@ -268,14 +286,49 @@
       <p class="modal-desc" id="modalDesc"></p>
       <div class="modal-meta" id="modalMeta"></div>
       <div class="modal-actions">
-        <button class="btn-play" id="modalPlay"><span class="btn-play-ico">▶</span><span class="btn-play-label">开始游戏</span></button>
-        <button class="btn-fav" id="modalFav" title="收藏这款游戏">❤️ <span id="modalFavLabel">收藏</span></button>
-        <a class="btn-code" id="modalCode" target="_blank" rel="noopener">‹/› 查看源码</a>
+        <button class="btn-play" id="modalPlay"><span class="btn-play-ico">▶</span><span class="btn-play-label" data-i18n="modal.play">Start game</span></button>
+        <button class="btn-fav" id="modalFav" data-i18n-title="modal.favTip" title="Save this game">❤️ <span id="modalFavLabel" data-i18n="modal.fav">Save</span></button>
+        <button class="btn-share" id="modalShare" data-i18n="share.btn" data-i18n-title="share.tip" title="Copy a link to this game">↗ Share</button>
+        <button class="btn-embed" id="modalEmbed" data-i18n="embed.btn" data-i18n-title="embed.tip" title="Get the iframe snippet">⟨⟩ Embed on your site</button>
+        <a class="btn-code" id="modalCode" target="_blank" rel="noopener" data-i18n="modal.code">‹/› View source</a>
       </div>
       <p class="modal-note" id="modalNote"></p>
       <!-- v1.7 FEAT-02: same-category recommendations -->
       <div class="modal-related" id="modalRelated" hidden></div>
       <div class="ad-slot ad-slot-detail" id="adSlotDetail" data-slot="detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Share / embed sheet (v1.8 P0) ===== -->
+<div class="share-overlay" id="shareOverlay" hidden>
+  <div class="share-card" role="dialog" aria-modal="true" aria-label="Share this game">
+    <button class="share-close" id="shareClose" type="button" aria-label="Close">✕</button>
+    <h3 class="share-head" id="shareHead"></h3>
+    <div class="share-link-row">
+      <input type="text" class="share-url" id="shareUrl" readonly spellcheck="false" />
+      <button type="button" class="share-btn primary" id="shareCopyBtn" data-i18n="share.copy">⧉ Copy link</button>
+    </div>
+    <div class="share-nets" id="shareNets">
+      <button type="button" class="share-btn" id="shareNativeBtn" data-i18n="share.native">⤴ System share…</button>
+      <a id="shareTw" data-net="twitter" target="_blank" rel="noopener" aria-label="X / Twitter">𝕏</a>
+      <a id="shareRd" data-net="reddit" target="_blank" rel="noopener" aria-label="Reddit">Reddit</a>
+      <a id="shareHn" data-net="hackernews" target="_blank" rel="noopener" aria-label="Hacker News">HN</a>
+      <a id="shareWb" data-net="weibo" target="_blank" rel="noopener" aria-label="Weibo">Weibo</a>
+      <a id="shareTg" data-net="telegram" target="_blank" rel="noopener" aria-label="Telegram">Telegram</a>
+    </div>
+    <p class="share-note" data-i18n="share.note">The link goes to this game’s own page, where the author is credited — sharing it is how a small arcade like this gets found.</p>
+    <div class="embed-row" id="embedRow">
+      <button type="button" class="share-btn embed-toggle" id="embedToggle" data-i18n="embed.hide">Show the embed code</button>
+      <div class="embed-box" id="embedBox" hidden>
+        <div class="embed-label" data-i18n="embed.head">Put this game on your own page</div>
+        <label class="embed-sub" data-i18n="embed.label">Paste this into your HTML</label>
+        <textarea class="embed-code" id="embedCode" rows="5" readonly spellcheck="false"></textarea>
+        <div class="embed-actions">
+          <button type="button" class="share-btn primary" id="embedCopyBtn" data-i18n="embed.copy">⧉ Copy embed code</button>
+        </div>
+        <p class="share-note" data-i18n="embed.note">The player keeps the game name, the author credit and one link back to PLAYVERSE — please leave all three in.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -289,33 +342,35 @@
     </div>
     <div class="shot-tools">
       <span class="shot-count" id="shotCount"></span>
-      <button class="shot-btn shot-btn-play" id="shotPlay" type="button">▶ 开一局</button>
-      <button class="shot-btn shot-close" id="shotClose" type="button" aria-label="关闭大图">✕</button>
+      <button class="shot-btn shot-btn-play" id="shotPlay" type="button" data-i18n="shot.play">▶ Play</button>
+      <button class="shot-btn shot-close" id="shotClose" type="button" data-i18n-title="shot.close" aria-label="Close screenshot">✕</button>
     </div>
   </div>
   <div class="shot-stage" id="shotStage">
     <div class="shot-frame" id="shotFrame"><img id="shotImg" alt="" draggable="false" /></div>
   </div>
-  <button class="shot-nav shot-prev" id="shotPrev" type="button" aria-label="上一张">‹</button>
-  <button class="shot-nav shot-next" id="shotNext" type="button" aria-label="下一张">›</button>
-  <p class="shot-hint">双击放大 · 双指缩放 · 拖动看细节 · ← → 换一张</p>
+  <button class="shot-nav shot-prev" id="shotPrev" type="button" data-i18n-title="shot.prev" aria-label="Previous">‹</button>
+  <button class="shot-nav shot-next" id="shotNext" type="button" data-i18n-title="shot.next" aria-label="Next">›</button>
+  <p class="shot-hint" data-i18n="shot.hint">Double-tap to zoom · pinch · drag to look around · ← → to page</p>
 </div>
 
 <!-- ===== In-site player layer (#/play/<id>) ===== -->
 <div class="player-layer" id="playerLayer" hidden>
   <div class="player-toolbar">
-    <button class="pt-btn" id="playerBack" title="返回">← 返回游戏库</button>
+    <button class="pt-btn" id="playerBack" data-i18n="player.back" data-i18n-title="player.backTip" title="Go back">← Back to library</button>
     <span class="player-title" id="playerTitle"></span>
+    <a class="player-brand" id="playerBrand" href="/" target="_blank" rel="noopener">PLAYVERSE</a>
     <div class="pt-actions">
-      <button class="pt-btn" id="playerFav" title="收藏">❤️</button>
-      <button class="pt-btn" id="playerNewTab" title="在新标签打开">↗ 新标签</button>
-      <button class="pt-btn pt-btn-help" id="playerHelp" title="改用中转页继续">打不开？</button>
-      <button class="pt-btn" id="playerDead" title="反馈游戏已失效">反馈失效</button>
-      <button class="pt-btn" id="playerClose" title="关闭">✕</button>
+      <button class="pt-btn" id="playerShare" data-i18n="share.btn" data-i18n-title="share.tip" title="Copy a link to this game">↗ Share</button>
+      <button class="pt-btn" id="playerFav" data-i18n-title="player.favTip" title="Save">❤️</button>
+      <button class="pt-btn" id="playerNewTab" data-i18n="player.newtab" data-i18n-title="player.newtabTip" title="Open in a new tab">↗ New tab</button>
+      <button class="pt-btn pt-btn-help" id="playerHelp" data-i18n="player.help" data-i18n-title="player.helpTip" title="Switch to the interstitial page instead">Won’t load?</button>
+      <button class="pt-btn" id="playerDead" data-i18n="player.dead" data-i18n-title="player.deadTip" title="Tell us this game no longer works">Report broken</button>
+      <button class="pt-btn" id="playerClose" data-i18n-title="player.close" title="Close">✕</button>
     </div>
   </div>
   <div class="player-stage" id="playerStage">
-    <div class="player-loading" id="playerLoading">🎮 正在加载游戏…</div>
+    <div class="player-loading" id="playerLoading" data-i18n="player.loading">🎮 Loading the game…</div>
   </div>
   <div class="ad-slot ad-slot-player" id="adSlotPlayer" data-slot="player"></div>
 </div>
@@ -323,36 +378,36 @@
 <!-- ===== Handoff page (#/go/<id>) for non-embeddable games ===== -->
 <div class="handoff-layer" id="handoffLayer" hidden>
   <div class="handoff-card">
-    <div class="handoff-kicker">即将前往作者网站</div>
+    <div class="handoff-kicker" data-i18n="handoff.kicker">Leaving for the author’s site</div>
     <h2 class="handoff-title" id="handoffTitle"></h2>
     <p class="handoff-desc" id="handoffDesc"></p>
     <div class="ad-slot ad-slot-handoff" id="adSlotHandoff" data-slot="handoff"></div>
     <div class="handoff-related" id="handoffRelated"></div>
     <div class="handoff-actions">
-      <button class="btn-go" id="handoffGo">继续前往游戏 →</button>
-      <button class="btn-back" id="handoffBack">返回，换一款</button>
+      <button class="btn-go" id="handoffGo" data-i18n="handoff.go">Continue to the game →</button>
+      <button class="btn-back" id="handoffBack" data-i18n="handoff.back">Stay, pick another</button>
     </div>
-    <p class="handoff-note">游戏版权归原作者所有，本站仅提供导航服务</p>
+    <p class="handoff-note" data-i18n="handoff.note">All rights belong to the original authors; PLAYVERSE only points at them.</p>
   </div>
 </div>
 
 <!-- ===== Favorites / history drawer ===== -->
 <div class="drawer-overlay" id="drawerOverlay" hidden>
-  <aside class="drawer" role="dialog" aria-modal="true" aria-label="我的游戏">
+  <aside class="drawer" role="dialog" aria-modal="true" data-i18n-aria="drawer.aria" aria-label="My games">
     <div class="drawer-head">
       <div class="drawer-tabs">
-        <button class="drawer-tab active" data-tab="fav">❤️ 我的收藏</button>
-        <button class="drawer-tab" data-tab="hist">🕑 最近游玩</button>
+        <button class="drawer-tab active" data-tab="fav" data-i18n="drawer.fav">❤️ My favorites</button>
+        <button class="drawer-tab" data-tab="hist" data-i18n="drawer.hist">🕑 Recently played</button>
       </div>
-      <button class="drawer-close" id="drawerClose" aria-label="关闭">✕</button>
+      <button class="drawer-close" id="drawerClose" data-i18n-title="drawer.close" aria-label="Close">✕</button>
     </div>
     <!-- v1.7 FEAT-01: sync code panel (pure client-side export / import) -->
     <div class="sync-panel" id="syncPanel" hidden>
-      <p class="sync-tip" id="syncTip">同步码包含你的收藏与最近游玩记录，只在本机生成与解析，不会上传服务器。在另一台设备粘贴同一串同步码即可合并。</p>
-      <textarea class="sync-text" id="syncText" rows="3" placeholder="点「导出同步码」生成，或把另一台设备的同步码粘贴到这里再点「导入并合并」" spellcheck="false"></textarea>
+      <p class="sync-tip" id="syncTip" data-i18n="sync.tipDefault">A sync code contains your favorites and recent plays. It is generated and parsed on this device only — it never touches a server. Paste the same code on another device to merge them.</p>
+      <textarea class="sync-text" id="syncText" rows="3" data-i18n-ph="sync.ph" placeholder="Tap “Export sync code” to generate one, or paste a code from another device here and tap “Import &amp; merge”" spellcheck="false"></textarea>
       <div class="sync-actions">
-        <button type="button" class="sync-btn primary" id="syncApply">导入并合并</button>
-        <button type="button" class="sync-btn" id="syncClose">收起</button>
+        <button type="button" class="sync-btn primary" id="syncApply" data-i18n="sync.apply">Import &amp; merge</button>
+        <button type="button" class="sync-btn" id="syncClose" data-i18n="sync.collapse">Collapse</button>
       </div>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
@@ -362,31 +417,31 @@
 
 <!-- ===== Privacy policy ===== -->
 <div class="legal-overlay" id="legalOverlay" hidden>
-  <div class="legal-card" role="dialog" aria-modal="true" aria-label="隐私政策">
-    <button class="legal-close" id="legalClose" aria-label="关闭">✕</button>
-    <h2>隐私政策</h2>
-    <p>PLAYVERSE 是一个免费的开源小游戏导航站。我们重视你的隐私，本政策说明本站如何收集与使用信息。</p>
-    <h3>1. 本地存储</h3>
-    <p>你的收藏、最近游玩记录、搜索历史与使用统计保存在浏览器本地（localStorage），不会上传到本站服务器。你可以随时清除浏览器数据删除这些信息。本站不设账号系统，不收集姓名、邮箱等个人身份信息；「收藏同步码」仅在本机由收藏与最近游玩记录编码生成、导入时也只在本机解析，不会上传或经过任何服务器。</p>
-    <h3>2. 使用统计</h3>
-    <p>为优化站点，我们记录匿名交互事件（如游戏点击、试玩开始、搜索词），这些事件带随机匿名标识，仅用于统计站内承接率与热点内容。未来若启用第三方分析（如 GA4 / Umami），将遵循其隐私政策，并在此更新说明。</p>
-    <h3>3. 广告</h3>
-    <p>本站可能展示展示广告以支持运营。广告由第三方广告平台提供，可能使用 Cookie。广告会在页面标注「广告」。当前广告位使用自家推荐占位，不加载第三方广告脚本。</p>
-    <h3>4. 外部链接与嵌入内容</h3>
-    <p>点击「开始游戏」可能在站内 iframe 中加载作者网站，或前往第三方网站。这些网站的隐私政策由其各自所有，本站不对其内容负责。游戏版权归原作者所有。</p>
-    <h3>5. 未成年人</h3>
-    <p>本站面向一般受众，建议未成年人在监护人指导下使用，注意合理安排游戏时间。</p>
-    <h3>6. 联系我们</h3>
-    <p>如对本政策有疑问，可通过 GitHub 仓库 <a href="https://github.com/lawrencezcl/playverse" target="_blank" rel="noopener">lawrencezcl/playverse</a> 提出 issue。</p>
-    <p class="legal-updated">更新日期：2026-12-16</p>
+  <div class="legal-card" role="dialog" aria-modal="true" data-i18n-aria="legal.title" aria-label="Privacy policy">
+    <button class="legal-close" id="legalClose" data-i18n-title="modal.close" aria-label="Close">✕</button>
+    <h2 data-i18n="legal.title">Privacy policy</h2>
+    <p data-i18n="legal.intro">PLAYVERSE is a free, open-source directory of browser games. We take your privacy seriously, so this page says exactly what the site collects and what it never touches.</p>
+    <h3 data-i18n="legal.h1">1. Local storage</h3>
+    <p data-i18n="legal.p1">Your favorites, recent plays, search history and interface settings are kept in your browser (localStorage) and are never uploaded to our servers. Clearing your browser data removes them instantly. There is no account system, so we do not collect names, e-mail addresses or other personal identifiers. A “sync code” is your favorites and recent plays encoded on this device; importing parses it locally too, so it never leaves the device or passes through a server.</p>
+    <h3 data-i18n="legal.h2">2. Usage statistics</h3>
+    <p data-i18n="legal.p2">To improve the site we record anonymous interaction events — game clicks, play sessions, search keywords and language switches. Each event carries a random anonymous id used only to measure how well in-site play works and which games people enjoy. No cross-site tracking cookies are set. If a third-party analytics tool (GA4, Umami…) is ever enabled, this policy is updated first.</p>
+    <h3 data-i18n="legal.h3">3. Advertising</h3>
+    <p data-i18n="legal.p3">Advertising may appear on the site to fund its operation, and every placement is labelled. Today the slots show our own recommendations and load no third-party ad scripts. If an ad network is connected, its name, its use of cookies and the opt-out links it provides will be described here before a single ad is served.</p>
+    <h3 data-i18n="legal.h4">4. External links and embedded content</h3>
+    <p data-i18n="legal.p4">“Start game” may load the author’s site inside an iframe here, or route you through an interstitial to a third-party page. Those sites have their own privacy policies, which we neither control nor accept responsibility for. The games and their artwork belong to their authors.</p>
+    <h3 data-i18n="legal.h5">5. Children</h3>
+    <p data-i18n="legal.p5">The site is aimed at a general audience. Children should browse it with a guardian’s guidance and keep playing time reasonable.</p>
+    <h3 data-i18n="legal.h6">6. Contact</h3>
+    <p data-i18n-html="legal.p6">Questions about this policy? Open an issue on GitHub: <a href="https://github.com/lawrencezcl/playverse" target="_blank" rel="noopener">lawrencezcl/playverse</a>.</p>
+    <p class="legal-updated" data-i18n="legal.updated">Last updated: 2026-12-16</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="data/games.js" defer></script>
+<script src="/data/games.js" defer></script>
 <!-- data/games-extra.js is lazy-loaded by DataLoader.ensureFull() on scroll/load-more.
      DO NOT add it as a <script> tag here: it is ~6.3MB and would blow the first-paint budget. -->
-<script src="assets/app.js?v=20261213c" defer></script>
+<script src="/assets/app.js?v=20261213c" defer></script>
 </body>
 </html>
