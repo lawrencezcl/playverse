@@ -86,3 +86,12 @@
 - 改动：b TD-9（网络恢复）——`probe_embed.py` 补新 host + `--retry-unknown` 重探 1,338；host unknown 1,339→90、embed=1 5,631→6,398；长尾 game 新增可嵌 114 / 纠偏降级 373，全站 embed=1 7,802→7,543、收录 12,464 / playable 9,688 不变；`build_dist.sh` 哈希纳入 games-extra 防分片旧缓存，版本 `?v=a80913be`。
 - 验证：build 1,601 文件 / 本地 E2E 65/65 / 部署成功（25 新文件） / verify_live 48/48 / 线上 E2E 65/65。
 - 下期：先剔除部署后自测波；TD-9 余 90 个 -1 可换网重探；真人样本仍仅 3 会话，继续不要启动 a/d/e。
+
+## 2026-12-18 00:01 CST（第 9 期，距上期 12.0h）
+
+- 取数：`traffic_report.py --quiet` 正常，产出 `traffic-2026-12-18-0001.md`。12-17 部分日 16.0h：14,437 请求 / 5,564 浏览 / 2,088 独立访客 / 缓存 28.1%；较 4h 快照小时率 +146.6%，今日 UA 头部 AhrefsBot 5,158 + HeadlessChrome/159 4,308（自测 E2E）为主；48h 404 1,906(+660)/504 3,948 经抽样为扫描器与 early-hints 噪声；D1 累计 10,453 / 自动化 9,304 / 真人 1,149（+809），近24h 7 访客 / 9 会话，漏斗 7→2→1→2。
+- 复盘：`reports/review-2026-12-18-0001.md`（4 段齐全）。真实会话：GB Mac 660s 逛 183 卡、站内开玩 125806847 24.5s；CN Android deeplink 786549193 iframe_timeout→中转页 6s 外跳（本机实测 1.5s 可嵌，属网络超时）；GB lang_switch en→zh。
+- 改动：f 数据口径——`assets/app.js` 曝光上报加会话级 `exposedSeen` 去重（renderGrid 重写 innerHTML 会重建卡片并重置 data-exposed，真人长会话 787 曝光/183 卡=4.3×，距 SCROLL_BOT 800 误杀线仅 13 条）；新版 A/B 未去重 126/71 → 去重 71/71；不改 D1 历史行与 BOT 阈值。
+- 基线修复：取数后同步 `origin/main 983dbe8`（含 v1.8 双语/7,832 详情页/`/embed`）后在其上叠加改动重新构建 `?v=cd5c000d`（11,491 文件/115M）部署；首次 16:09Z 曾误部署旧基线，已 16:2x 重部署覆盖（最终生产为 983dbe8+fix）。
+- 验证：build ok / 本地 E2E 114/114 / 部署成功 / verify_live 76/76 / 线上 E2E 114/114；commit 742e8580 经 `push_via_api.py` 推为 origin ea6ad4fc98。
+- 下期：先剔除部署自测波（E2E 用 HeadlessChrome UA，`cf_selftest` 只识别 playverse-smoke）；看 expose 去重后同卡是否零重复；TD-9 余 90 unknown；worldguessr CN 超时按 host;留意 `/embed` 与 `/zh/` 新页请求；本地做前先同步远端主线避免旧基线覆盖。
