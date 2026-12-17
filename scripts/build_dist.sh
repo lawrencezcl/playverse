@@ -14,6 +14,14 @@ cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
 cp data/games.js data/ops.json data/ads.json dist/data/
 
+# Webmaster verification files. Search Console, Bing and Baidu all insist the
+# token file must be served from the site root, but this script ships an
+# explicit allow-list — so a file dropped into the repo root never reached the
+# CDN and the verification could never complete.
+for f in google*.html BingSiteAuth.xml baidu_verify_codeva-*.html baidu_verify_code-*.html; do
+  if [ -f "$f" ]; then cp "$f" dist/; echo "  verification file: $f"; fi
+done
+
 find dist -name ".DS_Store" -delete 2>/dev/null || true
 find dist -name "*.pyc" -delete 2>/dev/null || true
 

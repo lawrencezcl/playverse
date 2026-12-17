@@ -139,17 +139,22 @@ async def main():
     args = ap.parse_args()
 
     os.makedirs(COVER_DIR, exist_ok=True)
-    games = json.load(open(os.path.join(DATA, "games.json"), encoding="utf-8"))
+    # seo.load_games() is the bundle-aware loader: data/games.json is gitignored,
+    # so reading it here made a fresh clone unable to capture a single cover.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import seo
+    games = seo.load_games()
     playable = [g for g in games if g.get("playUrl")]
     # prioritize: high stars, but spread across categories; cap at limit
-    playable.sort(key=lambda g: -g["stars"])
-    targets = playable[: args.limit]
+    playable.sort(key=lambda g: -(g.get("stars") or 0))
 
     existing = {}
     map_path = os.path.join(DATA, "covers.json")
     if os.path.exists(map_path):
         existing = json.load(open(map_path, encoding="utf-8"))
-    targets = [g for g in targets if str(g["id"]) not in existing]
+    # Filter BEFORE slicing: capping at the top `limit` first meant every run
+    # re-scanned the same already-covered head and captured nothing new.
+    targets = [g for g in playable if str(g["id"]) not in existing][: args.limit]
 
     print(f"attempting {len(targets)} games, concurrency={args.concurrency}", flush=True)
     sem = asyncio.Semaphore(args.concurrency)
