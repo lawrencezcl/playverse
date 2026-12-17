@@ -38,12 +38,24 @@ CAT_EN = {
 def esc(s):
     return html.escape(str(s or ""), quote=True)
 
+def _cover_file(g):
+    """Cover filename, but only if the JPEG is actually on disk.
+
+    covers.json is rewritten by the capture pipeline, so a stale id -> filename
+    entry is possible; pointing an indexed page at a missing image is worse than
+    the branded fallback.
+    """
+    c = g.get("cover")
+    return c if c and os.path.exists(os.path.join(ASSETS, "covers", c)) else ""
+
 def cover_url(g):
-    return (SITE + "/assets/covers/" + g["cover"]) if g.get("cover") else (SITE + "/assets/og-cover.png")
+    c = _cover_file(g)
+    return (SITE + "/assets/covers/" + c) if c else (SITE + "/assets/og-cover.png")
 
 def cover_src(g):
     """Root-relative path for <img src> so it works locally and on any host."""
-    return ("/assets/covers/" + g["cover"]) if g.get("cover") else "/assets/og-cover.png"
+    c = _cover_file(g)
+    return ("/assets/covers/" + c) if c else "/assets/og-cover.png"
 
 def game_url(g):
     # Cloudflare Pages serves /games/g-<id> from games/g-<id>.html and 308-redirects the .html form.
@@ -524,7 +536,7 @@ def inject_index(games, top):
     # JSON-LD WebSite + ItemList of top games
     items = []
     for i, g in enumerate(top[:30], 1):
-        gcover = (SITE + "/assets/covers/" + g["cover"]) if g.get("cover") else (SITE + "/assets/og-cover.png")
+        gcover = cover_url(g)
         items.append({"@type": "ListItem", "position": i, "name": g["name"],
                       "url": game_url(g), "image": gcover})
     ld = [

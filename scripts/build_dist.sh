@@ -21,6 +21,9 @@ cp data/games.js data/ops.json data/ads.json dist/data/
 for f in google*.html BingSiteAuth.xml baidu_verify_codeva-*.html baidu_verify_code-*.html; do
   if [ -f "$f" ]; then cp "$f" dist/; echo "  verification file: $f"; fi
 done
+# IndexNow key file: the engine reads https://threejsgame.com/<key>.txt to prove
+# the ping came from the site owner, so it has to live at the site root.
+if [ -d indexnow ]; then cp indexnow/*.txt dist/; echo "  indexnow key file(s): $(ls indexnow | wc -l | tr -d ' ')"; fi
 
 find dist -name ".DS_Store" -delete 2>/dev/null || true
 find dist -name "*.pyc" -delete 2>/dev/null || true

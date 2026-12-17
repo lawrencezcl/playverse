@@ -122,6 +122,11 @@ async def capture_one(browser, game, sem):
                 if best is None or sc > best[0]:
                     best = (sc, raw)
             cover = crop_cover(best[1])
+            # A frame that never left black means the game did not render (WebGL
+            # blocked, canvas stayed empty, page is a shell). Shipping it gives the
+            # card a dead black box, which is worse than the branded fallback cover.
+            if best[0] < 5:
+                return (gid, name, None, "flat frame (richness %.1f)" % best[0], len(frames))
             fn = f"{gid}.jpg"
             with open(os.path.join(COVER_DIR, fn), "wb") as f:
                 f.write(cover)
