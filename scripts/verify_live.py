@@ -19,7 +19,20 @@ for i, a in enumerate(sys.argv):
 PASS, FAIL = [], []
 
 
-def get(path, timeout=45):
+def get(path, timeout=45, tries=3):
+    """Connection errors are retried: ~75 back-to-back TLS handshakes against the edge
+    blip often enough that a single failed socket read looked like a broken deployment."""
+    for n in range(tries):
+        try:
+            return _get_once(path, timeout)
+        except Exception as e:
+            if n == tries - 1:
+                return 0, {}, str(e).encode()
+            time.sleep(1.5)
+    return 0, {}, b"unreachable"
+
+
+def _get_once(path, timeout):
     req = urllib.request.Request(
         BASE + path,
         headers={"User-Agent": "playverse-smoke/1.1", "Accept-Encoding": "gzip"},
@@ -41,8 +54,7 @@ def get(path, timeout=45):
             except Exception:
                 pass
         return e.code, dict(e.headers), raw
-    except Exception as e:
-        return 0, {}, str(e).encode()
+    # a socket-level failure propagates so get() can retry it
 
 
 def check(name, ok, detail=""):
@@ -262,24 +274,28 @@ st, h, _ = get("/sw.js")
 check("sw.js served no-store", "no-store" in {k.lower(): v for k, v in h.items()}.get("cache-control", ""),
       str({k.lower(): v for k, v in h.items()}.get("cache-control")))
 
-# bilingual copy in the runtime data files
+# bilingual copy in the runtime data files (ops.slots is a dict of slot objects,
+# ads.slots is a list whose entries each carry a fallback block)
 st, _, body = get("/data/ops.json")
-try:
-    ops = json.loads(body)
-    slots = ops.get("slots") or []
-    check("ops slots carry English copy", all("title_en" in x for x in slots) if slots else True,
-          str(list(slots[0])[:6] if slots else ""))
-except Exception as e:
-    check("ops json parses", False, str(e))
+check("GET /data/ops.json = 200", st == 200, str(st))
+if st == 200:
+    try:
+        slots = list((json.loads(body).get("slots") or {}).values())
+        check("ops slots carry English copy", len(slots) >= 3 and all(x.get("title_en") for x in slots),
+              ",".join(sorted({k for x in slots for k in x})[:6]))
+    except Exception as e:
+        check("ops json parses", False, str(e))
 st, _, body = get("/data/ads.json")
-try:
-    ads = json.loads(body)
-    fb = [k for k in (ads.get("fallback") or {}) if isinstance(ads["fallback"][k], dict)]
-    check("ad fallbacks carry English copy",
-          all("title_en" in ads["fallback"][k] for k in fb) if fb else True, str(fb))
-except Exception as e:
-    check("ads json parses", False, str(e))
-
+check("GET /data/ads.json = 200", st == 200, str(st))
+if st == 200:
+    try:
+        raw = json.loads(body).get("slots")
+        vals = list(raw.values()) if isinstance(raw, dict) else list(raw or [])
+        fb = [x.get("fallback") or {} for x in vals if isinstance(x, dict)]
+        check("ad fallbacks carry English copy", len(fb) >= 3 and all(f.get("title_en") for f in fb),
+              str([list(f)[:3] for f in fb][:1]))
+    except Exception as e:
+        check("ads json parses", False, str(e))
 
 print("\n" + "=" * 56)
 print(f"RESULT: {len(PASS)} passed, {len(FAIL)} failed")
