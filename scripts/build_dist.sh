@@ -68,7 +68,9 @@ h = hashlib.md5()
 # data/games.js belongs in the hash: it is versioned by the SAME ?v=, so if the
 # catalogue changes without a new v, ?v= keeps pointing at a 4h-cached copy of
 # the old data (happened: 12,663 entries served after a 12,644 build).
-for f in ("assets/app.js", "assets/style.css", "data/games.js"):
+# data/games-extra.js also shares the same ?v= via the split chunk files (their
+# embed verdicts/play URLs change with TD-9 probes), so it must count too.
+for f in ("assets/app.js", "assets/style.css", "data/games.js", "data/games-extra.js"):
     h.update(pathlib.Path(f).read_bytes())
 v = h.hexdigest()[:8]
 
