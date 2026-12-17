@@ -73,8 +73,64 @@ def catalog_total_text():
     n = catalog_total()
     return ("{:,} 款".format(n)) if n else "开源"
 
+def _bundle_json(fn, var):
+    """Decode the JSON array assigned to window.<var> in a generated bundle."""
+    p = os.path.join(DATA, fn)
+    if not os.path.exists(p):
+        return []
+    t = open(p, encoding="utf-8").read()
+    i = t.find("window.%s" % var)
+    if i < 0:
+        return []
+    obj, _ = json.JSONDecoder().raw_decode(t[t.index("[", i):])
+    return obj
+
+
+def _restore_full_desc(games):
+    """The core bundle caps `desc` at clean_data.DESC_CAP to hold the first-paint
+    budget, but these pages used to be generated from the untruncated
+    data/games.json (gitignored since bd25f9e). data/core_desc.json carries the
+    original text for the ids that were capped, so the detail and category pages
+    keep the copy they shipped with. Only applied where the bundle value really
+    is truncated and the stored text still matches it, so a newer local
+    games.json is never clobbered.
+    """
+    p = os.path.join(DATA, "core_desc.json")
+    if not os.path.exists(p):
+        return
+    full = json.load(open(p, encoding="utf-8"))
+    n = 0
+    for g in games:
+        d = g.get("desc") or ""
+        if not d.endswith("…"):
+            continue
+        cand = full.get(str(g["id"]))
+        if cand and cand.startswith(d[:-1]):
+            g["desc"] = cand
+            n += 1
+    if n:
+        print("  restored %d truncated core descriptions" % n)
+
+
 def load_games():
-    games = json.load(open(os.path.join(DATA, "games.json"), encoding="utf-8"))
+    path = os.path.join(DATA, "games.json")
+    if os.path.exists(path):
+        games = json.load(open(path, encoding="utf-8"))
+    else:
+        # data/games.json is gitignored (7 MB), so a fresh clone cannot run this
+        # script at all. The two committed bundles cover every entry; they only
+        # lack the `embed` verdict, which clean_data derives from embed_probe.json.
+        print("  data/games.json missing — rebuilding from games.js + games-extra.js")
+        games = _bundle_json("games.js", "GAMES_DATA") + _bundle_json("games-extra.js", "GAMES_EXTRA")
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        try:
+            import clean_data
+            for g in games:
+                g["embed"] = 1 if clean_data.is_embeddable(g) else 0
+        except Exception as e:
+            print("  ! embed verdicts unavailable (%s) — pages will describe the handoff route" % e)
+    _restore_full_desc(games)
     # build.py embeds covers into games.js only; map them here too so SEO pages use real screenshots
     cpath = os.path.join(DATA, "covers.json")
     if os.path.exists(cpath):
@@ -280,13 +336,47 @@ CAT_TIPS = {
                 "喜欢尝鲜、愿意给独立作品一次机会的玩家。"),
 }
 
-def game_pages(games, top_n=600):
+# Detail pages used to cover only the top 600 by star count, which left 11,864
+# catalogue entries with no indexable URL at all — 4.8% of the site was
+# crawlable. A page is only worth generating when the entry carries its own
+# description: below MIN_DESC the copy degenerates into the same boilerplate
+# sentence, and thousands of near-identical pages is exactly the doorway-page
+# pattern search engines demote. So keep every already-indexed URL (top 600 by
+# stars, never drop one) and add every playable entry whose own description is
+# long enough to stand as real page content.
+MIN_DESC = 40
+CORE_N = 600
+
+
+def page_candidates(games):
+    by_stars = sorted(games, key=lambda x: -(x.get("stars") or 0))
+    picked, seen = [], set()
+    for g in by_stars[:CORE_N]:
+        picked.append(g)
+        seen.add(str(g["id"]))
+    for g in by_stars:
+        if str(g["id"]) in seen:
+            continue
+        if not g.get("playUrl"):
+            continue
+        if len((g.get("desc") or "").strip()) < MIN_DESC:
+            continue
+        picked.append(g)
+        seen.add(str(g["id"]))
+    return picked
+
+
+def game_pages(games):
     _write_css("detail.css", GAME_CSS)
     os.makedirs(os.path.join(ROOT, "games"), exist_ok=True)
-    top = sorted(games, key=lambda x: -x["stars"])[:top_n]
+    top = page_candidates(games)
     top_by_cat = {}
     for _g in top:
         top_by_cat.setdefault(_g["category"], []).append(_g)
+    cat_pos = {}
+    for _lst in top_by_cat.values():
+        for _i, _g in enumerate(_lst):
+            cat_pos[_g["id"]] = _i
     urls = []
     for g in top:
         name = g["name"]
@@ -296,9 +386,11 @@ def game_pages(games, top_n=600):
             _d0, g["category"], g["engine"], stars_fmt(g["stars"]))
         # R-01: always route in-site first (iframe or handoff), never jump straight out.
         play_btn = '<a class="btn btn-play" href="%s/?g=%s">▶ 在站内开始游戏</a>' % (SITE, g["id"])
-        tags = '<span>%s</span><span>%s</span><span>%s</span>%s' % (
+        _topics = [t for t in (g.get("topics") or []) if t and len(t) < 24][:6]
+        tags = '<span>%s</span><span>%s</span><span>%s</span>%s%s' % (
             esc(g["category"]), esc(g["engine"]), esc(g["language"] or "JavaScript"),
-            ('<span>%s</span>' % esc(g["license"])) if g.get("license") and g["license"] != "NOASSERTION" else "")
+            ('<span>%s</span>' % esc(g["license"])) if g.get("license") and g["license"] != "NOASSERTION" else "",
+            "".join('<span>%s</span>' % esc(t) for t in _topics))
         ld = {
             "@context": "https://schema.org", "@type": "VideoGame",
             "name": name, "description": desc_of(g), "image": cover_url(g),
@@ -307,6 +399,8 @@ def game_pages(games, top_n=600):
             "genre": g["category"], "author": {"@type": "Person", "name": g["owner"]},
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
+        if _topics:
+            ld["keywords"] = ", ".join(_topics)
         # ---- FEAT-04: page-specific guide (no two pages share the same copy) ----
         _tip, _who = CAT_TIPS.get(g["category"], CAT_TIPS["其他"])
         _tier = ("GitHub 千星级别的人气项目" if g["stars"] >= 1000 else
@@ -317,7 +411,19 @@ def game_pages(games, top_n=600):
         _lang = g["language"] or "JavaScript"
         _mode = ("允许被 iframe 嵌入，点「在站内开始游戏」可以直接在站内试玩" if g.get("embed")
                  else "不允许被 iframe 嵌入，点「在站内开始游戏」会先进入本站中转页，再前往作者网站游玩")
-        _sibs = [x for x in top_by_cat.get(g["category"], []) if x["id"] != g["id"]][:3]
+        # Neighbours in the star-ranked category list rather than the category's
+        # top 3: with 600 pages that gave every page in a category the same three
+        # links, which is no internal link graph at all. Nearby entries are also
+        # more plausible recommendations than the category giants.
+        _lst = top_by_cat.get(g["category"], [])
+        _i = cat_pos.get(g["id"], 0)
+        _sibs = [x for x in _lst[max(0, _i - 2):_i + 3] if x["id"] != g["id"]][:3]
+        if len(_sibs) < 3:
+            for x in _lst:
+                if x["id"] != g["id"] and x not in _sibs:
+                    _sibs.append(x)
+                if len(_sibs) == 3:
+                    break
         _sib_html = ("<ul>" + "".join(
             '<li><a href="/games/g-%s">%s</a> · ★ %s</li>' % (x["id"], esc(x["name"]), stars_fmt(x["stars"]))
             for x in _sibs) + "</ul>") if _sibs else ""
@@ -457,7 +563,7 @@ def main():
     make_favicon()
     robots()
     cat_urls = category_pages(games)
-    game_urls, top = game_pages(games, top_n=600)
+    game_urls, top = game_pages(games)
     sitemap(cat_urls + game_urls)
     inject_index(games, top)
     print("SEO generation complete.")

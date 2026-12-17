@@ -99,6 +99,31 @@
       return '';
     })();
 
+    // Acquisition attribution. The collector already stores the Referer header,
+    // but a referer says nothing about a shared link, a QR code or a social post
+    // — and "where do visitors come from" is the one question the funnel cannot
+    // answer without campaign tags. First touch is kept for the life of the
+    // device so a returning visitor can still be credited to the channel that
+    // brought them in; last touch is overwritten on every tagged visit.
+    var ATTRIB = (function () {
+      var KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
+      function read() {
+        var out = {};
+        try {
+          var q = new URLSearchParams(location.search);
+          KEYS.forEach(function (k) { var v = q.get(k); if (v) out[k] = String(v).slice(0, 48); });
+        } catch (e) { return null; }
+        return Object.keys(out).length ? out : null;
+      }
+      var cur = read();
+      var first = Storage.get('pv_first_touch', null);
+      if (cur) {
+        if (!first) Storage.set('pv_first_touch', cur);
+        Storage.set('pv_last_touch', cur);
+      }
+      return { first: first || cur, last: cur };
+    })();
+
     function push(name, props) {
       if (!EVENTS[name]) return;
       var now = Date.now();
@@ -112,6 +137,12 @@
       }
       var ev = { e: name, ts: now, uid: uid, sid: sid };
       if (BOT) ev.bot = BOT;   // lands in D1 `extra` via collect.js (not a promoted column)
+      if (ATTRIB.last) {
+        ev.utm_source = ATTRIB.last.utm_source || '';
+        ev.utm_medium = ATTRIB.last.utm_medium || '';
+        ev.utm_campaign = ATTRIB.last.utm_campaign || '';
+      }
+      if (ATTRIB.first && ATTRIB.first.utm_source) ev.first_source = ATTRIB.first.utm_source;
       if (props) for (var k in props) if (props.hasOwnProperty(k)) ev[k] = props[k];
       queue.push(ev);
       if (queue.length > 200) queue = queue.slice(-200);
@@ -144,7 +175,8 @@
       if (!log.length) return '';
       var keys = ['e', 'ts', 'uid', 'sid', 'game_id', 'keyword', 'duration_sec', 'mode',
                   'embed', 'end_reason', 'slot', 'entry', 'category', 'result_count',
-                  'target', 'reason', 'type', 'message'];
+                  'target', 'reason', 'type', 'message',
+                  'utm_source', 'utm_medium', 'utm_campaign', 'first_source'];
       var lines = [keys.join(',')];
       log.forEach(function (ev) {
         lines.push(keys.map(function (k) {

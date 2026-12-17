@@ -473,6 +473,60 @@ const names = evs => evs.map(e => e.e);
     await iosCtx.close();
   }
 
+  // ---------- T14: SEO 覆盖 + 渠道归因 ----------
+  {
+    // Detail pages used to cover only the top 600 by stars, i.e. 4.8% of a 12k
+    // catalogue. The long tail now ships as real, indexable pages; assert on the
+    // LAST sitemap entry, which is by construction a long-tail game.
+    const sm = await (await ctx.request.get(BASE + '/sitemap.xml')).text();
+    const gameLocs = [...sm.matchAll(/<loc>([^<]*\/games\/g-\d+)<\/loc>/g)].map(m => m[1]);
+    check('SEO 详情页覆盖 > 600', gameLocs.length > 600, `${gameLocs.length} 个 /games/ URL`);
+    const tailId = ((gameLocs[gameLocs.length - 1] || '').match(/g-(\d+)$/) || [])[1];
+    const tail = tailId ? await (await ctx.request.get(`${BASE}/games/g-${tailId}.html`)).text() : '';
+    check('SEO 长尾详情页可访问', !!tail && tail.includes('<h1>') && tail.includes('rel="canonical"'), `g-${tailId}`);
+    check('SEO 长尾页含 JSON-LD VideoGame', /"@type":\s*"VideoGame"/.test(tail), '');
+    check('SEO 长尾页含玩法速览 + 同类推荐', tail.includes('玩法速览') && tail.includes('同类推荐'), '');
+    check('SEO 长尾页 CTA 走站内', tail.includes('?g=' + tailId), '');
+
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/?utm_source=newsletter&utm_medium=email&utm_campaign=launch', { waitUntil: 'load' });
+    await sleep(700);
+    let evs = await getEvents(page);
+    // ctx is shared with T1–T13, so the rolling log already holds untagged
+    // page_views from earlier tests: assert on the newest one.
+    const pv = evs.filter(e => e.e === 'page_view').pop();
+    check('UTM 事件带来源标签',
+      !!pv && pv.utm_source === 'newsletter' && pv.utm_medium === 'email' && pv.utm_campaign === 'launch',
+      pv ? `${pv.utm_source}/${pv.utm_medium}/${pv.utm_campaign}` : 'no page_view');
+    check('UTM 首触点记录', !!pv && pv.first_source === 'newsletter', pv ? String(pv.first_source) : '');
+
+    await sleep(1600);   // page_view is deduped inside a 1.5s window
+    await page.goto(BASE + '/?utm_source=twitter&utm_medium=social', { waitUntil: 'load' });
+    await sleep(700);
+    evs = await getEvents(page);
+    const pv2 = evs.filter(e => e.e === 'page_view').pop();
+    check('UTM 末触点更新', !!pv2 && pv2.utm_source === 'twitter', pv2 ? String(pv2.utm_source) : '');
+    check('UTM 首触点保持', !!pv2 && pv2.first_source === 'newsletter', pv2 ? String(pv2.first_source) : '');
+    await page.close();
+
+    const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await fresh.addInitScript(() => { navigator.sendBeacon = () => true; });
+    await fresh.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.includes('/api/collect')) return route.fulfill({ status: 204, body: '' });
+      if (url.startsWith(BASE)) return route.continue();
+      return route.abort();
+    });
+    const fp = await fresh.newPage();
+    await fp.goto(BASE, { waitUntil: 'load' });
+    await sleep(700);
+    const fev = (await getEvents(fp)).find(e => e.e === 'page_view');
+    check('无 UTM 时不打来源标签',
+      !!fev && fev.utm_source === undefined && fev.first_source === undefined,
+      fev ? JSON.stringify({ s: fev.utm_source, f: fev.first_source }) : 'no page_view');
+    await fresh.close();
+  }
+
   await browser.close();
 
   const failed = results.filter(r => !r.pass);

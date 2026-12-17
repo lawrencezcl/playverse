@@ -101,9 +101,12 @@ export async function onRequestPost(context) {
     const name = String(ev.e || '');
     if (!ALLOWED.has(name)) continue;
 
+    // Cap each value instead of the serialized blob: slicing JSON.stringify()
+    // output at 500 chars produced unparseable `extra`, and the acquisition
+    // tags now riding in there (utm_*, first_source) have to survive intact.
     const extra = {};
     for (const k of Object.keys(ev)) {
-      if (!PROMOTED.has(k)) extra[k] = ev[k];
+      if (!PROMOTED.has(k)) extra[k] = typeof ev[k] === 'string' ? s(ev[k], 120) : ev[k];
     }
 
     rows.push([
@@ -122,7 +125,7 @@ export async function onRequestPost(context) {
       ref,
       country,
       ua,
-      Object.keys(extra).length ? s(JSON.stringify(extra), 500) : null,
+      Object.keys(extra).length ? JSON.stringify(extra) : null,
       now,
     ]);
   }
