@@ -644,7 +644,13 @@ def game_pages(games, lang, pages, core_ids, zh_page_ids, planned_urls, alts, ou
         description = meta_desc_of(g, lang)
         body = en_desc_of(g) if lang == "en" else desc_of(g)
         # R-01: always route in-site first (iframe or handoff), never jump straight out.
-        play_btn = '<a class="btn btn-play" href="%s/?g=%s">%s</a>' % (SITE, g["id"], c["play"])
+        # SEO crawl-budget guard (12-18 traffic review): every detail page used to
+        # expose a crawlable https://threejsgame.com/?g=<id> SPA deep link. On
+        # 2026-12-18 GPTBot spent 7,431 of 16,839 sampled hits on `/` because it
+        # followed one `?g=` link per detail page -- 8,432 duplicate home URLs for
+        # 8,432 pages. `nofollow` stops link-following; robots.txt also disallows
+        # `/*?g=`. Humans still get the same one-click in-site Play button.
+        play_btn = '<a class="btn btn-play" href="%s/?g=%s" rel="nofollow">%s</a>' % (SITE, g["id"], c["play"])
         _topics = [t for t in (g.get("topics") or []) if t and len(t) < 24][:6]
         tags = '<span>%s</span><span>%s</span><span>%s</span>%s%s' % (
             esc(cat_disp(g["category"], lang)), esc(engine_of(g, lang)), esc(g["language"] or "JavaScript"),
@@ -778,11 +784,11 @@ def robots():
     """robots.txt is a generated file: the rules belong here, not in an editor session on
     the checkout — a hand-written /embed/ rule was wiped by the next seo.py run."""
     groups = [
-        ("*", ["/embed/", "/api/"]),
-        ("GPTBot", ["/embed/", "/api/"]),
-        ("OAI-SearchBot", ["/embed/", "/api/"]),
-        ("PerplexityBot", ["/embed/", "/api/"]),
-        ("ClaudeBot", ["/embed/", "/api/"]),
+        ("*", ["/embed/", "/api/", "/*?g="]),
+        ("GPTBot", ["/embed/", "/api/", "/*?g="]),
+        ("OAI-SearchBot", ["/embed/", "/api/", "/*?g="]),
+        ("PerplexityBot", ["/embed/", "/api/", "/*?g="]),
+        ("ClaudeBot", ["/embed/", "/api/", "/*?g="]),
     ]
     out = []
     for ua, dis in groups:
@@ -790,9 +796,11 @@ def robots():
         out += ["Disallow: %s" % d for d in dis]
         out.append("")
     txt = ("# PLAYVERSE — a game directory wants to be read. Everything is crawlable except\n"
-           "# two routes that are not pages:\n"
+           "# three URL patterns that are not pages:\n"
            "#   /embed/g-<id>  chrome-less player document (the indexable URL is /games/g-<id>)\n"
            "#   /api/*         anonymous analytics collector\n"
+           "#   /*?g=<id>      SPA play deep link: same 200 shell as / and canonical /, not a page\n"
+           "#                  (2026-12-18 GPTBot wasted 7,431 sampled hits following detail-page ?g= links)\n"
            "# The AI-crawler groups are spelled out so answer engines get the same rules even\n"
            '# if they ignore "User-agent: *" — that is the GEO entry point here.\n\n'
            + "\n".join(out).rstrip() + "\n\nSitemap: %s/sitemap.xml\n" % SITE)
