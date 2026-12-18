@@ -95,3 +95,17 @@
 - 基线修复：取数后同步 `origin/main 983dbe8`（含 v1.8 双语/7,832 详情页/`/embed`）后在其上叠加改动重新构建 `?v=cd5c000d`（11,491 文件/115M）部署；首次 16:09Z 曾误部署旧基线，已 16:2x 重部署覆盖（最终生产为 983dbe8+fix）。
 - 验证：build ok / 本地 E2E 114/114 / 部署成功 / verify_live 76/76 / 线上 E2E 114/114；commit 742e8580 经 `push_via_api.py` 推为 origin ea6ad4fc98。
 - 下期：先剔除部署自测波（E2E 用 HeadlessChrome UA，`cf_selftest` 只识别 playverse-smoke）；看 expose 去重后同卡是否零重复；TD-9 余 90 unknown；worldguessr CN 超时按 host;留意 `/embed` 与 `/zh/` 新页请求；本地做前先同步远端主线避免旧基线覆盖。
+
+## 2026-12-18 12:03 CST（第 10 期，距上期 12.0h）
+
+- 取数：`traffic_report.py --quiet` 正常，产出 `traffic-2026-12-18-1203.md`。12-18 部分日 4.0h：500 请求 / 68 浏览 / 56 独立访客 / 缓存 19.2%；小时率 124 vs 昨日 916（-86.5%），同钟点 4h 1,462→500；48h 404 2,000(+94) / 504 1,059(-73.2%，early-hints 滚出)；D1 累计 10,637 / 自动化 9,487 / 真人 1,150（+1），近24h 7 访客/10 会话，漏斗 7→2→1→2 不变。
+- 曝光去重验证：生效后 4 个外部回放会话曝光==不同 game_id（46/46、39/39、46/46、48/48），修复前 121/48 等 2.4–2.5×；尚无真人长会话样本。
+- 复盘：`reports/review-2026-12-18-1203.md`（4 段齐全）。12h 内真人仅 1 条回访 page_view（s-mxsdbdcs，同 uid u-mxm11gsf，/#categories，02:27Z）。
+- 改进：维护（未选 a–e）——`index.html` title/meta/og/twitter `12,000+` 与 `manifest.webmanifest` `12000+ 款` 统一为 `12,464`（clean.stats.json output 一致）。审计：sitemap 8,457 全落地、封面 2,995 全有效、无坏链、分类页计数一致。
+- 验证：build `?v=cd5c000d`（11,491 文件）/ 本地 E2E 114/114 / 部署 `be155a83` / verify_live 76/76 / 线上 E2E 114/114。commit `2da76c01` 经 API 推为 origin `8e5835ae03`。
+
+### 给下次的提醒
+- 本机 `npx --no-install wrangler` 找不到包，需用缓存 `~/.npm/_npx/32026684e21afda6/node_modules/.bin/wrangler`（4.175.0）；`git push` 443 仍失败，用 `push_via_api.py`。
+- 观察真人长会话的 `game_expose` 去重是否保持 1:1；外部回放机器人持续出现（本期 4 个，0.4–3.5s / 39–48 卡），由 BOT_SQL 短时爆发兜住。
+- 线上 E2E 用 HeadlessChrome UA，仍未进 `cf_selftest()`（只识别 playverse-smoke/1.1），下期判读无头占比时注意。
+- 真人样本仍 7 访客/10 会话/24h，继续不要基于单样本启动 a/d/e；TD-9 余 90 unknown 需换网重探。
