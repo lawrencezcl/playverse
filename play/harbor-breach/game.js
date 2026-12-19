@@ -398,7 +398,7 @@
         hx: droneSpots[i][0],
         hz: droneSpots[i][2],
         hp: 26,
-        cool: rand(1.6, 2.8),
+        cool: rand(1.15, 2.0),
         phase: Math.random() * 6.28,
         alive: true,
         hurt: 0
@@ -655,7 +655,7 @@
       return;
     }
     player.ammo -= 1;
-    player.fireWait = 0.38;
+    player.fireWait = 0.26;
     muzzle = 0.12;
     var cy = Math.cos(player.yaw);
     var sy = Math.sin(player.yaw);
@@ -668,9 +668,9 @@
       x: player.x + dirX * 0.8,
       y: EYE - 0.12 + dirY * 0.8,
       z: player.z + dirZ * 0.8,
-      vx: dirX * 32,
-      vy: dirY * 32,
-      vz: dirZ * 32,
+      vx: dirX * 46,
+      vy: dirY * 46,
+      vz: dirZ * 46,
       life: 2.1
     });
     beep(420, 0.12, "square", 0.12, 180);
@@ -736,7 +736,7 @@
     for (var i = rockets.length - 1; i >= 0; i--) {
       var r = rockets[i];
       r.life -= dt;
-      r.vy -= 4.5 * dt;
+      r.vy -= 3.6 * dt;
       var nx = r.x + r.vx * dt;
       var ny = r.y + r.vy * dt;
       var nz = r.z + r.vz * dt;
@@ -746,7 +746,16 @@
       for (var j = 0; j < drones.length; j++) {
         var d = drones[j];
         if (!d.alive) continue;
-        if (dist2(nx, nz, d.x, d.z) < 1.1 && Math.abs(ny - d.y) < 0.9) droneHit = d;
+        var mx = (r.x + nx) * 0.5;
+        var my = (r.y + ny) * 0.5;
+        var mz = (r.z + nz) * 0.5;
+        if (
+          (dist2(nx, nz, d.x, d.z) < 1.35 && Math.abs(ny - d.y) < 1.05) ||
+          (dist2(mx, mz, d.x, d.z) < 1.35 && Math.abs(my - d.y) < 1.05) ||
+          (dist2(r.x, r.z, d.x, d.z) < 1.35 && Math.abs(r.y - d.y) < 1.05)
+        ) {
+          droneHit = d;
+        }
       }
       if (hit || droneHit || ny < 0.05 || r.life <= 0) {
         explode(nx, Math.max(0.3, ny), nz, 5.4, 42);
@@ -771,7 +780,7 @@
         shots.splice(i, 1);
         continue;
       }
-      if (dist2(s.x, s.z, player.x, player.z) < 0.85 && Math.abs(s.y - EYE) < 1.2) {
+      if (dist2(s.x, s.z, player.x, player.z) < 1.05 && Math.abs(s.y - EYE) < 1.25) {
         if (player.invuln <= 0) {
           player.hp -= 4;
           player.invuln = 0.95;
@@ -805,16 +814,16 @@
       var dist = Math.sqrt(dx * dx + dz * dz) || 1;
       var see = dist < 22;
       if (see && dist > 7) {
-        d.x += (dx / dist) * 1.5 * dt;
-        d.z += (dz / dist) * 1.5 * dt;
+        d.x += (dx / dist) * 2.2 * dt;
+        d.z += (dz / dist) * 2.2 * dt;
       } else if (!see) {
-        d.x = lerp(d.x, d.hx + Math.sin(d.phase * 0.6) * 3.2, 0.8 * dt);
-        d.z = lerp(d.z, d.hz + Math.cos(d.phase * 0.5) * 3.2, 0.8 * dt);
+        d.x = lerp(d.x, d.hx + Math.sin(d.phase * 0.9) * 3.2, 1.2 * dt);
+        d.z = lerp(d.z, d.hz + Math.cos(d.phase * 0.75) * 3.2, 1.2 * dt);
       }
-      d.y = 4.3 + Math.sin(d.phase * 2.1) * 0.35;
+      d.y = 4.3 + Math.sin(d.phase * 2.6) * 0.35;
       d.cool -= dt;
       if (i === shooter && see && dist < 20 && dist > 5 && d.cool <= 0) {
-        d.cool = rand(2.4, 3.2);
+        d.cool = rand(1.8, 2.5);
         var aimY = EYE - 0.2;
         var vx = player.x - d.x + rand(-1.4, 1.4);
         var vy = aimY - d.y + rand(-0.4, 0.4);
@@ -824,9 +833,9 @@
           x: d.x,
           y: d.y,
           z: d.z,
-          vx: (vx / len) * 9,
-          vy: (vy / len) * 9,
-          vz: (vz / len) * 9,
+          vx: (vx / len) * 12.5,
+          vy: (vy / len) * 12.5,
+          vz: (vz / len) * 12.5,
           life: 2.4
         });
         beep(520, 0.07, "square", 0.06, 300);
@@ -939,7 +948,7 @@
   }
 
   function updatePlay(dt) {
-    var speed = 7.4;
+    var speed = 10.4;
     var ix = 0;
     var iz = 0;
     if (keys.KeyW || keys.ArrowUp) iz += 1;
@@ -962,7 +971,7 @@
     player.fireWait = Math.max(0, player.fireWait - dt);
     player.invuln = Math.max(0, player.invuln - dt);
     player.ammoWait += dt;
-    if (player.ammo < MAX_AMMO && player.ammoWait >= 4.2) {
+    if (player.ammo < MAX_AMMO && player.ammoWait >= 2.4) {
       player.ammoWait = 0;
       player.ammo += 1;
     }

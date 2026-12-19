@@ -3,12 +3,18 @@
 
   var WORLD_W = 1480;
   var WORLD_H = 1040;
-  var DAY_SECONDS = 150;
+  var DAY_SECONDS = 90;
   var FESTIVAL_DAY = 3;
   var FESTIVAL_HOUR = 19;
   var MOOD_WIN = 55;
   var MOOD_FAIL = 14;
   var VILLAGER_COUNT = 32;
+  var WALK_SPEED = 64;
+  var BLESS_CD = 13;
+  var BREW_CD = 8;
+  var MARKET_CD = 22;
+  var BLESS_BOOST = 10;
+  var MARKET_DURATION = 8;
 
   var canvas = document.getElementById("world");
   var ctx = canvas.getContext("2d");
@@ -255,7 +261,7 @@
         state: "walk",
         actZh: "走在石径上",
         actEn: "Walking the stone path",
-        timer: rand(0.4, 1.6),
+        timer: rand(0.25, 1),
         mood: rand(52, 72),
         basket: 0,
         bob: rand(0, 6),
@@ -273,7 +279,7 @@
       coins: 30,
       mood: 58,
       weather: "mist",
-      weatherTimer: 18,
+      weatherTimer: 11,
       blessCd: 0,
       brewCd: 0,
       marketCd: 0,
@@ -370,7 +376,7 @@
     if (s.weather === "rain") boost *= 0.75;
     v.state = "work";
     if (s.festival || s.marketUntil > s.time) {
-      v.timer = rand(2.2, 4.2);
+      v.timer = rand(1.3, 2.5);
       v.actZh = s.festival ? "看灯闲话" : "赶集说笑";
       v.actEn = s.festival ? "Watching lanterns" : "Chatting at market";
       v.mood = clamp(v.mood + 1.2, 8, 100);
@@ -378,20 +384,20 @@
     }
     if (night) {
       v.state = "rest";
-      v.timer = rand(3, 6);
+      v.timer = rand(1.8, 3.6);
       v.actZh = "歇息";
       v.actEn = "Resting";
       v.mood = clamp(v.mood + 0.8, 8, 100);
       return;
     }
     if (v.job === "picker") {
-      v.timer = rand(2.4, 4.2) / boost;
+      v.timer = rand(1.4, 2.5) / boost;
       v.actZh = "采茶";
       v.actEn = "Picking tea";
       s.tea += 0.55 * boost;
       v.mood = clamp(v.mood + 0.3, 8, 100);
     } else if (v.job === "carrier") {
-      v.timer = rand(1.2, 2.2);
+      v.timer = rand(0.7, 1.3);
       if (v.basket > 0) {
         s.tea += 0.35;
         s.coins += 0.15;
@@ -404,12 +410,12 @@
         v.actEn = "Loading a basket";
       }
     } else if (v.job === "dryer") {
-      v.timer = rand(2.6, 4.4);
+      v.timer = rand(1.6, 2.6);
       v.actZh = "翻晒茶叶";
       v.actEn = "Drying tea";
       s.coins += 0.2;
     } else if (v.job === "cook") {
-      v.timer = rand(2.8, 4.6);
+      v.timer = rand(1.7, 2.8);
       v.actZh = "煮茶";
       v.actEn = "Brewing";
       if (s.tea >= 0.4) {
@@ -418,7 +424,7 @@
         s.coins += 0.25;
       }
     } else {
-      v.timer = rand(2.2, 4);
+      v.timer = rand(1.3, 2.4);
       v.actZh = "守寮待客";
       v.actEn = "Keeping the tea house";
       s.mood = clamp(s.mood + 0.08, 0, 100);
@@ -429,10 +435,10 @@
     var i, v, d, step;
     for (i = 0; i < s.villagers.length; i++) {
       v = s.villagers[i];
-      v.bob += dt * 8;
+      v.bob += dt * 12;
       if (v.state === "walk") {
         d = dist(v.x, v.y, v.tx, v.ty);
-        step = 38 * dt;
+        step = WALK_SPEED * dt;
         if (d <= step || d < 2) {
           v.x = v.tx;
           v.y = v.ty;
@@ -458,7 +464,7 @@
       if (roll < 0.45) s.weather = "mist";
       else if (roll < 0.7) s.weather = "clear";
       else s.weather = "rain";
-      s.weatherTimer = rand(14, 26);
+      s.weatherTimer = rand(8, 16);
       if (s.weather === "mist") logEvent(s, "雾从溪谷爬上茶垄", "Mist climbs from the creek to the terraces");
       if (s.weather === "rain") logEvent(s, "细雨打在晒架上", "Light rain taps the drying racks");
       if (s.weather === "clear") logEvent(s, "云开了，垄上发亮", "The clouds part and the terraces brighten");
@@ -519,14 +525,14 @@
     var c = clockParts(s);
     var hour = c.hour;
     var night = hour >= 20 || hour < 5.5;
-    if (night) s.mood = clamp(s.mood + 0.22 * scaled, 0, 100);
-    else s.mood = clamp(s.mood - 0.26 * scaled, 0, 100);
-    if (s.tea < 8) s.mood = clamp(s.mood - 0.32 * scaled, 0, 100);
-    if (s.weather === "rain") s.mood = clamp(s.mood - 0.08 * scaled, 0, 100);
-    if (s.marketUntil > s.time) s.mood = clamp(s.mood + 0.4 * scaled, 0, 100);
+    if (night) s.mood = clamp(s.mood + 0.37 * scaled, 0, 100);
+    else s.mood = clamp(s.mood - 0.43 * scaled, 0, 100);
+    if (s.tea < 8) s.mood = clamp(s.mood - 0.53 * scaled, 0, 100);
+    if (s.weather === "rain") s.mood = clamp(s.mood - 0.13 * scaled, 0, 100);
+    if (s.marketUntil > s.time) s.mood = clamp(s.mood + 0.67 * scaled, 0, 100);
 
     s.tea = Math.max(0, s.tea);
-    s.coins += 0.04 * scaled;
+    s.coins += 0.07 * scaled;
 
     if (c.hour >= 6 && s.lastHour < 6) {
       logEvent(s, "第" + c.day + "日天亮了", "Day " + c.day + " begins");
@@ -539,7 +545,7 @@
 
     if (s.mood <= MOOD_FAIL) {
       s.failHold += scaled;
-      if (s.failHold > 3.2) endGame(s, false);
+      if (s.failHold > 1.9) endGame(s, false);
     } else {
       s.failHold = 0;
     }
@@ -1053,8 +1059,8 @@
   function bless() {
     if (state.blessCd > 0 || state.coins < 6 || state.over) return;
     state.coins -= 6;
-    state.blessCd = 22;
-    state.blessBoost = 16;
+    state.blessCd = BLESS_CD;
+    state.blessBoost = BLESS_BOOST;
     state.mood = clamp(state.mood + 5, 0, 100);
     logEvent(state, "守村人祈丰，茶垄加快吐芽。", "Harvest blessed: the terraces flush with new leaf.");
   }
@@ -1062,7 +1068,7 @@
   function brew() {
     if (state.brewCd > 0 || state.tea < 10 || state.over) return;
     state.tea -= 10;
-    state.brewCd = 14;
+    state.brewCd = BREW_CD;
     state.mood = clamp(state.mood + 8, 0, 100);
     state.coins += 3;
     logEvent(state, "茶寮起烟，一盏热茶暖了心气。", "The tea house steams; a hot cup lifts the mood.");
@@ -1072,8 +1078,8 @@
     if (state.marketCd > 0 || state.tea < 16 || state.over) return;
     state.tea -= 16;
     state.coins += 18;
-    state.marketCd = 36;
-    state.marketUntil = state.time + 14;
+    state.marketCd = MARKET_CD;
+    state.marketUntil = state.time + MARKET_DURATION;
     state.mood = clamp(state.mood + 7, 0, 100);
     logEvent(state, "石坪开市，挑夫与村人聚拢。", "Market opens on the stone square.");
     var i;
