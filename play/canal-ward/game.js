@@ -3,13 +3,13 @@
 
   var WORLD_W = 1080;
   var WORLD_H = 720;
-  var RUN_SECONDS = 156;
+  var RUN_SECONDS = 112;
   var START_HOUR = 18;
   var HOURS = 6;
   var CHEER_WIN = 55;
   var CHEER_FAIL = 16;
   var RESIDENT_COUNT = 24;
-  var WALK_SPEED = 78;
+  var WALK_SPEED = 102;
   var LAMP_CD = 8;
   var MARKET_CD = 16;
   var BELL_CD = 14;

@@ -277,17 +277,17 @@
     var slope = ch === "^" || ch === "!";
     var gap = ch === "~";
     if (mount === "walk") {
-      if (slope) return 58;
-      return 118;
+      if (slope) return 76;
+      return 154;
     }
     if (mount === "deer") {
-      if (slope) return 168;
-      if (ch === "!") return 160;
-      return 142;
+      if (slope) return 214;
+      if (ch === "!") return 204;
+      return 182;
     }
-    if (gap) return 176;
-    if (slope) return 96;
-    return 128;
+    if (gap) return 224;
+    if (slope) return 124;
+    return 164;
   }
 
   function ensureAudio() {

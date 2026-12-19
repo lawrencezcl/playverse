@@ -15,13 +15,13 @@
   var HEAT_COOL = 34;
   var HEAT_UNLOCK = 38;
   var PLAYER_R = 11;
-  var PLAYER_SPEED = 168;
-  var COVER_SPEED = 78;
-  var DASH_SPEED = 430;
+  var PLAYER_SPEED = 218;
+  var COVER_SPEED = 102;
+  var DASH_SPEED = 530;
   var DASH_TIME = 0.16;
-  var DASH_CD = 1.12;
-  var FIRE_CD = 0.13;
-  var BOLT_SPEED = 540;
+  var DASH_CD = 0.92;
+  var FIRE_CD = 0.1;
+  var BOLT_SPEED = 690;
   var BOLT_LIFE = 0.85;
 
   var MAP = [
@@ -506,11 +506,11 @@
     var pt = spawnPts[irand(0, spawnPts.length - 1)];
     var spec;
     if (kind === "thief") {
-      spec = { r: 13, hp: 3, speed: 92, range: 230, dmg: 9, shotSpd: 210, telegraph: 0.62, cd: 1.35, score: 120 };
+      spec = { r: 13, hp: 3, speed: 114, range: 230, dmg: 9, shotSpd: 250, telegraph: 0.52, cd: 1.15, score: 120 };
     } else if (kind === "brute") {
-      spec = { r: 17, hp: 6, speed: 60, range: 260, dmg: 16, shotSpd: 170, telegraph: 0.86, cd: 1.7, score: 200 };
+      spec = { r: 17, hp: 6, speed: 76, range: 260, dmg: 16, shotSpd: 210, telegraph: 0.72, cd: 1.45, score: 200 };
     } else {
-      spec = { r: 11, hp: 2, speed: 112, range: 250, dmg: 8, shotSpd: 240, telegraph: 0.5, cd: 1.15, score: 80 };
+      spec = { r: 11, hp: 2, speed: 138, range: 250, dmg: 8, shotSpd: 290, telegraph: 0.42, cd: 0.98, score: 80 };
     }
     enemies.push({
       kind: kind,

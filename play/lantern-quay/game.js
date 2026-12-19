@@ -3,8 +3,8 @@
 
   var WORLD_W = 1680;
   var WORLD_H = 1120;
-  var DUSK_SECONDS = 210;
-  var SPEED = 228;
+  var DUSK_SECONDS = 160;
+  var SPEED = 292;
   var PLAYER_R = 15;
   var INTERACT_R = 112;
   var HOME_R = 96;

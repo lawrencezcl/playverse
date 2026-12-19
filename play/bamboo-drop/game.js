@@ -75,7 +75,7 @@
       z: 10,
       y: 0,
       vx: 0,
-      vz: 16,
+      vz: 21,
       vy: 0,
       lean: 0,
       cadence: 0,
@@ -455,7 +455,7 @@
     state.gatesPassed = 0;
     state.misses = 0;
     state.falls = 0;
-    state.countdown = 0.95;
+    state.countdown = 0.55;
     state.shake = 0;
     particles = [];
     hideBanner();
@@ -506,9 +506,9 @@
     var misses = state.misses;
     var falls = state.falls;
     var t = state.time;
-    if (t <= 68 && misses === 0 && falls === 0) return { label: "金牌 Gold", cls: "" };
-    if (t <= 84 && misses <= 1 && falls <= 1) return { label: "银牌 Silver", cls: "silver" };
-    if (t <= 108 && misses <= 2) return { label: "铜牌 Bronze", cls: "bronze" };
+    if (t <= 54 && misses === 0 && falls === 0) return { label: "金牌 Gold", cls: "" };
+    if (t <= 66 && misses <= 1 && falls <= 1) return { label: "银牌 Silver", cls: "silver" };
+    if (t <= 84 && misses <= 2) return { label: "铜牌 Bronze", cls: "bronze" };
     return { label: "完赛 Finish", cls: "finish" };
   }
 
@@ -633,7 +633,7 @@
       var now = Math.ceil(state.countdown);
       if (now !== prev && now > 0) showBanner(String(now), 0.65);
       if (state.countdown <= 0) showBanner("出发 GO", 0.7);
-      player.vz = 15;
+      player.vz = 20;
       return;
     }
 
@@ -643,7 +643,7 @@
 
     if (player.crashT > 0) {
       player.crashT -= dt;
-      player.vz += (14 - player.vz) * Math.min(1, dt * 2.2);
+      player.vz += (18 - player.vz) * Math.min(1, dt * 2.4);
       player.z += player.vz * dt;
       player.x += (centerAt(player.z) - player.x) * Math.min(1, dt * 1.6);
       player.lean *= 0.88;
@@ -655,9 +655,9 @@
     var steps = onSteps(player.z);
     var creek = onCreek(player.z);
     var berm = bermAt(player.z);
-    var maxSp = 31.5;
-    var minSp = player.brake ? 8.5 : 13.5;
-    var accel = 16.8;
+    var maxSp = 40.5;
+    var minSp = player.brake ? 10.5 : 17.5;
+    var accel = 22.4;
     if (steps) accel -= 2.4;
     if (creek && player.y < 0.35) accel -= 4.2;
     if (player.brake) accel -= 26;
@@ -680,7 +680,7 @@
     if (berm) {
       var into = steer === berm.dir || (steer === 0 && Math.abs(player.lean + berm.dir * 0.4) < 0.55);
       grip = into ? 5.1 : 2.5;
-      if (!into && player.vz > 22 && player.grounded) {
+      if (!into && player.vz > 28 && player.grounded) {
         player.vx += berm.dir * -1 * 7 * dt;
       }
     }
@@ -695,7 +695,7 @@
       player.lean += Math.sin(state.time * 28) * 0.08;
     }
 
-    if (player.grounded && Math.abs(steer) > 0 && player.vz > 27 && !player.brake && !berm) {
+    if (player.grounded && Math.abs(steer) > 0 && player.vz > 34 && !player.brake && !berm) {
       player.wobbleT = Math.max(player.wobbleT, 0.22);
     }
 
@@ -748,7 +748,7 @@
     checkCourseEvents();
 
     if (player.z >= FINISH_Z) finishRun(true);
-    if (state.time > 130) finishRun(false, "超时 Time expired.");
+    if (state.time > 100) finishRun(false, "超时 Time expired.");
   }
 
   function collideTrail() {
@@ -766,11 +766,11 @@
         beep(480, 0.06, "triangle", 0.03);
         continue;
       }
-      if (player.vz < 16.5 || player.brake) {
+      if (player.vz < 21 || player.brake) {
         player.vz *= 0.9;
         player.wobbleT = Math.max(player.wobbleT, 0.28);
         showBanner("压根 Root", 0.4);
-      } else if (player.vz < 23.5) {
+      } else if (player.vz < 30) {
         wobble("root");
       } else {
         crash("root");
@@ -788,10 +788,10 @@
         }
         continue;
       }
-      if (player.vz < 15 || player.brake) {
+      if (player.vz < 19 || player.brake) {
         player.vz *= 0.86;
         showBanner("岩唇 Lip", 0.4);
-      } else if (player.vz < 22.8) {
+      } else if (player.vz < 29) {
         wobble("rock");
       } else {
         crash("rock");
@@ -807,7 +807,7 @@
       if (dx * dx + dz * dz < rad * rad) {
         rock.hit = true;
         if (!player.grounded && player.y > 0.7) continue;
-        if (player.vz < 18 || player.brake) wobble("rock");
+        if (player.vz < 23 || player.brake) wobble("rock");
         else crash("rock");
       }
     }
@@ -821,13 +821,13 @@
           break;
         }
       }
-      if (!onStone && player.vz > 21 && player.lastHitZ < z - 6) {
+      if (!onStone && player.vz > 27 && player.lastHitZ < z - 6) {
         player.lastHitZ = z;
         wobble("creek");
       }
     }
 
-    if (onSteps(z) && player.grounded && player.vz > 26.5 && !player.brake) {
+    if (onSteps(z) && player.grounded && player.vz > 34 && !player.brake) {
       if (Math.floor(z * 0.55) !== Math.floor((z - player.vz * 0.016) * 0.55)) {
         player.vz *= 0.97;
         state.shake = Math.max(state.shake, 0.08);

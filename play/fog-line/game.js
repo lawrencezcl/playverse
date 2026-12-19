@@ -28,28 +28,28 @@
 
   var BEST_KEY = "fog-line-best";
   var MAX_FAULTS = 3;
-  var MAX_SPD = 20.4;
-  var ACCEL = 3.15;
-  var COAST = 0.42;
-  var BRAKE = 3.55;
-  var EBRAKE = 7.4;
-  var STOP_SPD = 1.15;
-  var DOOR_SPD = 1.35;
+  var MAX_SPD = 27.6;
+  var ACCEL = 4.55;
+  var COAST = 0.58;
+  var BRAKE = 4.95;
+  var EBRAKE = 9.6;
+  var STOP_SPD = 1.45;
+  var DOOR_SPD = 1.7;
   var PLATFORM_LEN = 58;
   var STOP_WINDOW = 16;
-  var HARD_DECEL = 5.35;
-  var HARD_MIN_SPD = 11.5;
+  var HARD_DECEL = 7.15;
+  var HARD_MIN_SPD = 15.4;
   var LINE_END = 1960;
   var CAM_BACK = 3.4;
   var CAM_HEIGHT = 3.05;
   var CAM_DEPTH = 1.22;
 
   var STATIONS = [
-    { zh: "茶桥", en: "Tea Bridge", z: 360, sched: 28, wait: 16, side: 1 },
-    { zh: "灯埠", en: "Lantern Quay", z: 730, sched: 60, wait: 20, side: -1 },
-    { zh: "雾塔", en: "Mist Tower", z: 1100, sched: 92, wait: 18, side: 1 },
-    { zh: "盐仓", en: "Salt House", z: 1460, sched: 124, wait: 17, side: -1 },
-    { zh: "终港", en: "Last Harbor", z: 1840, sched: 156, wait: 22, side: 1 }
+    { zh: "茶桥", en: "Tea Bridge", z: 360, sched: 21, wait: 12, side: 1 },
+    { zh: "灯埠", en: "Lantern Quay", z: 730, sched: 45, wait: 15, side: -1 },
+    { zh: "雾塔", en: "Mist Tower", z: 1100, sched: 69, wait: 14, side: 1 },
+    { zh: "盐仓", en: "Salt House", z: 1460, sched: 93, wait: 13, side: -1 },
+    { zh: "终港", en: "Last Harbor", z: 1840, sched: 118, wait: 16, side: 1 }
   ];
 
   var keys = Object.create(null);
@@ -596,7 +596,7 @@
         state.shortWarned = true;
         showBanner("停得太早 · Stopped short of the window", 1.1);
       }
-      if (dist < 42 && dist > 0 && train.v > 12 && !state.brakeCued) {
+      if (dist < 52 && dist > 0 && train.v > 16 && !state.brakeCued) {
         state.brakeCued = true;
         showBanner("准备制动 · Prepare to brake", 0.9);
       }

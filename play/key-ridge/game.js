@@ -32,9 +32,9 @@
   var PH = 1.22;
   var GRAV = 34;
   var JUMP_V = 12.6;
-  var MAX_SPD = 8.4;
-  var ACCEL = 62;
-  var AIR_ACCEL = 38;
+  var MAX_SPD = 10.8;
+  var ACCEL = 78;
+  var AIR_ACCEL = 48;
   var FRICTION = 46;
   var COYOTE = 0.13;
   var BUFFER = 0.13;
@@ -412,13 +412,13 @@
     resultTitle.textContent = "抵达山门 · Gate reached";
     var medal = "完赛 Finish";
     var cls = "finish";
-    if (t <= 42) {
+    if (t <= 34) {
       medal = "金牌 Gold · 疾走如灯";
       cls = "";
-    } else if (t <= 58) {
+    } else if (t <= 46) {
       medal = "银牌 Silver · 夜岭稳踏";
       cls = "silver";
-    } else if (t <= 80) {
+    } else if (t <= 64) {
       medal = "铜牌 Bronze · 纸灯引路";
       cls = "bronze";
     }
