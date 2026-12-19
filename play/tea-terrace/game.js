@@ -3,18 +3,18 @@
 
   var WORLD_W = 1480;
   var WORLD_H = 1040;
-  var DAY_SECONDS = 90;
+  var DAY_SECONDS = 60;
   var FESTIVAL_DAY = 3;
   var FESTIVAL_HOUR = 19;
   var MOOD_WIN = 55;
   var MOOD_FAIL = 14;
   var VILLAGER_COUNT = 32;
-  var WALK_SPEED = 64;
-  var BLESS_CD = 13;
-  var BREW_CD = 8;
-  var MARKET_CD = 22;
-  var BLESS_BOOST = 10;
-  var MARKET_DURATION = 8;
+  var WALK_SPEED = 84;
+  var BLESS_CD = 9;
+  var BREW_CD = 6;
+  var MARKET_CD = 15;
+  var BLESS_BOOST = 8;
+  var MARKET_DURATION = 6;
 
   var canvas = document.getElementById("world");
   var ctx = canvas.getContext("2d");
@@ -525,14 +525,14 @@
     var c = clockParts(s);
     var hour = c.hour;
     var night = hour >= 20 || hour < 5.5;
-    if (night) s.mood = clamp(s.mood + 0.37 * scaled, 0, 100);
-    else s.mood = clamp(s.mood - 0.43 * scaled, 0, 100);
-    if (s.tea < 8) s.mood = clamp(s.mood - 0.53 * scaled, 0, 100);
-    if (s.weather === "rain") s.mood = clamp(s.mood - 0.13 * scaled, 0, 100);
-    if (s.marketUntil > s.time) s.mood = clamp(s.mood + 0.67 * scaled, 0, 100);
+    if (night) s.mood = clamp(s.mood + 0.56 * scaled, 0, 100);
+    else s.mood = clamp(s.mood - 0.65 * scaled, 0, 100);
+    if (s.tea < 8) s.mood = clamp(s.mood - 0.8 * scaled, 0, 100);
+    if (s.weather === "rain") s.mood = clamp(s.mood - 0.2 * scaled, 0, 100);
+    if (s.marketUntil > s.time) s.mood = clamp(s.mood + 1.0 * scaled, 0, 100);
 
     s.tea = Math.max(0, s.tea);
-    s.coins += 0.07 * scaled;
+    s.coins += 0.1 * scaled;
 
     if (c.hour >= 6 && s.lastHour < 6) {
       logEvent(s, "第" + c.day + "日天亮了", "Day " + c.day + " begins");

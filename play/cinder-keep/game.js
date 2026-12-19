@@ -71,9 +71,9 @@
       name: "灰刃",
       nameEn: "Ashblade",
       hp: 9,
-      speed: 108,
-      atkCd: 0.22,
-      skillCd: 3.6,
+      speed: 132,
+      atkCd: 0.18,
+      skillCd: 3.1,
       dmg: 2
     },
     cinderbow: {
@@ -81,9 +81,9 @@
       name: "烬弓",
       nameEn: "Cinderbow",
       hp: 8,
-      speed: 118,
-      atkCd: 0.24,
-      skillCd: 4.2,
+      speed: 144,
+      atkCd: 0.2,
+      skillCd: 3.6,
       dmg: 2
     },
     kilnmonk: {
@@ -91,9 +91,9 @@
       name: "窑僧",
       nameEn: "Kilnmonk",
       hp: 9,
-      speed: 102,
-      atkCd: 0.32,
-      skillCd: 4.5,
+      speed: 126,
+      atkCd: 0.26,
+      skillCd: 3.9,
       dmg: 2
     }
   };
@@ -687,8 +687,8 @@
       run.shots.push({
         x: p.x,
         y: p.y,
-        vx: Math.cos(p.face) * 210,
-        vy: Math.sin(p.face) * 210,
+        vx: Math.cos(p.face) * 250,
+        vy: Math.sin(p.face) * 250,
         r: 2,
         dmg: dmg,
         life: 0.9,
@@ -700,8 +700,8 @@
       run.shots.push({
         x: p.x,
         y: p.y,
-        vx: Math.cos(p.face) * 128,
-        vy: Math.sin(p.face) * 128,
+        vx: Math.cos(p.face) * 156,
+        vy: Math.sin(p.face) * 156,
         r: 4,
         dmg: dmg,
         life: 0.7,
@@ -720,7 +720,7 @@
     p.skill = run.cls.skillCd;
     var dmg = playerDamage() + 1;
     if (run.classId === "ashblade") {
-      p.dash = 0.16;
+      p.dash = 0.15;
       p.dashDx = Math.cos(p.face);
       p.dashDy = Math.sin(p.face);
       p.inv = Math.max(p.inv, 0.22);
@@ -733,8 +733,8 @@
         run.shots.push({
           x: p.x,
           y: p.y,
-          vx: Math.cos(a) * 220,
-          vy: Math.sin(a) * 220,
+          vx: Math.cos(a) * 260,
+          vy: Math.sin(a) * 260,
           r: 2,
           dmg: dmg,
           life: 0.85,
@@ -793,13 +793,13 @@
       ix = n.x;
       iy = n.y;
       if (!mouse.down && !wantTouch) p.face = Math.atan2(iy, ix);
-      p.walk += dt * 13;
+      p.walk += dt * 15;
     }
 
     unstick(map, p, locked);
     if (p.dash > 0) {
       p.dash -= dt;
-      moveCircle(map, p, p.dashDx * 300 * dt, p.dashDy * 300 * dt, locked);
+      moveCircle(map, p, p.dashDx * 320 * dt, p.dashDy * 320 * dt, locked);
       slash(p.x, p.y, Math.atan2(p.dashDy, p.dashDx), 14, 3, playerDamage(), 8);
     } else {
       var spd = run.cls.speed;

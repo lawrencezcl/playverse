@@ -148,7 +148,7 @@
       z: 8,
       y: 0,
       vx: 0,
-      vz: 34,
+      vz: 42,
       vy: 0,
       lean: 0,
       grounded: true,
@@ -210,7 +210,7 @@
       side = gates.length % 2 === 0 ? -1 : 1;
       var early = gates.length < 3;
       var offset = early ? side * 1.1 : side * (1.8 + rng() * Math.min(3.6, hw * 0.22));
-      var gap = onCliff(z) ? 5.2 : early ? 6.4 : 5.8;
+      var gap = onCliff(z) ? 6.0 : early ? 7.2 : 6.6;
       gates.push({
         z: z,
         x: cx + offset,
@@ -439,7 +439,7 @@
     state.gatesPassed = 0;
     state.misses = 0;
     state.falls = 0;
-    state.countdown = 1.6;
+    state.countdown = 0.9;
     state.shake = 0;
     particles = [];
     hideBanner();
@@ -456,7 +456,7 @@
     resultEl.classList.add("is-hidden");
     setHudVisible(true);
     canvas.focus();
-    showBanner("2", 0.6);
+    showBanner("1", 0.5);
   }
 
   function goTitle() {
@@ -501,13 +501,13 @@
     }
     var medal = "完赛 Finish";
     var cls = "finish";
-    if (state.time <= 58) {
+    if (state.time <= 48) {
       medal = "金牌 Gold";
       cls = "";
-    } else if (state.time <= 68) {
+    } else if (state.time <= 56) {
       medal = "银牌 Silver";
       cls = "silver";
-    } else if (state.time <= 80) {
+    } else if (state.time <= 66) {
       medal = "铜牌 Bronze";
       cls = "bronze";
     }
@@ -601,7 +601,7 @@
       var now = Math.ceil(state.countdown);
       if (now !== prev && now > 0) showBanner(String(now), 0.7);
       if (state.countdown <= 0) showBanner("出发 GO", 0.7);
-      player.vz = 26;
+      player.vz = 34;
       return;
     }
 
@@ -613,7 +613,7 @@
 
     if (player.crashT > 0) {
       player.crashT -= dt;
-      player.vz += (16 - player.vz) * Math.min(1, dt * 2.2);
+      player.vz += (22 - player.vz) * Math.min(1, dt * 2.4);
       player.z += player.vz * dt;
       player.x += player.vx * dt;
       player.lean *= 0.9;
@@ -621,21 +621,21 @@
       return;
     }
 
-    var maxSp = player.tuck ? 72 : 54;
-    var minSp = player.brake ? 18 : 34;
-    var accel = 34;
-    if (player.tuck) accel += 22;
-    if (player.brake) accel -= 40;
-    if (ice) accel += 6;
+    var maxSp = player.tuck ? 86 : 64;
+    var minSp = player.brake ? 22 : 42;
+    var accel = 44;
+    if (player.tuck) accel += 28;
+    if (player.brake) accel -= 42;
+    if (ice) accel += 8;
     if (!player.grounded) accel -= 2;
     player.vz += accel * dt;
-    var drag = player.tuck ? 0.34 : player.brake ? 1.45 : 0.48;
+    var drag = player.tuck ? 0.3 : player.brake ? 1.4 : 0.42;
     if (ice) drag *= 0.55;
     player.vz -= player.vz * drag * dt;
     if (player.vz > maxSp) player.vz = maxSp;
     if (player.vz < minSp) player.vz += (minSp - player.vz) * Math.min(1, dt * 3);
 
-    var turn = player.brake ? 28 : player.tuck ? 16 : 22;
+    var turn = player.brake ? 32 : player.tuck ? 20 : 27;
     if (ice) turn *= 0.62;
     if (!player.grounded) turn *= 0.55;
     player.vx += steer * turn * dt;
@@ -725,7 +725,7 @@
       if (g.passed || g.missed) continue;
       if (player.z < g.z) continue;
       var half = g.gap * 0.5;
-      if (Math.abs(player.x - g.x) <= half + 0.35) {
+      if (Math.abs(player.x - g.x) <= half + 0.7) {
         g.passed = true;
         g.scored = true;
         state.gatesPassed += 1;
@@ -1271,7 +1271,7 @@
     lastTs = ts;
     if (state.mode === "play") updatePlay(dt);
     if (state.mode === "title") {
-      player.vz = 22;
+      player.vz = 28;
     }
     updateFx(dt);
     render();

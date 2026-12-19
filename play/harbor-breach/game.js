@@ -655,7 +655,7 @@
       return;
     }
     player.ammo -= 1;
-    player.fireWait = 0.26;
+    player.fireWait = 0.2;
     muzzle = 0.12;
     var cy = Math.cos(player.yaw);
     var sy = Math.sin(player.yaw);
@@ -668,9 +668,9 @@
       x: player.x + dirX * 0.8,
       y: EYE - 0.12 + dirY * 0.8,
       z: player.z + dirZ * 0.8,
-      vx: dirX * 46,
-      vy: dirY * 46,
-      vz: dirZ * 46,
+      vx: dirX * 56,
+      vy: dirY * 56,
+      vz: dirZ * 56,
       life: 2.1
     });
     beep(420, 0.12, "square", 0.12, 180);
@@ -948,7 +948,7 @@
   }
 
   function updatePlay(dt) {
-    var speed = 10.4;
+    var speed = 12.8;
     var ix = 0;
     var iz = 0;
     if (keys.KeyW || keys.ArrowUp) iz += 1;
@@ -971,7 +971,7 @@
     player.fireWait = Math.max(0, player.fireWait - dt);
     player.invuln = Math.max(0, player.invuln - dt);
     player.ammoWait += dt;
-    if (player.ammo < MAX_AMMO && player.ammoWait >= 2.4) {
+    if (player.ammo < MAX_AMMO && player.ammoWait >= 1.7) {
       player.ammoWait = 0;
       player.ammo += 1;
     }
