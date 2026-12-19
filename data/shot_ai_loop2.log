@@ -1,0 +1,22 @@
+===== PASS 6 =====
+skip slow hosts: 25 chatgpt.site games
+attempting 134 AI games, concurrency=14
+  20/134 done, 5 captured, last=Stellar Prompt
+FINISHED: 5/30 captured; total covers=166
+===== PASS 7 =====
+skip slow hosts: 22 chatgpt.site games
+attempting 129 AI games, concurrency=14
+  20/129 done, 7 captured, last=Stellar Prompt
+  40/129 done, 14 captured, last=Wake Up
+FINISHED: 16/46 captured; total covers=182
+===== PASS 8 =====
+skip slow hosts: 13 chatgpt.site games
+attempting 113 AI games, concurrency=14
+  20/113 done, 1 captured, last=余迹07 · 南岸旧城区
+  40/113 done, 8 captured, last=Big Whale Hunter
+FINISHED: 14/52 captured; total covers=196
+===== PASS 9 =====
+skip slow hosts: 8 chatgpt.site games
+attempting 99 AI games, concurrency=14
+  20/99 done, 2 captured, last=Beautiful Lake
+FINISHED: 6/33 captured; total covers=202
