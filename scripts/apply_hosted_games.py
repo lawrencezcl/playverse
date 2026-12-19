@@ -36,6 +36,10 @@ def main():
         for key in KEEP:
             if key in row:
                 g[key] = row[key]
+        if "nameEn" in row:
+            g["nameEn"] = row["nameEn"]
+        else:
+            g.pop("nameEn", None)
         applied += 1
     json.dump(games, open(SRC, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(OUT_JS, "w", encoding="utf-8") as f:

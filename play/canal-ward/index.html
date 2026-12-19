@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>瓦市 · Canal Ward</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" aria-label="Canal Ward dusk canal town"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="brand-chip">
+          <span class="brand-zh">瓦市</span>
+          <span class="brand-en">Canal Ward</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">灯油 Oil</span>
+          <span class="stat-value" id="oilValue">10</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">铜钱 Coins</span>
+          <span class="stat-value" id="coinValue">18</span>
+        </div>
+        <div class="stat mood-stat">
+          <span class="stat-label">市气 Cheer</span>
+          <div class="meter" id="cheerMeter" data-level="12"><i></i></div>
+          <span class="stat-value" id="cheerValue">62</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">时辰 Clock</span>
+          <span class="stat-value" id="clockValue">黄昏 18:00</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">天色 Sky</span>
+          <span class="stat-value" id="skyValue">暮色 Dusk</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">末渡 Ferry</span>
+          <span class="stat-value" id="ferryValue">候渡 Waiting</span>
+        </div>
+      </div>
+
+      <p class="hud-goal" id="goalText">守到子时末渡，市气须过 55。Keep cheer at 55 or higher until the midnight ferry.</p>
+
+      <aside id="chronicle" class="chronicle">
+        <h2>市志 Chronicle</h2>
+        <ol id="logList"></ol>
+      </aside>
+
+      <aside id="inspect" class="inspect is-hidden">
+        <h2 id="inspectName">居民</h2>
+        <p id="inspectJob">差事</p>
+        <p id="inspectNeed">所需 Need</p>
+        <p id="inspectMood">市气 Cheer</p>
+        <p id="inspectAct">正在做事</p>
+        <button type="button" class="btn tiny" id="inspectClose">收起 Close</button>
+      </aside>
+
+      <div class="hud-bottom">
+        <div class="actions">
+          <button type="button" class="btn action" id="lampBtn">点灯 Lamps</button>
+          <button type="button" class="btn action" id="marketBtn">开夜市 Night market</button>
+          <button type="button" class="btn action" id="bellBtn">敲渡钟 Ferry bell</button>
+        </div>
+        <div class="speeds">
+          <button type="button" class="btn speed" id="pauseBtn">暂停 Pause</button>
+          <button type="button" class="btn speed is-on" data-speed="1">1x</button>
+          <button type="button" class="btn speed" data-speed="2">2x</button>
+          <button type="button" class="btn speed" data-speed="4">4x</button>
+          <button type="button" class="btn speed" data-speed="8">8x</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn tiny" id="helpBtn">说明 Help</button>
+          <button type="button" class="btn tiny" id="hudRestartBtn">重开 Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>瓦市</h1>
+        <p class="subtitle">Canal Ward</p>
+        <p class="blurb">暮色压上瓦楞。拱桥、货船与两岸铺面自己周转。你是守市人，看着灯、市与末班渡船走到子时。</p>
+        <p class="blurb en">Dusk settles on tiled roofs. Arched bridges, cargo boats, and canal stalls keep their own hours. You watch as ward steward until the midnight ferry.</p>
+        <ul class="help">
+          <li><strong>拖动 Drag</strong> 平移河埠 Pan the ward</li>
+          <li><strong>滚轮 Wheel</strong> 缩放 Zoom · 双指捏合 Pinch</li>
+          <li><strong>点击 Click</strong> 查看姓名、差事、所需 Inspect a resident</li>
+          <li><strong>点灯 / 开夜市 / 敲渡钟</strong> Light lamps, open the night market, ring the ferry bell</li>
+          <li><strong>1x–8x / 暂停</strong> Speed and pause · 空格 Pause · 触屏可拖、可点</li>
+          <li><strong>目标 Goal</strong> 子时末渡靠岸时市气须在 55 以上。市气崩尽则失败。</li>
+        </ul>
+        <button type="button" class="btn primary" id="startBtn">入市守望 · Start</button>
+      </div>
+    </section>
+
+    <section id="help" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>守市说明 · Help</h2>
+        <p>拖动看河，滚轮远近。点一个小人，可知姓名、差事与眼前所需。Drag to pan, wheel to zoom, tap a resident to inspect.</p>
+        <p>点灯耗灯油，照亮两岸。开夜市耗铜钱，聚人并暖胃。敲渡钟召船靠岸，渡口一时热闹。Lamps spend oil, the night market spends coins, the ferry bell draws boats and a crowd.</p>
+        <p>灯会自己灭，人会饿、会冷、会想买卖。末渡到时市气须在 55 以上。市气跌破谷底，河埠就静了。Lamps burn out; residents grow hungry, cold, and restless. Cheer must be at least 55 when the ferry docks. If cheer collapses, the ward goes quiet.</p>
+        <button type="button" class="btn primary" id="helpCloseBtn">回到瓦市 · Back</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>船橹停在拱桥影里。The oars wait in the bridge shadow.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续守望 · Resume</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2 id="resultTitle">末渡</h2>
+        <p id="resultText">The midnight ferry docks.</p>
+        <p class="result-line" id="resultStats">市气 Cheer 60</p>
+        <button type="button" class="btn primary" id="restartBtn">再守一夜 · Restart</button>
+      </div>
+    </section>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

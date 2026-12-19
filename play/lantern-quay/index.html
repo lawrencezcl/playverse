@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1a1630" />
+  <title>灯码头猫步 · Lantern Quay</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" tabindex="0" aria-label="灯码头运河黄昏猫步 Lantern Quay dusk canal stroll"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="brand-chip">
+          <span class="brand-zh">灯码头</span>
+          <span class="brand-en">Lantern Quay</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">香迹 Scents</span>
+          <span class="stat-value" id="scentValue">0 / 6</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">问好 Greets</span>
+          <span class="stat-value" id="greetValue">0 / 3</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">暖意 Cozy</span>
+          <span class="stat-value" id="scoreValue">0</span>
+        </div>
+        <div class="stat dusk-stat">
+          <span class="stat-label">暮色 Dusk</span>
+          <div class="meter" id="duskMeter" data-level="20"><i></i></div>
+          <span class="stat-value" id="duskValue">3:30</span>
+        </div>
+      </div>
+
+      <p class="hud-goal" id="goalText">沿石埠走一圈：嗅六处香迹，向三位埠上人问好。Walk the quay, sniff six scents, greet three neighbors.</p>
+      <p class="hud-hint is-hidden" id="hintText">按 E 或点击互动 · Press E or tap to interact</p>
+
+      <aside id="chronicle" class="chronicle">
+        <h2>埠记 Quay notes</h2>
+        <ol id="logList"></ol>
+      </aside>
+
+      <div class="hud-bottom">
+        <div class="actions">
+          <button type="button" class="btn action" id="interactBtn">互动 Interact</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn tiny" id="pauseBtn">暂停 Pause</button>
+          <button type="button" class="btn tiny" id="helpBtn">说明 Help</button>
+          <button type="button" class="btn tiny" id="hudRestartBtn">重开 Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>灯码头猫步</h1>
+        <p class="subtitle">Lantern Quay</p>
+        <p class="blurb">黄昏的运河码头亮起纸灯。石埠、茶摊、渔舟都还温着。你是橘猫柚糕，沿着埠岸慢慢走，闻一闻晚风里的味道。</p>
+        <p class="blurb en">Dusk settles on a canal harbor of stone quays, tea stalls, fishing boats, and paper lanterns. You are You-Gao, an orange tabby, strolling the waterfront before the lamps fully wake.</p>
+        <ul class="help">
+          <li><strong>WASD / 方向键</strong> 快步走动 Walk quickly</li>
+          <li><strong>E / 点击 Click</strong> 嗅香、问好、回茶摊 Sniff, greet, return to the stall</li>
+          <li><strong>P</strong> 暂停 Pause</li>
+          <li><strong>触屏 Touch</strong> 左侧摇杆，右侧互动 Stick to walk, button to interact</li>
+          <li><strong>目标 Goal</strong> 暮色走完前嗅满六香并问好三人再回茶摊；或走完香迹一圈。暮色尽了也只是灯亮，不会责罚。</li>
+        </ul>
+        <p class="best" id="bestLine">最佳暖意 Best cozy —</p>
+        <button type="button" class="btn primary" id="startBtn">上埠走走 · Start</button>
+      </div>
+    </section>
+
+    <section id="help" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>埠上说明 · Help</h2>
+        <p>柚糕走得很快。石埠可走，运河与屋舍不可入水。You-Gao trots quickly. Stay on stone; the canal and houses are not for swimming.</p>
+        <p>靠近发光的香迹或埠上人，按 E、点互动，或轻点那一处。Near a glowing scent or neighbor, press E, tap Interact, or tap the spot.</p>
+        <p>六处香迹走完即算香圈完成。若还向茶姨、橹伯、灯妹问好并回到茶摊，暖意更足。暮色用尽时灯会自己亮起，记下这一晚即可。Six scents finish the loop. Greet Aunt Cha, Uncle Lu, and Lantern Mei, then return to the stall for a fuller evening. When dusk runs out, the lanterns simply come on.</p>
+        <button type="button" class="btn primary" id="helpCloseBtn">回到码头 · Back</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>灯笼停在半空，运河也不催。The lanterns hang still, and the canal waits.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续猫步 · Resume</button>
+        <button type="button" class="btn" id="quitBtn">返回标题 · Title</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel slim">
+        <p class="eyebrow" id="resultEye">灯起 Lanterns</p>
+        <h2 id="resultTitle">晚风收埠</h2>
+        <p id="resultText">The quay grows quiet.</p>
+        <p class="result-line" id="resultStats">暖意 Cozy 0</p>
+        <button type="button" class="btn primary" id="restartBtn">再走一圈 · Stroll again</button>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="pad" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <button type="button" class="act-btn" id="touchActBtn">互动 Act</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

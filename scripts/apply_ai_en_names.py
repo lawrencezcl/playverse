@@ -106,6 +106,10 @@ def main():
     missing = []
     for g in games:
         gid = g["id"]
+        if g.get("hosted"):
+            if CJK.search(g.get("name") or "") and not g.get("nameEn"):
+                missing.append("%s %s" % (gid, g.get("name")))
+            continue
         if gid in RESTORE_NAME:
             g["name"] = RESTORE_NAME[gid]
         if gid in NAME_EN:

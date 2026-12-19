@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0c1418" />
+  <title>雾冠岭 · Mistcrown Ridge</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" tabindex="0" aria-label="雾冠岭 Mistcrown Ridge 山径探索"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-chip">
+          <span class="hud-k">岭印 Seals</span>
+          <strong id="hudSeals">0 / 5</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">心气 Vitality</span>
+          <div class="meter" id="hpMeter" data-fill="10"><i></i></div>
+          <strong id="hudHp">6 / 6</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">坐骑 Mount</span>
+          <strong id="hudMount">步行 Walk</strong>
+        </div>
+        <div class="hud-chip slim">
+          <span class="hud-k">时间 Time</span>
+          <strong id="hudTime">0.00</strong>
+        </div>
+      </div>
+      <div class="hud-mid">
+        <div class="seal-row" id="sealRow" aria-hidden="true">
+          <i class="seal-pip" data-seal="1"></i>
+          <i class="seal-pip" data-seal="2"></i>
+          <i class="seal-pip" data-seal="3"></i>
+          <i class="seal-pip" data-seal="4"></i>
+          <i class="seal-pip" data-seal="5"></i>
+        </div>
+        <button type="button" id="btnMute" class="hud-btn">声音 Sound</button>
+        <button type="button" id="btnPause" class="hud-btn">暂停 Pause</button>
+      </div>
+      <p class="hud-goal" id="goalText">沿雾径寻回五枚岭印，再回到径口石祠。Find five ridge seals, then return to the trailhead shrine.</p>
+      <p id="banner" class="banner is-hidden"></p>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>雾冠岭 <span>Mistcrown Ridge</span></h1>
+        <p class="lead">岚行者踏入雾冠岭。石祠、云海与苍松之间，五枚岭印散落山脊。岭鹿善走陡坡，云鸢可渡裂隙。</p>
+        <p class="lead-en">A mist strider walks Mistcrown Ridge. Stone shrines, a cloud sea, and pines hide five ridge seals. The ridge deer takes slopes; the cloud kite crosses gaps.</p>
+
+        <div class="mount-preview" aria-hidden="true">
+          <div class="mount-card">
+            <strong>步行 Walk</strong>
+            <span>稳妥，坡缓，难渡云隙。</span>
+          </div>
+          <div class="mount-card">
+            <strong>岭鹿 Ridge Deer</strong>
+            <span>陡坡如履平地，不能过隙。</span>
+          </div>
+          <div class="mount-card">
+            <strong>云鸢 Cloud Kite</strong>
+            <span>可渡云海裂隙，坡上稍慢。</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <h2>操作 Controls</h2>
+          <ul>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动 Move</li>
+            <li><kbd>1</kbd> 步行 Walk · <kbd>2</kbd> 岭鹿 Deer · <kbd>3</kbd> 云鸢 Kite</li>
+            <li><kbd>Q</kbd> / <kbd>E</kbd> 切换坐骑 Cycle mounts</li>
+            <li><kbd>Space</kbd> 交互 / 轻跃 Interact / hop</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> 暂停 Pause · <kbd>R</kbd> 重开 Restart</li>
+            <li>触屏：左侧摇杆，右侧坐骑与交互 Touch stick and mount buttons</li>
+          </ul>
+        </div>
+
+        <p class="best" id="bestLine">最佳 Best —</p>
+        <button type="button" id="btnStart" class="cta">登上雾径 Start</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel compact">
+        <h2>暂停 Paused</h2>
+        <p>岭上雾停了一息。The mist holds still on the ridge.</p>
+        <div class="row">
+          <button type="button" id="btnResume" class="cta">继续 Resume</button>
+          <button type="button" id="btnRestartPause" class="ghost">重开 Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel compact">
+        <p class="eyebrow" id="resultEye">归祠 Return</p>
+        <h2 id="resultTitle">岭印归位</h2>
+        <p id="resultMedal" class="medal">—</p>
+        <p id="resultDetail" class="lead"></p>
+        <div class="row">
+          <button type="button" id="btnAgain" class="cta">再走一遭 Retry</button>
+          <button type="button" id="btnTitle" class="ghost">标题 Title</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="pad" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <div class="touch-right">
+        <div class="mount-btns">
+          <button type="button" id="btnWalk" class="mnt" data-mount="walk">步 Walk</button>
+          <button type="button" id="btnDeer" class="mnt" data-mount="deer">鹿 Deer</button>
+          <button type="button" id="btnKite" class="mnt" data-mount="kite">鸢 Kite</button>
+        </div>
+        <button type="button" id="btnAct" class="pad-act">交互 Act</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

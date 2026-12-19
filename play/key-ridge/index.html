@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0b1018" />
+  <title>键岭疾走 Keyridge Dash · 夜山神社</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" tabindex="0" aria-label="键岭疾走 Keyridge Dash 夜山石钥岭"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-chip">
+          <span class="hud-k">时间 Time</span>
+          <strong id="hudTime">0.00</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">灯印 Seals</span>
+          <strong id="hudSeals">0 / 8</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">坠落 Falls</span>
+          <strong id="hudFalls">0</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">最佳 Best</span>
+          <strong id="hudBest">—</strong>
+        </div>
+      </div>
+      <div class="hud-mid">
+        <div class="hud-chip slim">
+          <span class="hud-k">驿站 Checkpoint</span>
+          <strong id="hudCp">山门 Gate</strong>
+        </div>
+        <button type="button" id="btnMute" class="hud-btn">声音 Sound</button>
+        <button type="button" id="btnPause" class="hud-btn">暂停 Pause</button>
+      </div>
+      <div class="progress" data-seals="0" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <p id="goalText" class="hud-goal">收集八枚灯印，再穿过神社门。Gather eight lantern seals, then pass the shrine gate.</p>
+      <p id="banner" class="banner is-hidden"></p>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>键岭疾走 <span>Keyridge Dash</span></h1>
+        <p class="lead">夜雾里的山神社由巨大石钥铺成岭道。纸灯、杉柱与苔石一路向上，跑者要踏稳石面、拾起灯印。</p>
+        <p class="lead-en">A night mountain shrine climbs a ridge of oversized stone keycaps. Keep your footing, gather the lantern seals, and reach the gate.</p>
+
+        <div class="controls">
+          <h2>操作 Controls</h2>
+          <ul>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 Arrows 移动 Move</li>
+            <li><kbd>Space</kbd> 跳跃 Jump · 离台后仍可短暂起跳 Coyote time</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> 暂停 Pause · <kbd>R</kbd> 重开 Restart</li>
+            <li>触屏 Touch：左侧摇杆，右侧跳跃 Left stick and jump</li>
+          </ul>
+        </div>
+
+        <p class="best" id="bestLine">最佳 Best —</p>
+        <button type="button" id="btnStart" class="cta">开始疾走 Start</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel compact">
+        <h2>暂停 Paused</h2>
+        <p>岭上纸灯还亮着。The lanterns still glow on the ridge.</p>
+        <div class="row">
+          <button type="button" id="btnResume" class="cta">继续 Resume</button>
+          <button type="button" id="btnRestartPause" class="ghost">重开 Restart</button>
+        </div>
+        <button type="button" id="btnTitlePause" class="ghost title-gap">标题 Title</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel compact">
+        <p class="eyebrow" id="resultEye">神社门 Shrine gate</p>
+        <h2 id="resultTitle">抵达山门</h2>
+        <p id="resultMedal" class="medal">—</p>
+        <p id="resultDetail" class="lead"></p>
+        <div class="row">
+          <button type="button" id="btnAgain" class="cta">再跑一趟 Retry</button>
+          <button type="button" id="btnTitle" class="ghost">标题 Title</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="stick" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <button type="button" id="btnJump" class="jump-btn">跳 Jump</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
