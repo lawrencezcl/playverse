@@ -1,0 +1,410 @@
+:root {
+  --ink: #1a1424;
+  --dusk: #2c2438;
+  --fog: #cbb9a6;
+  --mist: #b7a898;
+  --paper: #f3e6cc;
+  --lantern: #ffb14a;
+  --copper: #d4844a;
+  --canal: #1d4a58;
+  --teal: #3db8a8;
+  --panel: rgba(22, 16, 28, 0.82);
+  --line: rgba(243, 230, 204, 0.22);
+  --gold: #f0c14a;
+  --silver: #c5d0d8;
+  --bronze: #c4844a;
+  --warn: #e07050;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  touch-action: none;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  background: #241c2c;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 12px 14px 10px;
+}
+
+.hud-top,
+.hud-mid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.hud-mid {
+  margin-top: 8px;
+}
+
+.hud-chip {
+  pointer-events: none;
+  min-width: 108px;
+  padding: 6px 10px 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+}
+
+.hud-chip.slim {
+  min-width: 118px;
+}
+
+.hud-k {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mist);
+  white-space: nowrap;
+}
+
+.hud-chip strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.hud-u,
+.hud-sub {
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--mist);
+}
+
+.hud-sub {
+  display: block;
+  margin: 2px 0 0;
+}
+
+.hud-btn {
+  pointer-events: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--paper);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  border-color: var(--lantern);
+}
+
+.hud-goal {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18%;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--fog);
+}
+
+.progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 6px;
+  background: rgba(22, 16, 28, 0.55);
+  border: 1px solid var(--line);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--copper), var(--lantern));
+}
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--panel);
+  border: 1px solid var(--lantern);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  max-width: min(520px, 90%);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(26, 20, 36, 0.28), rgba(26, 20, 36, 0.74));
+  overflow: auto;
+}
+
+.panel {
+  width: min(580px, 100%);
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  background: rgba(22, 16, 28, 0.9);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.panel.compact {
+  width: min(440px, 100%);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--lantern);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+h1 span {
+  display: block;
+  font-size: 0.48em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist);
+  font-weight: 500;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.lead,
+.lead-en,
+.best,
+.panel p {
+  margin: 0 0 10px;
+  color: var(--mist);
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+.lead-en {
+  margin-bottom: 14px;
+}
+
+.controls {
+  margin-bottom: 12px;
+}
+
+.controls ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.controls li {
+  margin: 0 0 6px;
+  color: var(--paper);
+  font-size: 13px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 3px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  text-align: center;
+}
+
+.cta,
+.ghost,
+.pad {
+  font: inherit;
+  cursor: pointer;
+}
+
+.cta {
+  width: 100%;
+  border: 0;
+  background: var(--lantern);
+  color: #2a1a10;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  filter: brightness(1.06);
+}
+
+.ghost {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  padding: 11px 16px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.title-gap {
+  margin-top: 8px;
+}
+
+.medal {
+  margin: 8px 0 10px;
+  font-size: 28px;
+  color: var(--gold);
+}
+
+.medal.silver { color: var(--silver); }
+.medal.bronze { color: var(--bronze); }
+.medal.finish { color: var(--paper); }
+.medal.fail { color: var(--warn); }
+
+.touch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.touch-left,
+.touch-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.pad {
+  min-width: 58px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: rgba(22, 16, 28, 0.78);
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.pad.wide {
+  min-width: 118px;
+}
+
+.pad.go {
+  background: rgba(61, 184, 168, 0.28);
+  border-color: var(--teal);
+}
+
+.pad.warn {
+  background: rgba(224, 112, 80, 0.22);
+  border-color: var(--warn);
+}
+
+.pad.doors {
+  background: rgba(255, 177, 74, 0.24);
+  border-color: var(--lantern);
+}
+
+.pad:active,
+.pad.is-held {
+  background: rgba(255, 177, 74, 0.32);
+}
+
+@media (max-width: 720px) {
+  .hud-chip strong {
+    font-size: 15px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  .hud {
+    padding: 8px 8px 210px;
+  }
+
+  .hud-top,
+  .hud-mid {
+    gap: 6px;
+  }
+
+  .hud-goal {
+    bottom: 196px;
+    font-size: 12px;
+  }
+
+  .hud-chip {
+    min-width: 78px;
+    padding: 4px 7px 5px;
+  }
+
+  .progress {
+    bottom: 186px;
+  }
+}
+
+@media (pointer: fine) and (min-width: 900px) {
+  .touch {
+    display: none !important;
+  }
+}

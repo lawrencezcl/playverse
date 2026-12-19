@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1c2c32" />
+  <title>青瓦里 · Qingwa Hamlet</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" tabindex="0" aria-label="青瓦里黄昏河埠漫步 Qingwa Hamlet dusk river stroll"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="brand-chip">
+          <span class="brand-zh">青瓦里</span>
+          <span class="brand-en">Qingwa Hamlet</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">书信 Letters</span>
+          <span class="stat-value" id="letterValue">0 / 4</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">问好 Greets</span>
+          <span class="stat-value" id="greetValue">0 / 7</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">井灯 Well lamp</span>
+          <span class="stat-value" id="lanternValue">未点 Unlit</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">暖意 Cozy</span>
+          <span class="stat-value" id="scoreValue">0</span>
+        </div>
+        <div class="stat dusk-stat">
+          <span class="stat-label">暮色 Dusk</span>
+          <div class="meter" id="duskMeter" data-level="20"><i></i></div>
+          <span class="stat-value" id="duskValue">2:45</span>
+        </div>
+      </div>
+
+      <p class="hud-goal" id="goalText">送信四封，点亮井灯，暮色加深前回到里门。Deliver four letters, light the well lantern, return to the gate before dusk deepens.</p>
+      <p class="hud-hint is-hidden" id="hintText">按 E 或点击互动 · Press E or tap to interact</p>
+
+      <aside id="chronicle" class="chronicle">
+        <h2>里记 Hamlet notes</h2>
+        <ol id="logList"></ol>
+      </aside>
+
+      <div class="hud-bottom">
+        <div class="actions">
+          <button type="button" class="btn action" id="interactBtn">互动 Interact</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn tiny" id="pauseBtn">暂停 Pause</button>
+          <button type="button" class="btn tiny" id="helpBtn">说明 Help</button>
+          <button type="button" class="btn tiny" id="hudRestartBtn">重开 Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>青瓦里</h1>
+        <p class="subtitle">Qingwa Hamlet</p>
+        <p class="blurb">黄昏压上青灰瓦。柿树、石井、纸坊溪，窗里的灯一盏盏暖着。你是归来的信使阿柚，把四封信送回这河边小里。</p>
+        <p class="blurb en">Dusk settles on cyan-grey tiles. Persimmon trees, a stone well, a paper-mill creek, and warm window lamps wait by the river. You are A-You, a returning courier, carrying four letters home.</p>
+        <ul class="help">
+          <li><strong>WASD / 方向键</strong> 沿石径走动 Walk the stone paths</li>
+          <li><strong>E / 点击 Click</strong> 送信、问好、点井灯、回里门 Deliver, greet, light the well, return to the gate</li>
+          <li><strong>P</strong> 暂停 Pause</li>
+          <li><strong>触屏 Touch</strong> 左侧摇杆，右侧互动 Stick to walk, button to interact</li>
+          <li><strong>目标 Goal</strong> 四封信送到、井灯点亮、再回里门。问好添暖意。暮色尽了灯会自己亮，记下这一晚；四封都送到才算圆满。</li>
+        </ul>
+        <p class="best" id="bestLine">最佳暖意 Best cozy —</p>
+        <button type="button" class="btn primary" id="startBtn">入里送信 · Start</button>
+      </div>
+    </section>
+
+    <section id="help" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>里中说明 · Help</h2>
+        <p>阿柚走在石径上。屋舍、溪水与河面不可踏入。A-You keeps to the stone paths. Houses, the creek, and the river stay closed.</p>
+        <p>靠近村人、井灯或里门，按 E、点互动，或轻点那一处。半径很宽，走近就能送到。Near a villager, the well lantern, or the gate, press E, tap Interact, or tap the spot. The reach is generous.</p>
+        <p>四封信分给柿秋、碾伯、石阿婆、窗婶。门叔、溪童、渡娘可以问好。井灯点亮后暖意更足。暮色用尽时灯会自己亮起，记下这一晚即可。Four letters go to Shi-Qiu, Nian-Bo, Granny Shi, and Aunt Chuang. Optional greetings warm the evening. When dusk runs out, the lanterns simply come on.</p>
+        <button type="button" class="btn primary" id="helpCloseBtn">回到青瓦里 · Back</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>井绳停在半空，溪水也不催。The well rope hangs still, and the creek waits.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续送信 · Resume</button>
+        <button type="button" class="btn" id="quitBtn">返回标题 · Title</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel slim">
+        <p class="eyebrow" id="resultEye">灯起 Lamps</p>
+        <h2 id="resultTitle">暮色入里</h2>
+        <p id="resultText">The hamlet grows quiet.</p>
+        <p class="result-line" id="resultStats">暖意 Cozy 0</p>
+        <button type="button" class="btn primary" id="restartBtn">再走一遭 · Stroll again</button>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="pad" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <button type="button" class="act-btn" id="touchActBtn">互动 Act</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

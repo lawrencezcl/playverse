@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1a1424" />
+  <title>雾港轻轨 Fogline Metro</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" tabindex="0" aria-label="雾港轻轨 Fogline Metro 黄昏雾港高架驾驶"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-chip">
+          <span class="hud-k">速度 Speed</span>
+          <strong id="hudSpeed">0</strong>
+          <span class="hud-u">km/h</span>
+        </div>
+        <div class="hud-chip slim">
+          <span class="hud-k">下一站 Next</span>
+          <strong id="hudNext">茶桥</strong>
+          <span class="hud-sub" id="hudDist">0 m</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">时刻 Timetable</span>
+          <strong id="hudDelta">准点</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">乘客 Score</span>
+          <strong id="hudScore">0</strong>
+        </div>
+        <div class="hud-chip slim">
+          <span class="hud-k">车门 Doors</span>
+          <strong id="hudDoors">关闭</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">过失 Faults</span>
+          <strong id="hudFaults">0 / 3</strong>
+        </div>
+      </div>
+      <div class="hud-mid">
+        <div class="hud-chip slim">
+          <span class="hud-k">站序 Stops</span>
+          <strong id="hudStops">0 / 5</strong>
+        </div>
+        <div class="hud-chip slim">
+          <span class="hud-k">时计 Clock</span>
+          <strong id="hudTime">0:00</strong>
+        </div>
+        <button type="button" id="btnPause" class="hud-btn">暂停 Pause</button>
+      </div>
+      <div class="progress" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <p class="hud-goal" id="goalText">驶向茶桥，对准站台停稳后开门。Drive to Tea Bridge, stop on the platform, then open the doors.</p>
+      <p id="banner" class="banner is-hidden"></p>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>雾港轻轨 <span>Fogline Metro</span></h1>
+        <p class="lead">黄昏雾港的高架轻轨亮起纸灯。运河、湿站台与海鸥之间，你是司机，把列车准时送过五站。</p>
+        <p class="lead-en">Dusk fog hangs over an elevated harbor line. Drive the cab, brake into each platform window, work the doors, and keep the timetable through five original stations.</p>
+        <div class="controls">
+          <h2>操作 Controls</h2>
+          <ul>
+            <li><kbd>W</kbd> / <kbd>↑</kbd> 牵引 Throttle · <kbd>S</kbd> / <kbd>↓</kbd> 制动 Brake</li>
+            <li><kbd>Shift</kbd> 紧急制动 Emergency brake · <kbd>Space</kbd> / <kbd>E</kbd> 车门 Doors</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> 暂停 Pause · <kbd>R</kbd> 重开 Restart</li>
+            <li>触屏 Touch：牵引、制动、紧急、车门 Throttle, brake, emergency, doors</li>
+            <li>站内低速才能开门。冲站、漏停、急刹会记过失。三过失结束本趟。</li>
+            <li>Doors open only after a slow stop in the platform. Overshoot, missed stop, or harsh brake costs a fault. Three faults end the run.</li>
+          </ul>
+        </div>
+        <p class="best" id="bestLine">最佳 Best —</p>
+        <button type="button" id="btnStart" class="cta">发车 Start run</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel compact">
+        <h2>暂停 Paused</h2>
+        <p>雾停在高架上，纸灯还亮着。The fog holds on the viaduct; the lanterns stay lit.</p>
+        <div class="row">
+          <button type="button" id="btnResume" class="cta">继续 Resume</button>
+          <button type="button" id="btnRestartPause" class="ghost">重开 Restart</button>
+        </div>
+        <button type="button" id="btnTitlePause" class="ghost title-gap">标题 Title</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel compact">
+        <p class="eyebrow" id="resultEye">终港 Last Harbor</p>
+        <h2 id="resultTitle">到达终港</h2>
+        <p id="resultMedal" class="medal">—</p>
+        <p id="resultDetail" class="lead"></p>
+        <div class="row">
+          <button type="button" id="btnAgain" class="cta">再跑一趟 Retry</button>
+          <button type="button" id="btnTitle" class="ghost">标题 Title</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="touch-left">
+        <button type="button" id="btnThrottle" class="pad wide go">牵引 Throttle</button>
+        <button type="button" id="btnBrake" class="pad wide">制动 Brake</button>
+      </div>
+      <div class="touch-right">
+        <button type="button" id="btnEBrake" class="pad wide warn">紧急 Emerg</button>
+        <button type="button" id="btnDoors" class="pad wide doors">车门 Doors</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
