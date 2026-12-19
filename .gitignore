@@ -7,6 +7,11 @@ data/games.json
 data/games.prefilter.bak.json
 data/collect.stats.json
 data/shot.log
+data/shot_ai.log
+data/shot_ai2.log
+# AI games: keep only the site bundle (ai-games.js); sources are reproducible via scripts
+data/ai_games.json
+data/ai-games/
 scripts/shot_test.py
 
 # ---- local tooling / secrets ----

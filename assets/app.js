@@ -4,6 +4,20 @@
 
   var GAMES = (window.GAMES_DATA || []);   // CORE: premium playable (first paint)
   var ALL = GAMES.slice();                 // working set, grows as tail chunks load
+  // AI-made games (GPT-6.3 Astra collection) are merged into the working set so
+  // search / genre filters / detail deep-links find them, while still getting a
+  // dedicated high-weight shelf above the fold. Dedup by id against the core set.
+  var AI_GAMES = (window.AI_GAMES_DATA || []);
+  (function mergeAI() {
+    var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
+    var added = 0;
+    AI_GAMES.forEach(function (g) { if (!ids[g.id]) { ALL.push(g); ids[g.id] = 1; added++; } });
+    // keep the headline catalogue stats honest: AI picks are part of the library now.
+    if (added && window.__TOTAL__) window.__TOTAL__ += added;
+    if (added && window.__PLAYABLE__) {
+      window.__PLAYABLE__ += AI_GAMES.filter(function (g) { return g.playUrl; }).length;
+    }
+  })();
   var PAGE_SIZE = 30;
 
   // ---- event dictionary (R-06): 19 events (v1.4 adds shot_view). Keys are stable contract.
@@ -68,6 +82,7 @@
       'stat.games': 'Games indexed', 'stat.cats': 'Genres', 'stat.playable': 'Playable now', 'stat.updated': 'Last updated',
       'quick.title': 'Play right now', 'quick.desc': 'No download, no sign-up — click and you are in',
       'quick.all': 'All games →', 'quick.badge': '▶ Click & play',
+      'ai.title': 'AI-made games', 'ai.desc': 'Fresh games built with AI — play them right in your browser', 'ai.all': 'Explore more →', 'ai.badge': '✦ AI 精选',
       'fresh.badge': '✦ New',
       'fresh.title': 'Fresh on the shelf', 'fresh.desc': 'Newly indexed and playable right now',
       'fresh.all': 'Browse everything →',
@@ -181,6 +196,7 @@
       'stat.games': '收录游戏', 'stat.cats': '游戏分类', 'stat.playable': '可直接玩', 'stat.updated': '最近更新',
       'quick.title': '现在就能玩', 'quick.desc': '不用下载、不用注册，点开直接开一局',
       'quick.all': '全部游戏 →', 'quick.badge': '▶ 即点即玩',
+      'ai.title': 'AI 生成游戏精选', 'ai.desc': '用 AI 制作的新鲜游戏，浏览器里直接开玩', 'ai.all': '探索更多 →', 'ai.badge': '✦ AI 精选',
       'fresh.badge': '✦ 新上架',
       'fresh.title': '新鲜上架', 'fresh.desc': '刚收录、现在就能玩',
       'fresh.all': '逛全部游戏 →',
@@ -1693,6 +1709,28 @@
     railCards('freshRailInner', pick, 4, 'fresh.badge');
   }
 
+  // ---- AI 精选 rail: GPT-6.3 Astra games, high weight above the fold ----
+  // Featured first, then confirmed-playable, then by AI rank. Games with a real
+  // screenshot cover lead; the rail is a curated showcase, not a star ranking.
+  function renderAIRail() {
+    var wrap = el('aiRailInner'); if (!wrap || !AI_GAMES.length) return;
+    var games = AI_GAMES.slice().sort(function (a, b) {
+      // score = featured*100000 + hasCover*10000 - aiRank ; descending.
+      // aiRank is smaller for the editor's real picks, so subtract b's from a's.
+      var fa = (a.featured || 0) * 100000;
+      var fb = (b.featured || 0) * 100000;
+      var pa = (a.cover ? 1 : 0) * 10000;
+      var pb = (b.cover ? 1 : 0) * 10000;
+      return (fb + pb - (b.aiRank || 0)) - (fa + pa - (a.aiRank || 0));
+    });
+    railCards('aiRailInner', games.slice(0, 14), 6, 'ai.badge');
+    // AI cards get a distinct badge treatment
+    wrap.querySelectorAll('.quick-card').forEach(function (c) {
+      var g = AI_GAMES.filter(function (x) { return String(x.id) === c.dataset.id; })[0];
+      if (g && g.featured) { c.classList.add('ai-featured'); }
+    });
+  }
+
   // the engine <select> is built once from the data, so a language pass has to relabel it
   function refreshEngineLabels() {
     var sel = el('engineFilter');
@@ -1705,7 +1743,7 @@
 
   function renderHome() {
     renderStats(); renderCatGrid(); renderChips(); renderTrending(); refreshEngineLabels();
-    renderQuickRail(); renderFreshRail(); renderGrid(); Ops.load(); AdSlots.refresh();
+    renderAIRail(); renderQuickRail(); renderFreshRail(); renderGrid(); Ops.load(); AdSlots.refresh();
   }
 
   function applyLang() {

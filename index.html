@@ -120,6 +120,20 @@
   </div>
 </section>
 
+<!-- ===== AI 精选 rail: GPT-6.3 Astra AI-made games (high weight, above the fold) ===== -->
+<section class="quick-section ai-section" id="aiPicks">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title"><span class="bolt">🤖</span> <span data-i18n="ai.title">AI-made games</span> <span class="ai-tag">GPT·Astra</span></h2>
+        <p class="section-desc" data-i18n="ai.desc">Fresh games built with AI — play them in your browser</p>
+      </div>
+      <a href="#explore" class="see-all" data-i18n="ai.all">Explore more →</a>
+    </div>
+  </div>
+  <div class="quick-rail"><div class="quick-rail-inner" id="aiRailInner"></div></div>
+</section>
+
 <!-- ===== Quick play rail: games above the fold (big covers) ===== -->
 <section class="quick-section" id="quickPlay">
   <div class="wrap">
@@ -440,6 +454,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="/data/games.js" defer></script>
+<script src="/data/ai-games.js" defer></script>
 <!-- data/games-extra.js is lazy-loaded by DataLoader.ensureFull() on scroll/load-more.
      DO NOT add it as a <script> tag here: it is ~6.3MB and would blow the first-paint budget. -->
 <script src="/assets/app.js?v=20261213c" defer></script>

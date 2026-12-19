@@ -816,6 +816,16 @@ img.is-gone{display:none}
 #freshPlay .quick-badge{background:linear-gradient(135deg,rgba(0,224,198,.92),rgba(124,92,255,.92))}
 #freshPlay .bolt{color:var(--brand-2)}
 
+/* ---- AI 精选 rail: GPT-6.3 Astra games, high-weight showcase ---- */
+.ai-section{padding-top:14px}
+.ai-section .section-head{position:relative}
+.ai-tag{display:inline-block;vertical-align:middle;margin-left:10px;padding:4px 11px;border-radius:100px;font:700 12px/1 'Inter',sans-serif;letter-spacing:.4px;color:#0b0b16;background:linear-gradient(135deg,#ffd54a,#ff8a3d);box-shadow:0 0 18px rgba(255,180,60,.35)}
+#aiPicks .bolt{color:#ff9a3d;filter:drop-shadow(0 0 10px rgba(255,154,61,.45))}
+#aiPicks .quick-badge{background:linear-gradient(135deg,rgba(255,138,61,.95),rgba(255,213,74,.95));color:#1a1004}
+#aiPicks .quick-card.ai-featured .quick-cover{box-shadow:inset 0 0 0 2px rgba(255,180,60,.75),0 8px 26px rgba(0,0,0,.4)}
+#aiPicks .quick-card.ai-featured::after{content:'EDITOR\'S PICK';position:absolute;top:8px;left:8px;z-index:3;font:800 9px/1 'Inter',sans-serif;letter-spacing:.6px;color:#ffd54a;text-shadow:0 1px 4px #000}
+@media (max-width:720px){.ai-tag{font-size:10px;padding:3px 8px;margin-left:6px}}
+
 @media (max-width:720px){
   .share-card{padding:20px;border-radius:16px}
   .share-head{font-size:19px}

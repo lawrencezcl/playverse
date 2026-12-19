@@ -15,7 +15,7 @@ cp -R assets category games dist/
 # zh twins from scripts/seo.py (--lang zh): the Chinese UI is runtime-only on the SPA,
 # but a crawler/answer engine needs real Chinese URLs to cite.
 if [ -d zh ]; then cp -R zh dist/; fi
-cp data/games.js data/ops.json data/ads.json dist/data/
+cp data/games.js data/ai-games.js data/ops.json data/ads.json dist/data/
 
 # Webmaster verification files. Search Console, Bing and Baidu all insist the
 # token file must be served from the site root, but this script ships an
@@ -64,9 +64,18 @@ core = json.loads(cm.group(1)) if cm else []
 index_lines = []
 index_lines.extend("%s 0" % g["id"] for g in core)
 index_lines.extend("%s %d" % (g["id"], i // CHUNK + 1) for i, g in enumerate(games))
+# AI-made games ship in the first-paint ai-games.js bundle (chunk 0), so deep links
+# to them must resolve too.
+ai_src = pathlib.Path("data/ai-games.js")
+if ai_src.exists():
+    am = re.search(r"AI_GAMES_DATA\s*=\s*(\[.*?\])\s*;?\s*$", ai_src.read_text(encoding="utf-8"), re.S)
+    ai_games = json.loads(am.group(1)) if am else []
+    index_lines.extend("%s 0" % g["id"] for g in ai_games)
+else:
+    ai_games = []
 (pathlib.Path("dist/data") / "game-index.tsv").write_text(
     "\n".join(index_lines) + "\n", encoding="utf-8")
-print("game-index.tsv: %d ids (core %d + extra %d)" % (len(index_lines), len(core), len(games)))
+print("game-index.tsv: %d ids (core %d + extra %d + ai %d)" % (len(index_lines), len(core), len(games), len(ai_games)))
 PY
 
 # Content-hash cache buster.
@@ -84,7 +93,7 @@ h = hashlib.md5()
 # the old data (happened: 12,663 entries served after a 12,644 build).
 # data/games-extra.js also shares the same ?v= via the split chunk files (their
 # embed verdicts/play URLs change with TD-9 probes), so it must count too.
-for f in ("assets/app.js", "assets/style.css", "data/games.js", "data/games-extra.js"):
+for f in ("assets/app.js", "assets/style.css", "data/games.js", "data/games-extra.js", "data/ai-games.js"):
     h.update(pathlib.Path(f).read_bytes())
 v = h.hexdigest()[:8]
 
@@ -107,8 +116,10 @@ for page in ("dist/index.html", "dist/404.html"):
     s = p.read_text(encoding="utf-8")
     s, n1 = pat_asset.subn(lambda m: "%s?v=%s" % (m.group(1), v), s)
     s, n2 = pat_data.subn(lambda m: '%s"%sdata/games.js?v=%s"' % (m.group(1), m.group(2), v), s)
+    pat_ai = re.compile(r'(src=)"(/?)data/ai-games\.js"')
+    s, n3 = pat_ai.subn(lambda m: '%s"%sdata/ai-games.js?v=%s"' % (m.group(1), m.group(2), v), s)
     p.write_text(s, encoding="utf-8")
-    print("%s: assets x%d, games.js x%d -> v=%s" % (page, n1, n2, v))
+    print("%s: assets x%d, games.js x%d, ai-games.js x%d -> v=%s" % (page, n1, n2, n3, v))
 PY
 
 FILES=$(find dist -type f | wc -l | tr -d ' ')
