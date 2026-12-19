@@ -392,6 +392,21 @@
   var ENGINE_EN = { '原生 JS': 'Vanilla JS' };
   function engLabel(e) { return (!I18N.isZh() && ENGINE_EN[e]) ? ENGINE_EN[e] : (e || ''); }
 
+  // Catalogue titles stay in their source language. English chrome must not paint
+  // CJK names: the homepage test walks every visible text node on lang=en.
+  function displayName(g) {
+    if (!g) return '';
+    if (!I18N.isZh() && g.nameEn) return g.nameEn;
+    var n = g.name || '';
+    if (!I18N.isZh() && /[\u4e00-\u9fff]/.test(n)) {
+      var latin = n.replace(/[\u3400-\u9fff\u3040-\u30ff]+/g, ' ').replace(/[／·]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (latin.length >= 2) return latin;
+      var host = String(g.fullName || '').split('/')[0].trim();
+      if (host) return host;
+    }
+    return n;
+  }
+
   // ============ Tracker (R-06): 16 events, queue, flush @10 / 30s / pagehide ============
   var Tracker = (function () {
     var Q_KEY = 'pv_tracker_q';
@@ -584,7 +599,7 @@
   function designedFace(g) {
     return '<div class="cov-design-inner">' +
       '<span class="cov-glyph">' + catIcon(g.category) + '</span>' +
-      '<span class="cov-initials">' + escapeAttr(initials(g.name)) + '</span>' +
+      '<span class="cov-initials">' + escapeAttr(initials(displayName(g))) + '</span>' +
       '<span class="cov-shine"></span></div>';
   }
   // eager=true (FEAT-06): above-the-fold quick-rail covers should not be lazy —
@@ -594,7 +609,7 @@
       ? 'loading="eager" fetchpriority="high" decoding="async"'
       : 'loading="lazy" decoding="async"';
     if (hasCover(g)) {
-      return '<img src="/assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(g.name) + '" ' + load +
+      return '<img src="/assets/covers/' + escapeAttr(g.cover) + '" alt="' + escapeAttr(displayName(g)) + '" ' + load +
         ' width="480" height="270" data-cover="1" />' +
         '<div class="cov-fallback cov-designed ' + fallbackClass(g) + ' is-hidden">' + designedFace(g) + '</div>';
     }
@@ -622,7 +637,7 @@
       if (state.engine !== '全部' && g.engine !== state.engine) return false;
       if (state.playableOnly && !g.playUrl) return false;
       if (q) {
-        var blob = (g.name + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + catWords(g) + ' ' +
+        var blob = (g.name + ' ' + (g.nameEn || '') + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + catWords(g) + ' ' +
           g.engine + ' ' + (g.topics || []).join(' ')).toLowerCase();
         if (blob.indexOf(q) === -1) return false;
       }
@@ -654,7 +669,7 @@
       '<div class="card-cover">' + imgTag(g) +
       '<span class="cover-badge">★ ' + stars(g.stars) + '</span>' + badge + favHeart(g) + zoom + '</div>' +
       '<div class="card-body">' +
-      '<div class="card-title">' + escapeAttr(g.name) + '</div>' +
+      '<div class="card-title">' + escapeAttr(displayName(g)) + '</div>' +
       '<div class="card-foot"><span class="card-cat">' + escapeAttr(catLabel(g.category)) + '</span>' + eng + '</div>' +
       '</div></article>';
   }
@@ -803,7 +818,7 @@
         (I18N.pick(slot.note_en, slot.note) ? '<span>' + escapeAttr(I18N.pick(slot.note_en, slot.note)) + '</span>' : '') + '</div>' +
         '<div class="ops-row">' + cards.map(function (g) {
           return '<div class="ops-item" data-id="' + g.id + '">' + imgTag(g) +
-            '<div class="ops-name">' + escapeAttr(g.name) + '</div>' +
+            '<div class="ops-name">' + escapeAttr(displayName(g)) + '</div>' +
             '<div class="ops-sub">★ ' + stars(g.stars) + ' · ' + escapeAttr(catLabel(g.category)) + '</div></div>';
         }).join('') + '</div></div>';
     }
@@ -846,7 +861,7 @@
       (g.language ? '<span>' + escapeAttr(g.language) + '</span>' : '') +
       (g.license && g.license !== 'NOASSERTION' ? '<span>' + escapeAttr(g.license) + '</span>' : '');
     el('modalTags').innerHTML = tags;
-    el('modalTitle').textContent = g.name;
+    el('modalTitle').textContent = displayName(g);
     // R-10: curated_desc for top games, fallback otherwise
     // desc is the upstream GitHub blurb (mostly English), curated_desc is our own
     // Chinese write-up — showing either one in the other language reads as noise.
@@ -893,7 +908,7 @@
     box.innerHTML = '<div class="related-title">' + escapeAttr(t('modal.related')) + '</div><div class="related-row">' +
       rel.map(function (x) {
         return '<button type="button" class="related-item" data-id="' + x.id + '">' +
-          '<span class="related-name">' + escapeAttr(x.name) + '</span>' +
+          '<span class="related-name">' + escapeAttr(displayName(x)) + '</span>' +
           '<span class="related-meta">★ ' + stars(x.stars) + (canEmbed(x) ? escapeAttr(t('playable.tag')) : '') + '</span></button>';
       }).join('') + '</div>';
     box.querySelectorAll('.related-item').forEach(function (b) {
@@ -943,10 +958,10 @@
 
     function render(quiet) {
       var g = pool[at]; if (!g) return;
-      el('shotName').textContent = g.name;
+      el('shotName').textContent = displayName(g);
       el('shotMeta').textContent = catLabel(g.category) + ' · ★ ' + stars(g.stars) + (g.engine ? ' · ' + engLabel(g.engine) : '');
       var img = el('shotImg');
-      img.alt = g.name + t('shot.alt');
+      img.alt = displayName(g) + t('shot.alt');
       img.src = '/assets/covers/' + g.cover;
       el('shotCount').textContent = (at + 1) + ' / ' + pool.length;
       el('shotPrev').disabled = at <= 0;
@@ -1085,10 +1100,10 @@
 
     function open(g) {
       activeGame = g; playStart = 0; pausedAt = 0; pausedTotal = 0; started = false;
-      el('playerTitle').textContent = g.name;
+      el('playerTitle').textContent = displayName(g);
       // credit bar: in embed mode this is the only thing that ties the frame back to us
       var brand = el('playerBrand');
-      if (brand) { brand.href = Share.pageUrl(g); brand.title = g.name; }
+      if (brand) { brand.href = Share.pageUrl(g); brand.title = displayName(g); }
       el('playerLayer').hidden = false; document.body.style.overflow = 'hidden';
       el('playerStage').innerHTML = '<div class="player-loading" id="playerLoading">' + escapeAttr(t('player.loading')) + '</div>';
       el('playerFav').textContent = FavHist.hasFav(g.id) ? '❤️' : '🤍';
@@ -1104,7 +1119,7 @@
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms');
       frame.setAttribute('referrerpolicy', 'no-referrer');
       frame.setAttribute('allow', 'fullscreen; autoplay; gamepad');
-      frame.setAttribute('title', g.name);
+      frame.setAttribute('title', displayName(g));
       frame.className = 'player-iframe';
       var loaded = false;
       frame.addEventListener('load', function () {
@@ -1165,14 +1180,14 @@
       // PM REV-02 ruling A: entering the handoff page IS in-site 承接 (user stayed on
       // our domain: PV + ad slot + recommendations). external_jump is what leaves.
       Tracker.push('redirect_go', { game_id: g.id, embed: canEmbed(g) ? 'allow' : 'unknown' });
-      el('handoffTitle').textContent = g.name;
+      el('handoffTitle').textContent = displayName(g);
       el('handoffDesc').textContent = g.owner ? t('handoff.desc', { owner: g.owner }) : t('handoff.descUnknown');
       // 3 related recommendations (embeddable first)
       var pool = ALL.filter(function (x) { return x.id !== g.id && canEmbed(x) && playableHere(x); }).slice(0, 3);
       if (pool.length < 3) pool = ALL.filter(function (x) { return x.id !== g.id && playableHere(x); }).slice(0, 3);
       el('handoffRelated').innerHTML = pool.length
         ? '<div class="handoff-rel-title">' + escapeAttr(t('handoff.relTitle')) + '</div><div class="handoff-rel-row">' + pool.map(function (x) {
-            return '<button class="handoff-rel" data-id="' + x.id + '">' + escapeAttr(x.name) + '</button>';
+            return '<button class="handoff-rel" data-id="' + x.id + '">' + escapeAttr(displayName(x)) + '</button>';
           }).join('') + '</div>'
         : '';
       el('handoffRelated').querySelectorAll('.handoff-rel').forEach(function (b) {
@@ -1257,8 +1272,8 @@
       return '<iframe src="' + location.origin + '/embed/g-' + g.id + '" ' +
         'width="960" height="540" style="border:0;width:100%;max-width:960px" ' +
         'loading="lazy" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer" ' +
-        'title="' + g.name + '"></iframe>\n' +
-        '<p>&ldquo;' + g.name + '&rdquo; by ' + g.owner + ' &mdash; ' +
+        'title="' + displayName(g) + '"></iframe>\n' +
+        '<p>&ldquo;' + displayName(g) + '&rdquo; by ' + g.owner + ' &mdash; ' +
         '<a href="' + pageUrl(g) + '">play free on PLAYVERSE</a></p>';
     }
     function hardCopy(text) {
@@ -1284,8 +1299,8 @@
     function open(g, wantEmbed) {
       if (!g) return;
       game = g;
-      var url = pageUrl(g), text = t('share.title', { name: g.name }), enc = encodeURIComponent;
-      el('shareHead').textContent = t('share.head', { name: g.name });
+      var url = pageUrl(g), text = t('share.title', { name: displayName(g) }), enc = encodeURIComponent;
+      el('shareHead').textContent = t('share.head', { name: displayName(g) });
       el('shareUrl').value = url;
       el('shareNativeBtn').hidden = !navigator.share;
       el('shareTw').href = 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url);
@@ -1367,7 +1382,7 @@
       var cards = list.map(function (id) { return FavHist.byId(id); }).filter(Boolean);
       body.innerHTML = cards.map(function (g) {
         return '<div class="drawer-item" data-id="' + g.id + '">' + imgTag(g) +
-          '<div class="drawer-item-info"><b>' + escapeAttr(g.name) + '</b><span>★ ' + stars(g.stars) + ' · ' + escapeAttr(catLabel(g.category)) + '</span></div>' +
+          '<div class="drawer-item-info"><b>' + escapeAttr(displayName(g)) + '</b><span>★ ' + stars(g.stars) + ' · ' + escapeAttr(catLabel(g.category)) + '</span></div>' +
           '<button class="drawer-item-play" data-play="' + g.id + '">▶</button></div>';
       }).join('');
       bindCoverErrors(body);
@@ -1647,7 +1662,7 @@
       .sort(function (a, b) { return (b.stars || 0) - (a.stars || 0); }).slice(0, 5);
     el('trendRow').innerHTML = top.map(function (g, i) {
       return '<div class="trend-card" data-id="' + g.id + '"><span class="trend-rank">' + (i + 1) + '</span>' + imgTag(g) +
-        '<div class="trend-overlay"><h4>' + escapeAttr(g.name) + '</h4>' +
+        '<div class="trend-overlay"><h4>' + escapeAttr(displayName(g)) + '</h4>' +
         '<div class="t-meta"><span>★ ' + stars(g.stars) + '</span><span>· ' + escapeAttr(catLabel(g.category)) + '</span></div></div></div>';
     }).join('');
     bindCoverErrors(el('trendRow'));
@@ -1664,7 +1679,7 @@
         '<div class="quick-cover">' + imgTag(g, i < (eager || 4)) +
         '<span class="quick-badge">' + escapeAttr(t(badgeKey || 'quick.badge')) + '</span>' +
         '</div>' +
-        '<div class="quick-meta"><div class="quick-name">' + escapeAttr(g.name) + '</div>' +
+        '<div class="quick-meta"><div class="quick-name">' + escapeAttr(displayName(g)) + '</div>' +
         '<div class="quick-sub">' + escapeAttr(catLabel(g.category)) + ' · ★ ' + stars(g.stars) + '</div></div>' +
         '</article>';
     }).join('');

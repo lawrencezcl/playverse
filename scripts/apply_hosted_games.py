@@ -44,6 +44,9 @@ def main():
         json.dump(games, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     print("applied %d hosted remakes" % applied)
+    # English homepage titles for remaining CJK AI names.
+    import subprocess, sys
+    subprocess.check_call([sys.executable, os.path.join(ROOT, "scripts", "apply_ai_en_names.py")])
 
 
 if __name__ == "__main__":
