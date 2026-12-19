@@ -1,4 +1,0 @@
-skip slow hosts: 68 chatgpt.site games
-attempting 255 AI games, concurrency=12
-  20/255 done, 15 captured, last=Gulmarg: Kashmir
-FINISHED: 22/29 captured; total covers=62

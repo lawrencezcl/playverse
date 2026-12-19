@@ -9,6 +9,9 @@ data/collect.stats.json
 data/shot.log
 data/shot_ai.log
 data/shot_ai2.log
+data/shot_ai_*.log
+data/shot_ai_loop*.log
+data/shot_ai_last.log
 # AI games: keep only the site bundle (ai-games.js); sources are reproducible via scripts
 data/ai_games.json
 data/ai-games/

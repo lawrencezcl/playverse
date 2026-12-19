@@ -1,4 +1,0 @@
-skip slow hosts: 60 chatgpt.site games
-attempting 233 AI games, concurrency=8
-  20/233 done, 16 captured, last=Corvin '56
-FINISHED: 24/33 captured; total covers=86
