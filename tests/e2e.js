@@ -17,6 +17,16 @@
 const { chromium } = require('playwright-core');
 
 const BASE = process.env.E2E_BASE || 'http://127.0.0.1:8765';
+// Every request this suite makes carries an explicit marker so Cloudflare edge
+// reports can subtract our own verification traffic (scripts/traffic_report.py
+// cf_selftest) instead of lumping it in with third-party headless scrapers.
+// navigator.webdriver is still true, so app.js keeps tagging these as bot for
+// D1; the marker only fixes the edge-side attribution.
+// Keeps the stock HeadlessChrome token; Cloudflare's userAgentBrowser parser
+// still buckets the marked string as Unknown, so cf_selftest reports the exact
+// count to subtract from the "unknown UA" bucket (measured 2026-12-19).
+const E2E_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 playverse-e2e/1.0';
+const E2E_IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 playverse-e2e/1.0';
 const EMBED_ID = 76954504;    // has embed flag -> iframe path
 const PLAIN_ID = 17446152;    // no embed flag -> handoff path
 
@@ -47,7 +57,7 @@ const names = evs => evs.map(e => e.e);
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: E2E_UA });
 
   // Playwright's route() does NOT intercept navigator.sendBeacon (it is a "ping"
   // request), so a live run would write real rows into production D1. Disable
@@ -458,7 +468,7 @@ const names = evs => evs.map(e => e.e);
   {
     const iosCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
-      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      userAgent: E2E_IOS_UA,
     });
     await iosCtx.addInitScript(() => { navigator.sendBeacon = () => true; });
     await iosCtx.route('**/api/collect**', r => r.fulfill({ status: 204, body: '' }));
@@ -512,7 +522,7 @@ const names = evs => evs.map(e => e.e);
     check('UTM 首触点保持', !!pv2 && pv2.first_source === 'newsletter', pv2 ? String(pv2.first_source) : '');
     await page.close();
 
-    const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: E2E_UA });
     await fresh.addInitScript(() => { navigator.sendBeacon = () => true; });
     await fresh.route('**/*', async route => {
       const url = route.request().url();
@@ -535,7 +545,7 @@ const names = evs => evs.map(e => e.e);
   {
     // locale matters: I18N guesses from navigator.language, so pin en-US here and
     // probe the zh-CN guess separately below.
-    const lc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+    const lc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', userAgent: E2E_UA });
     await lc.addInitScript(() => { navigator.sendBeacon = () => true; });
     await lc.route('**/*', async route => {
       const url = route.request().url();
@@ -634,7 +644,7 @@ const names = evs => evs.map(e => e.e);
     await lc.close();
 
     // zh-CN browser => Chinese UI with no click at all (and no /zh/ redirect needed)
-    const zc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN' });
+    const zc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'zh-CN', userAgent: E2E_UA });
     await zc.addInitScript(() => { navigator.sendBeacon = () => true; });
     await zc.route('**/*', async route => {
       const url = route.request().url();
@@ -657,7 +667,7 @@ const names = evs => evs.map(e => e.e);
 
   // ---------- T16: v1.8 分享 / 内嵌增长回路 ----------
   {
-    const sc = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: [] });
+    const sc = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: [], userAgent: E2E_UA });
     await sc.addInitScript(() => { navigator.sendBeacon = () => true; });
     await sc.route('**/*', async route => {
       const url = route.request().url();
@@ -730,7 +740,7 @@ const names = evs => evs.map(e => e.e);
 
   // ---------- T17: v1.8 目录卫生 + 街机式首页货架 ----------
   {
-    const hc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+    const hc = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', userAgent: E2E_UA });
     await hc.addInitScript(() => { navigator.sendBeacon = () => true; });
     await hc.route('**/*', async route => {
       const url = route.request().url();

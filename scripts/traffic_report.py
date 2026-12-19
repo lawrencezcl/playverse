@@ -420,18 +420,39 @@ def cf_504_attr(zid, hours=48):
 
 
 def cf_selftest(zid, hours=48):
-    """Sampled edge requests from our own post-deploy smoke test.
+    """Sampled edge requests from our own post-deploy verification.
 
-    scripts/verify_live.py sends a fixed `playverse-smoke/1.1` UA and
-    deliberately requests three paths that must return 404 (chunk-99, /games/,
-    a nonexistent slug) to assert the contract. Every deploy therefore adds a
-    burst of 404s and re-fetches of the shell; without separating it, the 404
-    list looks like fresh broken links and the deploy hour looks like a
-    traffic pop. Adaptive groups are sampled (counts are multiples of 5), so
-    this is an order-of-magnitude attribution, not an exact request count.
+    Two explicit markers, neither of which a human browser can produce:
+      * `playverse-smoke/1.1` -- scripts/verify_live.py (deploy smoke, fixed UA)
+      * `playverse-e2e/1.0`   -- tests/e2e.js (appended to the desktop / iOS UA)
+    Before 2026-12-19 the E2E suite sent stock HeadlessChrome, so its edge
+    traffic was indistinguishable from third-party headless scrapers and only
+    the much smaller smoke run was named here. Measured on 12-19: 48h headless
+    bucket 21.8% while smoke sampled only 414, and the top 24h UA was
+    ChromeHeadless Mac at 2,735 sampled vs smoke 66 -- almost all of it our own
+    deploy-hour verify_live + online E2E runs. The marker makes the split exact
+    from this deploy onward; earlier ChromeHeadless rows stay in the generic
+    headless bucket because guessing which were ours would rewrite history.
+
+    `scripts/verify_live.py` deliberately requests three paths that must 404
+    (chunk-99, /games/, a nonexistent slug), so smoke traffic always adds a
+    burst of 404s and shell refetches. Adaptive groups are sampled (counts are
+    scaled estimates), so these are order-of-magnitude attributions.
     """
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).strftime(
         "%Y-%m-%dT%H:00:00Z")
+    out = {"smoke": 0, "e2e": 0, "sampled": 0, "paths": []}
+    for key, cond in (("smoke", 'userAgent:"playverse-smoke/1.1"'),
+                      ("e2e", 'userAgent_like:"%playverse-e2e%"')):
+        q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
+             ' httpRequestsAdaptiveGroups(limit:1, filter:{datetime_geq:"%s", %s}) {'
+             ' count } } } }' % (zid, since, cond))
+        try:
+            rows = gql(q)["httpRequestsAdaptiveGroups"]
+            out[key] = sum(r["count"] for r in rows)
+        except Exception as e:
+            print("warn: selftest %s unavailable (%s)" % (key, str(e)[:80]), file=sys.stderr)
+    out["sampled"] = out["smoke"] + out["e2e"]
     q = ('{ viewer { zones(filter:{zoneTag:"%s"}) {'
          ' httpRequestsAdaptiveGroups(limit:20, orderBy:[count_DESC],'
          '  filter:{datetime_geq:"%s", userAgent:"playverse-smoke/1.1"}) {'
@@ -439,13 +460,11 @@ def cf_selftest(zid, hours=48):
          % (zid, since))
     try:
         rows = gql(q)["httpRequestsAdaptiveGroups"]
-    except Exception as e:
-        print("warn: selftest split unavailable (%s)" % str(e)[:80], file=sys.stderr)
-        return None
-    total = sum(r["count"] for r in rows)
-    paths = sorted(((r["dimensions"].get("clientRequestPath") or "?", r["count"])
-                    for r in rows), key=lambda kv: -kv[1])[:5]
-    return {"sampled": total, "paths": paths}
+        out["paths"] = sorted(((r["dimensions"].get("clientRequestPath") or "?", r["count"])
+                               for r in rows), key=lambda kv: -kv[1])[:5]
+    except Exception:
+        pass
+    return out
 
 
 def d1(sql):
@@ -531,7 +550,7 @@ def _render_bot_split(A, bot_split, attr504, now, selftest=None):
         pct(T["verified"], tot),
         "、".join("%s %.1f%%" % (k, 100.0 * v / tot)
                   for k, v in sorted(bot_split["cats"].items(), key=lambda kv: -kv[1])[:4]) or "—"))
-    A("| 无头/命令行 | %s | ChromeHeadless / Curl（自测脚本与抓取） |" % pct(T["headless"], tot))
+    A("| 无头/命令行 | %s | 第三方 ChromeHeadless/Curl 抓取，以及 2026-12-19 前未打标的线上 E2E（见下方自测行） |" % pct(T["headless"], tot))
     A("| 未知 UA/协议 | %s | 含 504 探测 `nginx-ssl early hints`、无 JS 爬虫等 |" % pct(T["unknown"], tot))
     A("| 浏览器类 UA | %s | Chrome/Safari/Edge/Firefox 等，未验证为爬虫；仍可能含伪装爬虫，只作上限估计 |" % pct(T["browser"], tot))
     A("")
@@ -551,10 +570,15 @@ def _render_bot_split(A, bot_split, attr504, now, selftest=None):
               top[0][:60], top[1], pct(top[2], allc)))
         A("")
     if selftest:
-        A("自测/验证流量：`playverse-smoke/1.1`（`scripts/verify_live.py` 部署后冒烟）"
-          "48h 内采样 **%s** 次（adaptive groups 采样口径），含故意断言 404 的 "
-          "`/data/extra/chunk-99.js`、`/games/` 与不存在路径探针。部署后的冒烟与"
-          "线上 E2E 会短暂抬高请求/浏览/404，判读时应作为自测噪声剔除。" % f"{selftest['sampled']:,}")
+        A("自测/验证流量（48h，adaptive groups 采样口径）：`playverse-smoke/1.1`"
+          "（`scripts/verify_live.py` 部署后冒烟）**%s** 次；`playverse-e2e/1.0`"
+          "（`tests/e2e.js` 线上 E2E，自 2026-12-19 部署起打标）**%s** 次。"
+          "冒烟含故意断言 404 的 `/data/extra/chunk-99.js`、`/games/` 与不存在路径探针；"
+          "部署后的冒烟与线上 E2E 会短暂抬高请求/浏览/404，判读时应作为自测噪声剔除。"
+          "注：两个标记 UA 在 Cloudflare `userAgentBrowser` 中归为 Unknown（计入上面“未知 UA/协议”桶），"
+          "打标前的线上 E2E 仍是 ChromeHeadless 通用 UA，留在“无头/命令行”桶里。"
+          % (f"{selftest.get('smoke', selftest.get('sampled', 0)):,}",
+             f"{selftest.get('e2e', 0):,}"))
         A("")
 
 
@@ -766,7 +790,8 @@ def build(zid):
         "edge_browser_share_48h": (
             pct((bot_split or {}).get("totals", {}).get("browser", 0),
                 sum(((bot_split or {}).get("totals") or {}).values()) or 0)),
-        "selftest_smoke_48h": (selftest or {}).get("sampled", 0),
+        "selftest_smoke_48h": (selftest or {}).get("smoke", (selftest or {}).get("sampled", 0)),
+        "selftest_e2e_48h": (selftest or {}).get("e2e", 0),
         "zones_count": len(zones_ov["items"]),
         "zones_today_requests_total": sum(
             (it["today"]["requests"] if it["today"] else 0) for it in zones_ov["items"]),
