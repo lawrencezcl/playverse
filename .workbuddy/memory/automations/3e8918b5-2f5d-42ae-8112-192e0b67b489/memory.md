@@ -109,3 +109,12 @@
 - 观察真人长会话的 `game_expose` 去重是否保持 1:1；外部回放机器人持续出现（本期 4 个，0.4–3.5s / 39–48 卡），由 BOT_SQL 短时爆发兜住。
 - 线上 E2E 用 HeadlessChrome UA，仍未进 `cf_selftest()`（只识别 playverse-smoke/1.1），下期判读无头占比时注意。
 - 真人样本仍 7 访客/10 会话/24h，继续不要基于单样本启动 a/d/e；TD-9 余 90 unknown 需换网重探。
+
+## 2026-12-19 00:01 CST（第 11 期，距上期 12.0h）
+
+- 取数：`python3 scripts/traffic_report.py --quiet` 正常，产出 `reports/traffic-2026-12-19-0001.md`。12-18 部分日 16h：19,602 请求 / 15,224 浏览 / 246 访客 / 缓存 6.7%（小时率 1,224 vs 上期 124，+887%）；今日已验证爬虫 85.6% / 浏览器 5.5%；48h 404 2,027（+27）、504 1,001（-58）、301 963（-491）；D1 累计 10,842 / 自动化 9,672 / 真人 1,170（+20），近24h 1 访客 / 2 会话 / 2 page_view / 19 曝光 / 0 交互，漏斗 1→0→0→0。
+- 归因：GraphQL 按 UA 定位 GPTBot/1.4 12-18 00:00–16:01Z 采样 16,839 次（200 16,767 / 301 69 / 404 3），其中 7,431 次落 `/`；全站 8,432 详情页（EN 7,832 + zh 600）各含 1 个 `/?g=<id>` Play 链接（200 同壳 canonical `/`），数量与 `/` 命中约 1:1 → 爬虫预算泄漏。
+- 改动：c SEO——`scripts/seo.py` 详情页 Play 链接加 `rel="nofollow"`，robots 五组加 `Disallow: /*?g=`（含注释），重生成 7,832 EN + 600 zh 详情页、robots.txt、sitemap.xml（8,457 URL）；未动 app.js/data/Functions/D1/收录数 12,464，`?g=` 深链对真人仍 200。
+- 验证发布：build 11,491 文件 / 115M `?v=cd5c000d`；本地 E2E 114/114（先清理上轮遗留占用 8765 的旧服务）；部署 `d2bf08de.playverse-9ta.pages.dev`；verify_live 76/76；线上 E2E 114/114（首次瞬时 ERR_CONNECTION_CLOSED，重试通过）；线上 robots 五组含 Disallow、EN/zh 详情页带 rel=nofollow、`?g=17446152` 仍 200。
+- 入库：本地重挂到 origin/main `e11c8534` 后提交 `caecba37`，`git -c http.version=HTTP/1.1 push origin main` 成功（push_via_api 中途 SSL EOF 未用成）；已写外部与工作区 12-19 记忆。
+- 下期注意：观察 GPTBot `/` 命中是否从 7,431 明显回落、详情页占比是否上升；`clientRequestPath` 不含 query，用 `/` 总量验证 robots 效果；`s-mxslxorf` 19 连发曝光是阈值 20 以下的老 uid 首屏正常批量，若反复出现 19–20 边缘形态再评估；真人样本仍 1 uid/0 交互，继续不启动 a/d/e；TD-9 待探 1 host。
