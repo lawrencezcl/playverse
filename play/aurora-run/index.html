@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#071018" />
+  <title>极光驰 Aurora Run · 极光岭</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" tabindex="0" aria-label="极光驰 Aurora Run 滑雪赛道"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-chip">
+          <span class="hud-k">速度 Speed</span>
+          <strong id="hudSpeed">0</strong>
+          <span class="hud-u">km/h</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">时间 Time</span>
+          <strong id="hudTime">0.00</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">得分 Score</span>
+          <strong id="hudScore">0</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">连过 Combo</span>
+          <strong id="hudCombo">0</strong>
+        </div>
+      </div>
+      <div class="hud-mid">
+        <div class="hud-chip slim">
+          <span class="hud-k">旗门 Gates</span>
+          <strong id="hudGates">0 / 0</strong>
+        </div>
+        <div class="hud-chip slim">
+          <span class="hud-k">摔倒 Falls</span>
+          <strong id="hudFalls">0 / 3</strong>
+        </div>
+        <button type="button" id="btnLight" class="hud-btn">日光 Day</button>
+        <button type="button" id="btnPause" class="hud-btn">暂停 Pause</button>
+      </div>
+      <div class="progress" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <p id="banner" class="banner is-hidden"></p>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>极光驰 <span>Aurora Run</span></h1>
+        <p class="lead">从极光岭俯冲而下，穿过冰松、冻湖与崖门。干净过门连击，冲击更快的奖牌。</p>
+        <p class="lead-en">Race Aurora Ridge: ice pines, a frozen lake, and cliff gates. Chain clean gates and chase a better medal.</p>
+
+        <div class="light-row" role="group" aria-label="光照 Lighting">
+          <button type="button" class="light-btn is-on" data-light="day">日光 Day</button>
+          <button type="button" class="light-btn" data-light="dusk">黄昏 Dusk</button>
+          <button type="button" class="light-btn" data-light="aurora">极光夜 Aurora</button>
+        </div>
+
+        <div class="controls">
+          <h2>操作 Controls</h2>
+          <ul>
+            <li><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 转向 Steer</li>
+            <li><kbd>W</kbd> / <kbd>↑</kbd> 俯身加速 Tuck</li>
+            <li><kbd>S</kbd> / <kbd>↓</kbd> 刹车 Brake</li>
+            <li><kbd>Space</kbd> 跳跃 Jump</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> 暂停 Pause · <kbd>R</kbd> 重开 Restart · <kbd>L</kbd> 切换光照 Light</li>
+          </ul>
+        </div>
+
+        <p class="best" id="bestLine">最佳 Best —</p>
+        <button type="button" id="btnStart" class="cta">开始滑降 Start</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel compact">
+        <h2>暂停 Paused</h2>
+        <p>岭上风停了一息。The ridge holds still.</p>
+        <div class="row">
+          <button type="button" id="btnResume" class="cta">继续 Resume</button>
+          <button type="button" id="btnRestartPause" class="ghost">重开 Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel compact">
+        <p class="eyebrow" id="resultEye">终点 Finish</p>
+        <h2 id="resultTitle">完赛</h2>
+        <p id="resultMedal" class="medal">—</p>
+        <p id="resultDetail" class="lead"></p>
+        <div class="row">
+          <button type="button" id="btnAgain" class="cta">再滑一趟 Retry</button>
+          <button type="button" id="btnTitle" class="ghost">标题 Title</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="touch" class="touch is-hidden">
+      <div class="touch-left">
+        <button type="button" id="btnLeft" class="pad" aria-label="左转 Steer left">◀</button>
+        <button type="button" id="btnRight" class="pad" aria-label="右转 Steer right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button type="button" id="btnTuck" class="pad wide" aria-label="俯身 Tuck">俯身 Tuck</button>
+        <button type="button" id="btnBrake" class="pad wide" aria-label="刹车 Brake">刹车 Brake</button>
+        <button type="button" id="btnJump" class="pad jump" aria-label="跳跃 Jump">跳 Jump</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

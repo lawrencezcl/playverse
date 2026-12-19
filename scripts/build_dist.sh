@@ -12,6 +12,8 @@ mkdir -p dist/data dist/data/extra
 cp index.html 404.html robots.txt sitemap.xml llms.txt _headers _redirects dist/
 cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
+# First-party remakes: players stay on this origin instead of jumping to author sites.
+if [ -d play ]; then cp -R play dist/; fi
 # zh twins from scripts/seo.py (--lang zh): the Chinese UI is runtime-only on the SPA,
 # but a crawler/answer engine needs real Chinese URLs to cite.
 if [ -d zh ]; then cp -R zh dist/; fi

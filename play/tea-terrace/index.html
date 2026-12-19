@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>茶岭 · Tea Ridge</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" aria-label="Tea Ridge miniature village"></canvas>
+
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="brand-chip">
+          <span class="brand-zh">茶岭</span>
+          <span class="brand-en">Tea Ridge</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">茶叶 Tea</span>
+          <span class="stat-value" id="teaValue">18</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">铜钱 Coins</span>
+          <span class="stat-value" id="coinValue">30</span>
+        </div>
+        <div class="stat mood-stat">
+          <span class="stat-label">心气 Mood</span>
+          <div class="meter" id="moodMeter" data-level="12"><i></i></div>
+          <span class="stat-value" id="moodValue">58</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">时辰 Clock</span>
+          <span class="stat-value" id="clockValue">第1日 06:00</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">天色 Sky</span>
+          <span class="stat-value" id="weatherValue">晨雾 Mist</span>
+        </div>
+      </div>
+
+      <p class="hud-goal" id="goalText">守到第三夜灯节，心气勿散。Keep mood until the lantern festival on night three.</p>
+
+      <aside id="chronicle" class="chronicle">
+        <h2>村志 Chronicle</h2>
+        <ol id="logList"></ol>
+      </aside>
+
+      <aside id="inspect" class="inspect is-hidden">
+        <h2 id="inspectName">村民</h2>
+        <p id="inspectJob">采茶</p>
+        <p id="inspectMood">心气 Mood</p>
+        <p id="inspectAct">正在做事</p>
+        <button type="button" class="btn tiny" id="inspectClose">收起 Close</button>
+      </aside>
+
+      <div class="hud-bottom">
+        <div class="actions">
+          <button type="button" class="btn action" id="blessBtn">祈丰 Bless</button>
+          <button type="button" class="btn action" id="brewBtn">煮茶 Brew</button>
+          <button type="button" class="btn action" id="marketBtn">开市 Market</button>
+        </div>
+        <div class="speeds">
+          <button type="button" class="btn speed" id="pauseBtn">暂停 Pause</button>
+          <button type="button" class="btn speed is-on" data-speed="1">1x</button>
+          <button type="button" class="btn speed" data-speed="2">2x</button>
+          <button type="button" class="btn speed" data-speed="4">4x</button>
+          <button type="button" class="btn speed" data-speed="12">12x</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn tiny" id="helpBtn">说明 Help</button>
+          <button type="button" class="btn tiny" id="hudRestartBtn">重开 Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>茶岭</h1>
+        <p class="subtitle">Tea Ridge</p>
+        <p class="blurb">山腰上的茶垄一层层绿着。茶寮、晒架、石径与溪雾自己运转。你是守村人，看着日子走到灯节。</p>
+        <p class="blurb en">Terraced tea climbs the ridge. The tea house, drying racks, stone paths, and creek mist keep their own hours. You watch as steward until lantern night.</p>
+        <ul class="help">
+          <li><strong>拖动 Drag</strong> 平移山村 Pan the village</li>
+          <li><strong>滚轮 Wheel</strong> 缩放 Zoom</li>
+          <li><strong>点击 Click</strong> 查看村民姓名、差事、心气 Inspect a villager</li>
+          <li><strong>祈丰 / 煮茶 / 开市</strong> Bless harvest, brew tea, host a market</li>
+          <li><strong>1x–12x / 暂停</strong> Speed and pause · 触屏可拖、可点、可用按钮</li>
+          <li><strong>目标 Goal</strong> 第三夜灯节时心气仍在，或撑过三日。心气散尽则失败。</li>
+        </ul>
+        <button type="button" class="btn primary" id="startBtn">入岭守望 · Start</button>
+      </div>
+    </section>
+
+    <section id="help" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>守村说明 · Help</h2>
+        <p>拖动看山，滚轮远近。点一个小人，可知姓名、差事与心情。Drag to pan, wheel to zoom, tap a villager to inspect.</p>
+        <p>祈丰耗铜钱，催茶垄快长。煮茶耗茶叶，暖人心气。开市耗茶叶，换铜钱并聚人。Bless spends coins, brew spends leaves, market trades leaves for coins and cheer.</p>
+        <p>第三日入夜若心气未散，灯节自来。心气跌破谷底，村子就静了。Festival comes on night three if mood holds. If mood collapses, the ridge goes quiet.</p>
+        <button type="button" class="btn primary" id="helpCloseBtn">回到茶岭 · Back</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>茶烟停在半山。The tea smoke waits on the slope.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续守望 · Resume</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay is-hidden">
+      <div class="panel slim">
+        <h2 id="resultTitle">灯节</h2>
+        <p id="resultText">Lanterns over Tea Ridge.</p>
+        <p class="result-line" id="resultStats">心气 Mood 60</p>
+        <button type="button" class="btn primary" id="restartBtn">再守一季 · Restart</button>
+      </div>
+    </section>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>澜港突围 · Harbor Breach</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" width="1280" height="720" aria-label="Lan Harbor night view"></canvas>
+
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="stat">
+          <span class="stat-label">生命 Health</span>
+          <div class="meter" id="hpMeter" data-fill="10"><i></i></div>
+          <span class="stat-value" id="hpValue">100</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">灯笼火箭 Rockets</span>
+          <div class="meter ammo" id="ammoMeter" data-fill="6"><i></i></div>
+          <span class="stat-value" id="ammoValue">6</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">得分 Score</span>
+          <span class="stat-value big" id="scoreValue">0</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">目标 Targets</span>
+          <span class="stat-value big" id="targetValue">8</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">时限 Time</span>
+          <span class="stat-value big" id="timeValue">3:00</span>
+        </div>
+      </div>
+      <p class="hud-goal" id="goalText">摧毁 8 座茶仓或码头，或撑过时限并达到 1500 分。Clear 8 warehouses/piers, or survive with 1500 score.</p>
+      <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+      <button type="button" class="mute-btn" id="muteBtn">声音 Sound</button>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>澜港突围</h1>
+        <p class="subtitle">Harbor Breach</p>
+        <p class="blurb">夜色里的澜港亮着纸灯。港巡灯机封锁了茶仓与木码头。带上限量灯笼火箭，拆开一条出海的路。</p>
+        <p class="blurb en">Lan Harbor is lit by paper lanterns. Harbor drones hold the tea warehouses and wooden piers. Fire limited lantern-rockets and open a way out to sea.</p>
+        <ul class="help">
+          <li><strong>WASD</strong> 移动 Move</li>
+          <li><strong>鼠标 Mouse</strong> 瞄准 Look</li>
+          <li><strong>点击 / 空格 Click / Space</strong> 发射灯笼火箭 Fire lantern-rocket</li>
+          <li><strong>Esc / P</strong> 暂停 Pause</li>
+          <li><strong>触屏 Touch</strong> 左侧移动，右侧转向，开火键射击</li>
+        </ul>
+        <button type="button" class="btn primary" id="startBtn">开始突围 · Start</button>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>港灯还亮着。The lanterns are still burning.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续 · Resume</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay hidden">
+      <div class="panel slim">
+        <h2 id="resultTitle">突围成功</h2>
+        <p id="resultText">Harbor opened.</p>
+        <p class="result-score">得分 Score: <strong id="resultScore">0</strong></p>
+        <button type="button" class="btn primary" id="restartBtn">再来一局 · Restart</button>
+      </div>
+    </section>
+
+    <div id="touch" class="touch hidden" aria-hidden="true">
+      <div class="pad" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <button type="button" class="fire-btn" id="fireBtn">射 Fire</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

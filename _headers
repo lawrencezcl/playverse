@@ -34,6 +34,11 @@
 /assets/*
   Cache-Control: public, max-age=300, must-revalidate
 
+# First-party games are iframed by the arcade player on this origin.
+/play/*
+  Cache-Control: public, max-age=300, must-revalidate
+  X-Frame-Options: SAMEORIGIN
+
 # Service worker: it MUST revalidate, otherwise a deploy can leave phones
 # running the previous cache strategy forever. Scope stays at the root.
 /sw.js

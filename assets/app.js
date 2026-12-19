@@ -82,7 +82,7 @@
       'stat.games': 'Games indexed', 'stat.cats': 'Genres', 'stat.playable': 'Playable now', 'stat.updated': 'Last updated',
       'quick.title': 'Play right now', 'quick.desc': 'No download, no sign-up — click and you are in',
       'quick.all': 'All games →', 'quick.badge': '▶ Click & play',
-      'ai.title': 'AI-made games', 'ai.desc': 'Fresh games built with AI — play them right in your browser', 'ai.all': 'Explore more →', 'ai.badge': '✦ AI 精选',
+      'ai.title': 'AI-made games', 'ai.desc': 'Fresh games built with AI — play them right in your browser', 'ai.all': 'Explore more →', 'ai.badge': '✦ AI pick',
       'fresh.badge': '✦ New',
       'fresh.title': 'Fresh on the shelf', 'fresh.desc': 'Newly indexed and playable right now',
       'fresh.all': 'Browse everything →',
@@ -866,12 +866,12 @@
     // an embed snippet for a game that refuses framing would hand the visitor a blank
     // box, so the button only appears for games we know we can frame
     var embBtn = el('modalEmbed');
-    if (embBtn) embBtn.hidden = !g.embed;
+    if (embBtn) embBtn.hidden = !canEmbed(g);
     var code = el('modalCode');
     var repo = safeUrl(g.repoUrl);
     if (repo) { code.href = repo; code.style.display = ''; } else { code.style.display = 'none'; }
     el('modalNote').textContent = g.playUrl
-      ? (g.embed ? t('modal.noteEmbed') : t('modal.noteNoEmbed'))
+      ? (canEmbed(g) ? t('modal.noteEmbed') : t('modal.noteNoEmbed'))
       : t('modal.noteNoUrl');
     renderRelated(g); // v1.7 FEAT-02: same-category recommendations (in-site distribution)
     el('modalOverlay').hidden = false; document.body.style.overflow = 'hidden';
@@ -885,7 +885,7 @@
     var clean = same.filter(playableHere);
     var pool = clean.length >= 3 ? clean : same;
     pool.sort(function (a, b) {
-      return ((b.embed ? 1 : 0) - (a.embed ? 1 : 0)) || ((b.stars || 0) - (a.stars || 0));
+      return ((canEmbed(b) ? 1 : 0) - (canEmbed(a) ? 1 : 0)) || ((b.stars || 0) - (a.stars || 0));
     });
     var rel = pool.slice(0, 3);
     if (!rel.length) { box.hidden = true; box.innerHTML = ''; return; }
@@ -894,7 +894,7 @@
       rel.map(function (x) {
         return '<button type="button" class="related-item" data-id="' + x.id + '">' +
           '<span class="related-name">' + escapeAttr(x.name) + '</span>' +
-          '<span class="related-meta">★ ' + stars(x.stars) + (x.embed ? escapeAttr(t('playable.tag')) : '') + '</span></button>';
+          '<span class="related-meta">★ ' + stars(x.stars) + (canEmbed(x) ? escapeAttr(t('playable.tag')) : '') + '</span></button>';
       }).join('') + '</div>';
     box.querySelectorAll('.related-item').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openModal(+b.dataset.id); });
@@ -1111,7 +1111,7 @@
         if (loaded) return; loaded = true; clearTimeout(timer);
         var loading = el('playerLoading'); if (loading) loading.style.display = 'none';
         // play_start fires only after a successful iframe load; embed reflects the real data state
-        Tracker.push('play_start', { game_id: g.id, mode: 'iframe', embed: g.embed ? 'allow' : 'unknown' });
+        Tracker.push('play_start', { game_id: g.id, mode: 'iframe', embed: canEmbed(g) ? 'allow' : 'unknown' });
         playStart = Date.now(); pausedAt = 0; pausedTotal = 0; started = true;
         FavHist.addHistory(g.id);
       });
@@ -1164,11 +1164,11 @@
       activeGame = g; entered = Date.now();
       // PM REV-02 ruling A: entering the handoff page IS in-site 承接 (user stayed on
       // our domain: PV + ad slot + recommendations). external_jump is what leaves.
-      Tracker.push('redirect_go', { game_id: g.id, embed: g.embed ? 'allow' : 'unknown' });
+      Tracker.push('redirect_go', { game_id: g.id, embed: canEmbed(g) ? 'allow' : 'unknown' });
       el('handoffTitle').textContent = g.name;
       el('handoffDesc').textContent = g.owner ? t('handoff.desc', { owner: g.owner }) : t('handoff.descUnknown');
       // 3 related recommendations (embeddable first)
-      var pool = ALL.filter(function (x) { return x.id !== g.id && x.embed && playableHere(x); }).slice(0, 3);
+      var pool = ALL.filter(function (x) { return x.id !== g.id && canEmbed(x) && playableHere(x); }).slice(0, 3);
       if (pool.length < 3) pool = ALL.filter(function (x) { return x.id !== g.id && playableHere(x); }).slice(0, 3);
       el('handoffRelated').innerHTML = pool.length
         ? '<div class="handoff-rel-title">' + escapeAttr(t('handoff.relTitle')) + '</div><div class="handoff-rel-row">' + pool.map(function (x) {
@@ -1295,7 +1295,7 @@
       el('shareTg').href = 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text);
       // Only games we have verified can be framed get an embed snippet: handing someone
       // an iframe that shows a blank box is worse than not offering the button.
-      var can = !!g.embed && playableHere(g);
+      var can = canEmbed(g) && playableHere(g);
       el('embedRow').hidden = !can;
       if (can) el('embedCode').value = snippet(g);
       el('embedBox').hidden = !can || !wantEmbed;
@@ -1398,9 +1398,9 @@
     if (clickInFlight) return;
     clickInFlight = true;
     setTimeout(function () { clickInFlight = false; }, 600);  // covers the route flip only
-    Tracker.push('game_click', { game_id: g.id, entry: 'play', embed: g.embed ? 'allow' : 'unknown', category: g.category });
+    Tracker.push('game_click', { game_id: g.id, entry: 'play', embed: canEmbed(g) ? 'allow' : 'unknown', category: g.category });
     if (!navigator.onLine) toast(t('toast.offline'));
-    if (g.embed) { location.hash = '#/play/' + g.id; }
+    if (canEmbed(g)) { location.hash = '#/play/' + g.id; }
     else { location.hash = '#/go/' + g.id; }
   }
   function route() {
@@ -1537,6 +1537,14 @@
     var h = playHost(g);
     return !BAD_PLAY_HOST.test(h) && !/(^|\.)discord\.com$/i.test(h) && !/(^|\.)medium\.com$/i.test(h);
   }
+  // First-party /play/* builds live on this origin, so they can always open in the
+  // in-site iframe even when the catalogue row has no embed probe flag.
+  function hostedHere(g) {
+    var url = safeUrl(g && g.playUrl);
+    if (!url) return false;
+    try { return new URL(url).origin === location.origin; } catch (e) { return false; }
+  }
+  function canEmbed(g) { return !!(g && (g.embed || hostedHere(g))); }
 
   // ============ Home rails (v1.8 P0: an arcade, not a directory) ============
   // Each block is a re-runnable function instead of inline init code: switching language

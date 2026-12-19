@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>烬堡 · Cinder Keep</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" width="320" height="240" tabindex="0" aria-label="Cinder Keep dungeon view"></canvas>
+
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="stat">
+          <span class="stat-label">生命 Health</span>
+          <div class="meter hp" id="hpMeter" data-fill="10"><i></i></div>
+          <span class="stat-value" id="hpValue">8/8</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">技能 Skill</span>
+          <div class="meter skill" id="skillMeter" data-fill="10"><i></i></div>
+          <span class="stat-value" id="skillValue">就绪</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">余烬 Ember</span>
+          <span class="stat-value big" id="shardValue">0</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">职业 Class</span>
+          <span class="stat-value" id="classValue">灰刃</span>
+        </div>
+        <div class="stat compact">
+          <span class="stat-label">房间 Room</span>
+          <span class="stat-value" id="roomValue">灰厅</span>
+        </div>
+      </div>
+      <p class="hud-goal" id="goalText">清剿房间后铁栅才会升起。Clear the room to raise the iron gates.</p>
+      <button type="button" class="mute-btn" id="muteBtn">声音 Sound</button>
+      <button type="button" class="pause-btn" id="pauseBtn">暂停 Pause</button>
+    </div>
+
+    <section id="title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">PLAYVERSE 原创 · Original</p>
+        <h1>烬堡</h1>
+        <p class="subtitle">Cinder Keep</p>
+        <p class="blurb">火山要塞烬堡的玄武岩厅里，余烬火盆仍在燃烧。灰园覆着热灰，熔渠切开石廊。窑守卫守着最深处的炉心。</p>
+        <p class="blurb en">Basalt halls, ember braziers, ash gardens and magma canals fill the volcanic fortress. The Kiln Warden keeps the inner furnace.</p>
+        <p class="pick-label">选择职业 · Choose a class</p>
+        <div class="class-row">
+          <button type="button" class="class-card" data-class="ashblade">
+            <strong>灰刃 Ashblade</strong>
+            <span>近战挥砍。技能：烬冲，穿过敌人。</span>
+            <span class="en">Melee slash. Skill: Cinder Rush through foes.</span>
+          </button>
+          <button type="button" class="class-card" data-class="cinderbow">
+            <strong>烬弓 Cinderbow</strong>
+            <span>远程箭矢。技能：余烬齐射。</span>
+            <span class="en">Ranged arrows. Skill: Ember Volley.</span>
+          </button>
+          <button type="button" class="class-card" data-class="kilnmonk">
+            <strong>窑僧 Kilnmonk</strong>
+            <span>爆裂火珠。技能：窑爆震开周身。</span>
+            <span class="en">Burst orbs. Skill: Kiln Burst around you.</span>
+          </button>
+        </div>
+        <ul class="help">
+          <li><strong>WASD / 方向键</strong> 移动 Move</li>
+          <li><strong>鼠标 / J / K</strong> 攻击 Attack</li>
+          <li><strong>空格 / Shift</strong> 职业技能 Class skill</li>
+          <li><strong>Esc / P</strong> 暂停 Pause</li>
+          <li><strong>触屏 Touch</strong> 左侧摇杆，右侧攻击与技能</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay hidden">
+      <div class="panel slim">
+        <h2>暂停 · Paused</h2>
+        <p>火盆还在跳。The braziers still tick.</p>
+        <button type="button" class="btn primary" id="resumeBtn">继续 · Resume</button>
+        <button type="button" class="btn" id="quitBtn">返回标题 · Title</button>
+      </div>
+    </section>
+
+    <section id="result" class="overlay hidden">
+      <div class="panel slim">
+        <h2 id="resultTitle">炉心熄灭</h2>
+        <p id="resultText">The Kiln Warden falls.</p>
+        <p class="result-score">余烬 Ember: <strong id="resultScore">0</strong></p>
+        <button type="button" class="btn primary" id="restartBtn">再入烬堡 · Restart</button>
+      </div>
+    </section>
+
+    <div id="touch" class="touch hidden" aria-hidden="true">
+      <div class="pad" id="movePad">
+        <div class="knob" id="moveKnob"></div>
+      </div>
+      <button type="button" class="skill-btn" id="skillBtn">技 Skill</button>
+      <button type="button" class="fire-btn" id="fireBtn">攻 Atk</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
