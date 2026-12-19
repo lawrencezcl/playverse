@@ -118,3 +118,18 @@
 - 验证发布：build 11,491 文件 / 115M `?v=cd5c000d`；本地 E2E 114/114（先清理上轮遗留占用 8765 的旧服务）；部署 `d2bf08de.playverse-9ta.pages.dev`；verify_live 76/76；线上 E2E 114/114（首次瞬时 ERR_CONNECTION_CLOSED，重试通过）；线上 robots 五组含 Disallow、EN/zh 详情页带 rel=nofollow、`?g=17446152` 仍 200。
 - 入库：本地重挂到 origin/main `e11c8534` 后提交 `caecba37`，`git -c http.version=HTTP/1.1 push origin main` 成功（push_via_api 中途 SSL EOF 未用成）；已写外部与工作区 12-19 记忆。
 - 下期注意：观察 GPTBot `/` 命中是否从 7,431 明显回落、详情页占比是否上升；`clientRequestPath` 不含 query，用 `/` 总量验证 robots 效果；`s-mxslxorf` 19 连发曝光是阈值 20 以下的老 uid 首屏正常批量，若反复出现 19–20 边缘形态再评估；真人样本仍 1 uid/0 交互，继续不启动 a/d/e；TD-9 待探 1 host。
+
+## 2026-12-19 12:06 CST（第 12 期，距上期 12.0h）
+
+- 取数：`traffic_report.py --quiet` 首跑 `traffic-2026-12-19-1202.md`；改自测口径后重跑，最终基线 `traffic-2026-12-19-1206.md`（12-19 部分日 4.1h：331 请求 / 141 浏览 / 105 访客 / 缓存 13.0%；12-18 整日收口 21,270 / 15,399 / 320 / 11.4%；48h 404 1,197（-830）、504 1,043、无头 21.8%；今日浏览器类 43.1%、已验证 14.3%、未知 40.9%）。
+- 归因：GPTBot 16,839 采样集中在 12-18 09–11Z，16:00Z 后 Top UA 消失（robots/nofollow 约 16:1xZ 上线，无法区分因果）；12-18 16:00Z 部署小时 1,322 采样为 ChromeHeadless Mac 自测波；今日 02:00Z AI Crawler 采样落 `/zh/games/g-*` 详情页；D1 累计 10,932 / 自动化 9,761 / 真人 1,171（+1），近 24h 2 访客/2 会话/2 page_view/19 曝光/0 交互，漏斗 2→0→0→0。
+- 复盘：`reports/review-2026-12-19-1206.md`（4 段齐全）。
+- 改进项：**f 数据口径**——`tests/e2e.js` 7 个 context UA 追加 `playverse-e2e/1.0`；`scripts/traffic_report.py` `cf_selftest()` 分列 smoke/e2e，自测行与摘要新增 `selftest_e2e_48h`。未选 a–e：真人 2 访客 0 交互；TD-9 余 90 unknown 无批量；c 上轮已修且本轮无新缺陷；PWA 0 事件；无性能 RUM 样本。
+- 验证：build 11,491 文件 `?v=cd5c000d` / 本地 E2E 114/114 / 部署 `3b43621f.playverse-9ta.pages.dev`（0 文件变更、Functions 重传）/ verify_live 76/76 / 线上 E2E 114/114；线上实测打标 UA 被 CF 归 `Unknown`，48h `cf_selftest` smoke 491 / e2e 4,079（含 3 次线上 E2E 调试）。
+- 入库：主改动 commit `d9addaee`；随后 `6d04145c` 收记忆与既有 v1.8 方案文档；待推送。
+
+### 给下次的提醒
+- 12-19 有 12:02（旧口径）/12:06（最终）两条快照，环比取最后一条 `2026-12-19T04:06:01+00:00`。
+- 打标后的线上 E2E 在 CF `userAgentBrowser` 为 `Unknown`（计入“未知 UA/协议”桶），用 `selftest_e2e_48h` 扣除；12-19 因调 UA 连跑 3 次线上 E2E，该值约 4k 偏高，下期单次部署后会回落并随 48h 窗口滚出。
+- GPTBot 已 12h 未复现；继续看 `/` 占比随窗口滚出是否回落、AI Crawler 是否持续抓详情页。
+- 真人样本仍 2 访客 / 2 会话 / 0 交互，继续不启动 a/d/e；TD-9 余 90 unknown host 待换网重探。
