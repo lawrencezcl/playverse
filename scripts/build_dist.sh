@@ -14,6 +14,28 @@ cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
 # First-party remakes: players stay on this origin instead of jumping to author sites.
 if [ -d play ]; then cp -R play dist/; fi
+# Play JS/CSS keep fixed names, and the zone Browser Cache TTL can hold them for
+# hours after a deploy. Stamp each game's own content hash onto its HTML refs.
+python3 - <<'PY'
+import hashlib, pathlib, re
+root = pathlib.Path("dist/play")
+if root.is_dir():
+    for game in sorted(p for p in root.iterdir() if p.is_dir()):
+        h = hashlib.md5()
+        for name in ("game.js", "game.css"):
+            f = game / name
+            if f.exists():
+                h.update(f.read_bytes())
+        v = h.hexdigest()[:8]
+        page = game / "index.html"
+        if not page.exists():
+            continue
+        s = page.read_text(encoding="utf-8")
+        s = re.sub(r'(href=")(game\.css)(?:\?v=[^"]*)?(")', r'\1\2?v=%s\3' % v, s)
+        s = re.sub(r'(src=")(game\.js)(?:\?v=[^"]*)?(")', r'\1\2?v=%s\3' % v, s)
+        page.write_text(s, encoding="utf-8")
+        print("  play/%s assets -> v=%s" % (game.name, v))
+PY
 # zh twins from scripts/seo.py (--lang zh): the Chinese UI is runtime-only on the SPA,
 # but a crawler/answer engine needs real Chinese URLs to cite.
 if [ -d zh ]; then cp -R zh dist/; fi
