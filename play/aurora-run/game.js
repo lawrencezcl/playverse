@@ -148,7 +148,7 @@
       z: 8,
       y: 0,
       vx: 0,
-      vz: 26,
+      vz: 34,
       vy: 0,
       lean: 0,
       grounded: true,
@@ -439,7 +439,7 @@
     state.gatesPassed = 0;
     state.misses = 0;
     state.falls = 0;
-    state.countdown = 3.2;
+    state.countdown = 1.6;
     state.shake = 0;
     particles = [];
     hideBanner();
@@ -456,7 +456,7 @@
     resultEl.classList.add("is-hidden");
     setHudVisible(true);
     canvas.focus();
-    showBanner("3", 0.8);
+    showBanner("2", 0.6);
   }
 
   function goTitle() {
@@ -501,13 +501,13 @@
     }
     var medal = "完赛 Finish";
     var cls = "finish";
-    if (state.time <= 72) {
+    if (state.time <= 58) {
       medal = "金牌 Gold";
       cls = "";
-    } else if (state.time <= 82) {
+    } else if (state.time <= 68) {
       medal = "银牌 Silver";
       cls = "silver";
-    } else if (state.time <= 95) {
+    } else if (state.time <= 80) {
       medal = "铜牌 Bronze";
       cls = "bronze";
     }
@@ -601,7 +601,7 @@
       var now = Math.ceil(state.countdown);
       if (now !== prev && now > 0) showBanner(String(now), 0.7);
       if (state.countdown <= 0) showBanner("出发 GO", 0.7);
-      player.vz = 18;
+      player.vz = 26;
       return;
     }
 
@@ -621,15 +621,15 @@
       return;
     }
 
-    var maxSp = player.tuck ? 56 : 44;
-    var minSp = player.brake ? 16 : 28;
-    var accel = 24;
-    if (player.tuck) accel += 14;
-    if (player.brake) accel -= 36;
-    if (ice) accel += 4;
+    var maxSp = player.tuck ? 72 : 54;
+    var minSp = player.brake ? 18 : 34;
+    var accel = 34;
+    if (player.tuck) accel += 22;
+    if (player.brake) accel -= 40;
+    if (ice) accel += 6;
     if (!player.grounded) accel -= 2;
     player.vz += accel * dt;
-    var drag = player.tuck ? 0.42 : player.brake ? 1.45 : 0.58;
+    var drag = player.tuck ? 0.34 : player.brake ? 1.45 : 0.48;
     if (ice) drag *= 0.55;
     player.vz -= player.vz * drag * dt;
     if (player.vz > maxSp) player.vz = maxSp;
@@ -1271,7 +1271,7 @@
     lastTs = ts;
     if (state.mode === "play") updatePlay(dt);
     if (state.mode === "title") {
-      player.vz = 16;
+      player.vz = 22;
     }
     updateFx(dt);
     render();
