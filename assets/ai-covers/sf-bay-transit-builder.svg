@@ -4,25 +4,20 @@
       <stop offset="0%" stop-color="#0c2238"/>
       <stop offset="100%" stop-color="#1c4a6b"/>
     </linearGradient>
-    <radialGradient id="glow" cx="78%" cy="24%" r="52%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.35"/>
+    <radialGradient id="glow" cx="50%" cy="42%" r="54%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1200" height="675" fill="url(#bg)"/>
   <rect width="1200" height="675" fill="url(#glow)"/>
-  <g opacity="0.14" stroke="#ffffff" stroke-width="1">
+  <g opacity="0.12" stroke="#ffffff" stroke-width="1">
     <path d="M0 168H1200M0 336H1200M0 504H1200"/>
     <path d="M240 0V675M480 0V675M720 0V675M960 0V675"/>
   </g>
-  <rect x="72" y="72" width="260" height="44" rx="22" fill="rgba(0,0,0,0.42)" stroke="#ffd166" stroke-width="2"/>
-  <text x="202" y="100" text-anchor="middle" fill="#ffd166" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700">Claude Fable 5.2</text>
-  <text x="72" y="340" fill="#ffffff" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="68" font-weight="800">Boring Game</text>
-  <text x="72" y="405" fill="#d8ddf0" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="28">方块版旧金山湾区铺地铁、挖隧道再亲自开列车。</text>
-  <g transform="translate(72,480)">
-    <rect width="230" height="58" rx="14" fill="#ffd166"/>
-    <polygon points="34,18 54,29 34,40" fill="#0b0d16"/>
-    <text x="72" y="36" fill="#0b0d16" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">PLAY NOW</text>
-  </g>
-  <text x="1128" y="620" text-anchor="end" fill="rgba(255,255,255,0.58)" font-family="Inter,system-ui,sans-serif" font-size="20">threejsgame.com · jakozaur</text>
+  <rect x="440" y="138" width="320" height="46" rx="23" fill="rgba(0,0,0,0.40)" stroke="#ffd166" stroke-width="2"/>
+  <text x="600" y="168" text-anchor="middle" fill="#ffd166" font-family="Inter,system-ui,sans-serif" font-size="20" font-weight="700">Claude Fable 5.2</text>
+  <text x="600" y="332" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="70" font-weight="800">Boring Game</text>
+  <text x="600" y="400" text-anchor="middle" fill="#d8ddf0" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="26">方块版旧金山湾区铺地铁、挖隧道再亲自开列车。</text>
+  <text x="600" y="592" text-anchor="middle" fill="rgba(255,255,255,0.52)" font-family="Inter,system-ui,sans-serif" font-size="18" letter-spacing="2">THREEJSGAME.COM · jakozaur</text>
 </svg>

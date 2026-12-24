@@ -1502,6 +1502,7 @@
           var ids = {}; ALL.forEach(function (g) { ids[g.id] = 1; });
           chunk.games.forEach(function (g) { if (!ids[g.id]) ALL.push(g); });
           loaded = n;
+          if (chunk.total && loaded >= chunk.total) exhausted = true;
         } else {
           exhausted = true;
         }

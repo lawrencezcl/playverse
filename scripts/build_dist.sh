@@ -73,8 +73,8 @@ n = max(1, (len(games) + CHUNK - 1) // CHUNK)
 for i in range(n):
     part = games[i * CHUNK:(i + 1) * CHUNK]
     name = "chunk-%02d.js" % (i + 1)
-    payload = ("window.__EXTRA_CHUNK__={i:%d,games:%s};"
-               % (i + 1, json.dumps(part, ensure_ascii=False, separators=(",", ":"))))
+    payload = ("window.__EXTRA_CHUNK__={i:%d,total:%d,games:%s};"
+               % (i + 1, n, json.dumps(part, ensure_ascii=False, separators=(",", ":"))))
     (out / name).write_text(payload, encoding="utf-8")
     print("  %s  %d games  %.0f KB" % (name, len(part), len(payload.encode()) / 1024))
 print("extra split: %d games -> %d chunks" % (len(games), n))

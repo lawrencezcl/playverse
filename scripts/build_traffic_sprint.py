@@ -379,33 +379,30 @@ def esc(s):
 def write_cover_svg(g):
     out_dir = os.path.join(ROOT, "assets", "ai-covers")
     os.makedirs(out_dir, exist_ok=True)
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="{esc(g['name'])}">
+    name = g["name"]
+    title_size = 70 if len(name) <= 16 else (56 if len(name) <= 22 else 46)
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="{esc(name)}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="{g['c1']}"/>
       <stop offset="100%" stop-color="{g['c2']}"/>
     </linearGradient>
-    <radialGradient id="glow" cx="78%" cy="24%" r="52%">
-      <stop offset="0%" stop-color="{g['accent']}" stop-opacity="0.35"/>
+    <radialGradient id="glow" cx="50%" cy="42%" r="54%">
+      <stop offset="0%" stop-color="{g['accent']}" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="{g['accent']}" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1200" height="675" fill="url(#bg)"/>
   <rect width="1200" height="675" fill="url(#glow)"/>
-  <g opacity="0.14" stroke="#ffffff" stroke-width="1">
+  <g opacity="0.12" stroke="#ffffff" stroke-width="1">
     <path d="M0 168H1200M0 336H1200M0 504H1200"/>
     <path d="M240 0V675M480 0V675M720 0V675M960 0V675"/>
   </g>
-  <rect x="72" y="72" width="260" height="44" rx="22" fill="rgba(0,0,0,0.42)" stroke="{g['accent']}" stroke-width="2"/>
-  <text x="202" y="100" text-anchor="middle" fill="{g['accent']}" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700">{esc(g['modelTag'])}</text>
-  <text x="72" y="340" fill="#ffffff" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="68" font-weight="800">{esc(g['name'])}</text>
-  <text x="72" y="405" fill="#d8ddf0" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="28">{esc(g['summary'][:34])}</text>
-  <g transform="translate(72,480)">
-    <rect width="230" height="58" rx="14" fill="{g['accent']}"/>
-    <polygon points="34,18 54,29 34,40" fill="#0b0d16"/>
-    <text x="72" y="36" fill="#0b0d16" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="800">PLAY NOW</text>
-  </g>
-  <text x="1128" y="620" text-anchor="end" fill="rgba(255,255,255,0.58)" font-family="Inter,system-ui,sans-serif" font-size="20">threejsgame.com · {esc(g['author'])}</text>
+  <rect x="440" y="138" width="320" height="46" rx="23" fill="rgba(0,0,0,0.40)" stroke="{g['accent']}" stroke-width="2"/>
+  <text x="600" y="168" text-anchor="middle" fill="{g['accent']}" font-family="Inter,system-ui,sans-serif" font-size="20" font-weight="700">{esc(g['modelTag'])}</text>
+  <text x="600" y="332" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="{title_size}" font-weight="800">{esc(name)}</text>
+  <text x="600" y="400" text-anchor="middle" fill="#d8ddf0" font-family="Inter,system-ui,'PingFang SC',sans-serif" font-size="26">{esc(g['summary'][:30])}</text>
+  <text x="600" y="592" text-anchor="middle" fill="rgba(255,255,255,0.52)" font-family="Inter,system-ui,sans-serif" font-size="18" letter-spacing="2">THREEJSGAME.COM · {esc(g['author'])}</text>
 </svg>
 """
     with open(os.path.join(out_dir, f"{g['slug']}.svg"), "w", encoding="utf-8") as f:
@@ -446,7 +443,7 @@ def write_top20_page(g):
     related = [x for x in TOP20 if x["slug"] != g["slug"]][:6]
     rel_html = "".join(
         f'<a class="mini-card" href="/games/{x["slug"]}">'
-        f'<img src="/assets/ai-covers/{x["slug"]}.svg" alt="{esc(x["name"])}" loading="lazy" width="1200" height="675"/>'
+        f'<img src="/assets/ai-covers/{x["slug"]}.svg" alt="{esc(x["name"])}" loading="lazy"/>'
         f'<div class="mini-card-body"><span class="mini-card-tag">{esc(x["modelTag"])}</span>'
         f'<span class="mini-card-title">{esc(x["name"])}</span>'
         f'<span class="mini-card-sub">{esc(x["summary"])}</span></div></a>'
@@ -476,7 +473,7 @@ def write_top20_page(g):
 <meta name="twitter:title" content="{esc(g['seoTitle'])}"/>
 <meta name="twitter:image" content="{cover_abs}"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
-<link rel="stylesheet" href="/assets/sprint.css?v=20261224"/>
+<link rel="stylesheet" href="/assets/sprint.css?v=20261224b"/>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(bc, ensure_ascii=False)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
@@ -486,15 +483,15 @@ def write_top20_page(g):
 </head>
 <body>
 <header class="pv-header"><div class="wrap pv-header-inner">
-  <a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a>
+  <a class="brand" href="/"><span class="brand-mark">▶</span><span>PLAY<b>VERSE</b></span><small>threejsgame.com</small></a>
   <nav class="pv-nav"><a href="/">Home</a><a href="/#pkArena">PK Arena</a><a href="/#top20">Top 20</a><a href="/zh">中文</a></nav>
 </div></header>
 <main class="wrap-narrow">
-  <div class="crumb"><a href="/">Home</a> / <a href="/#top20">Top 20 Tier A</a> / {esc(g['name'])}</div>
+  <div class="crumb"><a href="/">Home</a> / <a href="/#top20">Top 20</a> / {esc(g['name'])}</div>
   <div class="hero-box">
-    <span class="kicker teal">Tier A · Verified Embeddable · 1200×675 Cover Spec</span>
+    <span class="kicker teal">Tier A · Free Browser Game</span>
     <h1 class="page-h1">{esc(g['seoTitle'])}</h1>
-    <p class="lead">{esc(g['summary'])} — {esc(g['summaryEn'])}</p>
+    <p class="lead">{esc(g['summaryEn'])}</p>
     <div class="meta-row">
       <span class="pill model">{esc(g['modelTag'])}</span>
       <span class="pill">Author: {esc(g['author'])}</span>
@@ -507,7 +504,7 @@ def write_top20_page(g):
       <a class="btn btn-ghost" href="{esc(g['playUrl'])}" target="_blank" rel="noopener noreferrer" data-outbound-slug="{g['slug']}">Open fullscreen ↗</a>
     </div>
     <div class="player-frame-wrap" id="inlinePlayerWrap" data-slug="{g['slug']}" data-model="{esc(g['modelTag'])}" data-src="{esc(g['playUrl'])}">
-      <img class="player-poster" src="{cover_rel}" alt="{esc(g['name'])} cover" width="1200" height="675"/>
+      <img class="player-poster" src="{cover_rel}" alt="{esc(g['name'])} cover"/>
       <div class="player-overlay" id="playerOverlay">
         <button type="button" class="btn btn-play" id="startInlineGame">Play {esc(g['name'])} Now</button>
       </div>
@@ -521,7 +518,7 @@ def write_top20_page(g):
   <section class="panel">
     <h2>About &amp; Attribution</h2>
     <p>Original author: <strong>{esc(g['author'])}</strong> · Model: <strong>{esc(g['modelTag'])}</strong> · Source: <a href="{esc(g['sourceUrl'])}" target="_blank" rel="noopener noreferrer">{esc(g['sourceUrl'])}</a></p>
-    <p>Cover spec: <code>1200×675</code> (16:9) — {esc(g['coverNote'])}. All game rights belong to the original creator.</p>
+    <p>All game rights and trademarks belong to the original creator.</p>
   </section>
   <section class="panel">
     <h2>More Same-Prompt AI Showdowns</h2>
@@ -629,7 +626,7 @@ def write_compare_page(c):
 <meta property="og:image" content="{SITE}/assets/og-cover.png"/>
 <meta property="og:url" content="{self_url}"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
-<link rel="stylesheet" href="/assets/sprint.css?v=20261224"/>
+<link rel="stylesheet" href="/assets/sprint.css?v=20261224b"/>
 <script type="application/ld+json">{json.dumps(bc, ensure_ascii=False)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
 <script src="/ga.js" defer></script>
@@ -637,7 +634,7 @@ def write_compare_page(c):
 </head>
 <body>
 <header class="pv-header"><div class="wrap pv-header-inner">
-  <a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a>
+  <a class="brand" href="/"><span class="brand-mark">▶</span><span>PLAY<b>VERSE</b></span><small>threejsgame.com</small></a>
   <nav class="pv-nav"><a href="/">Home</a><a href="/#pkArena">PK Arena</a><a href="/#top20">Top 20</a><a href="/zh">中文</a></nav>
 </div></header>
 <main class="wrap">
@@ -687,7 +684,7 @@ def write_zh_index():
     )
     top_html = "".join(
         f'<a class="mini-card" href="/games/{g["slug"]}">'
-        f'<img src="/assets/ai-covers/{g["slug"]}.svg" alt="{esc(g["name"])}" loading="lazy" width="1200" height="675"/>'
+        f'<img src="/assets/ai-covers/{g["slug"]}.svg" alt="{esc(g["name"])}" loading="lazy"/>'
         f'<div class="mini-card-body"><span class="mini-card-tag">{esc(g["modelTag"])}</span>'
         f'<span class="mini-card-title">{esc(g["name"])}</span>'
         f'<span class="mini-card-sub">{esc(g["summary"])}</span></div></a>'
@@ -716,14 +713,14 @@ def write_zh_index():
 <meta property="og:title" content="PLAYVERSE 中文站 — 开源 Three.js / AI 网页游戏"/>
 <meta property="og:image" content="{SITE}/assets/og-cover-zh.png"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
-<link rel="stylesheet" href="/assets/sprint.css?v=20261224"/>
+<link rel="stylesheet" href="/assets/sprint.css?v=20261224b"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
 <script src="/ga.js" defer></script>
 <script src="/assets/img-fallback.js" defer></script>
 </head>
 <body>
 <header class="pv-header"><div class="wrap pv-header-inner">
-  <a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a>
+  <a class="brand" href="/"><span class="brand-mark">▶</span><span>PLAY<b>VERSE</b></span><small>threejsgame.com</small></a>
   <nav class="pv-nav"><a href="/">English Home</a><a href="#pk">多模型 PK</a><a href="#top20">Top 20 精选</a><a href="/zh/category/3d">3D 分类</a></nav>
 </div></header>
 <main class="wrap">
@@ -754,87 +751,68 @@ def update_homepage():
     p = os.path.join(ROOT, "index.html")
     s = open(p, encoding="utf-8").read()
 
-    # 1. Add hreflang tags right after canonical
-    if 'hreflang="zh-CN"' not in s:
-        s = s.replace(
-            '<link rel="canonical" href="https://threejsgame.com/" />',
-            '<link rel="canonical" href="https://threejsgame.com/" />\n'
-            '<link rel="alternate" hreflang="en" href="https://threejsgame.com/" />\n'
-            '<link rel="alternate" hreflang="zh-CN" href="https://threejsgame.com/zh" />\n'
-            '<link rel="alternate" hreflang="x-default" href="https://threejsgame.com/" />',
-            1,
-        )
-
-    # 2. Load sprint.css for the new PK & Top 20 homepage showcase rails
-    if "/assets/sprint.css" not in s:
+    # 1. Remove any previous sprint.css link on homepage and load strictly scoped tjg-rails.css
+    s = re.sub(r'<link rel="stylesheet" href="/assets/sprint\.css[^"]*"\s*/?>\n?', '', s)
+    if "/assets/tjg-rails.css" not in s:
         s = s.replace(
             '</head>',
-            '<link rel="stylesheet" href="/assets/sprint.css?v=20261224" />\n</head>',
+            '<link rel="stylesheet" href="/assets/tjg-rails.css?v=20261224b" />\n</head>',
             1,
         )
+    else:
+        s = re.sub(r'/assets/tjg-rails\.css(\?v=[^"]*)?', '/assets/tjg-rails.css?v=20261224b', s)
 
-    # 3. Replace tofu-prone unicode icons with crisp inline SVGs
-    svg_search = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>'
-    svg_close = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
-    svg_install = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>'
-    svg_prev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
-    svg_next = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
-    svg_copy = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
-    s = s.replace('<span class="search-icon">⌕</span>', f'<span class="search-icon">{svg_search}</span>')
-    s = s.replace('<span>⌕</span>', f'<span class="search-icon">{svg_search}</span>')
-    s = s.replace('>⤓</button>', f'>{svg_install}</button>')
-    s = s.replace('>✕</button>', f'>{svg_close}</button>')
-    s = s.replace('>‹</button>', f'>{svg_prev}</button>')
-    s = s.replace('>›</button>', f'>{svg_next}</button>')
-    s = s.replace('⧉ Copy link', f'{svg_copy} Copy link')
-    s = s.replace('⧉ Copy embed code', f'{svg_copy} Copy embed code')
-    s = s.replace('⟨⟩ Embed on your site', '&lt;/&gt; Embed on your site')
-
-    # 4. Inject 8 PK cards + Top 20 showcase right after Hero section (above the fold)
-    if 'id="pkArena"' not in s:
-        pk_cards = "".join(
-            f'<a class="pk-card" href="/compare/{c["slug"]}">'
-            f'<span class="pk-badge{" ext" if not c["embeddable"] else ""}">{esc(c["badge"])}</span>'
-            f'<h3>{esc(c["h1"])}</h3><p>{esc(c["quote"])}</p></a>'
-            for c in COMPARES
-        )
-        top_cards = "".join(
-            f'<a class="mini-card" href="/games/{g["slug"]}">'
-            f'<img src="/assets/ai-covers/{g["slug"]}.svg" alt="{esc(g["name"])}" loading="lazy" width="1200" height="675"/>'
-            f'<div class="mini-card-body"><span class="mini-card-tag">{esc(g["modelTag"])}</span>'
-            f'<span class="mini-card-title">{esc(g["name"])}</span>'
-            f'<span class="mini-card-sub">{esc(g["summary"])}</span></div></a>'
-            for g in TOP20
-        )
-        block = (
-            '\n<!-- ===== PK Arena: 8 same-prompt multi-model showdowns ===== -->\n'
-            '<section class="quick-section" id="pkArena">\n'
-            '  <div class="wrap">\n'
-            '    <div class="section-head"><div><h2 class="section-title">Same-Prompt AI Model PK (8 Showdowns)</h2>'
-            '<p class="section-desc">Compare Claude Fable 5.2, Opus 5.5, GPT-6.2 Astra &amp; Gemini 4 side by side</p></div>'
-            '<a href="/zh" class="see-all">中文入口 →</a></div>\n'
-            f'    <div class="card-grid">{pk_cards}</div>\n'
-            '  </div>\n'
-            '</section>\n'
-            '<!-- ===== Top 20 Tier A Instant-Play Picks ===== -->\n'
-            '<section class="quick-section" id="top20">\n'
-            '  <div class="wrap">\n'
-            '    <div class="section-head"><div><h2 class="section-title">Top 20 Tier A Instant-Play Picks</h2>'
-            '<p class="section-desc">Verified HTTP 200 &amp; embeddable browser games with GitHub source links</p></div>'
-            '<a href="#explore" class="see-all">All games →</a></div>\n'
-            f'    <div class="card-grid">{top_cards}</div>\n'
-            '  </div>\n'
-            '</section>\n'
-        )
+    # 2. Rebuild #pkArena and #top20 sections cleanly with compact 4x2 grid + horizontal rail
+    pk_cards = "".join(
+        f'<a class="tjg-pk-card" href="/compare/{c["slug"]}">'
+        f'<span class="tjg-pk-badge{" is-ext" if not c["embeddable"] else ""}">{esc(c["badge"])}</span>'
+        f'<h3>{esc(c["h1"])}</h3><p>{esc(c["quote"])}</p></a>'
+        for c in COMPARES
+    )
+    top_cards = "".join(
+        f'<a class="tjg-rail-card" href="/games/{g["slug"]}">'
+        f'<div class="tjg-rail-thumb"><img src="/assets/ai-covers/{g["slug"]}.svg" alt="{esc(g["name"])}" loading="lazy"/></div>'
+        f'<div class="tjg-rail-body"><span class="tjg-rail-tag">{esc(g["modelTag"])}</span>'
+        f'<span class="tjg-rail-title">{esc(g["name"])}</span>'
+        f'<span class="tjg-rail-sub">{esc(g["summary"])}</span></div></a>'
+        for g in TOP20
+    )
+    block = (
+        '<!-- ===== PK Arena: 8 same-prompt multi-model showdowns ===== -->\n'
+        '<section class="quick-section" id="pkArena">\n'
+        '  <div class="wrap">\n'
+        '    <div class="section-head"><div><h2 class="section-title">Same-Prompt AI Model PK (8 Showdowns)</h2>'
+        '<p class="section-desc">Compare Claude Fable 5.2, Opus 5.5, GPT-6.2 Astra &amp; Gemini 4 side by side</p></div>'
+        '<a href="/zh" class="see-all">中文入口 →</a></div>\n'
+        f'    <div class="tjg-pk-grid">{pk_cards}</div>\n'
+        '  </div>\n'
+        '</section>\n'
+        '<!-- ===== Top 20 Tier A Instant-Play Picks ===== -->\n'
+        '<section class="quick-section" id="top20">\n'
+        '  <div class="wrap">\n'
+        '    <div class="section-head"><div><h2 class="section-title">Top 20 Tier A Instant-Play Picks</h2>'
+        '<p class="section-desc">Verified embeddable browser games with GitHub source links</p></div>'
+        '<a href="#explore" class="see-all">All games →</a></div>\n'
+        f'    <div class="tjg-rail">{top_cards}</div>\n'
+        '  </div>\n'
+        '</section>'
+    )
+    old_block_re = re.compile(
+        r'<!-- ===== PK Arena:.*?<!-- ===== Top 20 Tier A Instant-Play Picks ===== -->\s*<section class="quick-section" id="top20">.*?</section>',
+        re.S,
+    )
+    if old_block_re.search(s):
+        s = old_block_re.sub(block, s, count=1)
+    elif 'id="pkArena"' not in s:
         marker = '<!-- ===== AI 精选 rail:'
         if marker in s:
-            s = s.replace(marker, block + '\n' + marker, 1)
+            s = s.replace(marker, block + '\n\n' + marker, 1)
         else:
-            s = s.replace('</section>', '</section>\n' + block, 1)
+            s = s.replace('</section>', '</section>\n\n' + block, 1)
 
     with open(p, "w", encoding="utf-8") as f:
         f.write(s)
-    print("Updated index.html with hreflang, SVG icons, 8 PK cards, and Top 20 showcase")
+    print("Updated index.html with scoped tjg-rails.css, compact 4x2 PK grid, and horizontal Top 20 rail")
 
 
 def update_sitemap():

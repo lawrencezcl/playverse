@@ -1,0 +1,75 @@
+/* Strictly scoped styles for homepage PK & Top 20 rails + header icon buttons.
+   ZERO global element or .wrap overrides so assets/style.css stays intact. */
+
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.header-actions .btn-icon{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:35px;min-width:35px;padding:0 10px;
+  border:1px solid var(--line,#262942);
+  background:var(--surface,#141626);
+  color:var(--text,#eef0f8);
+  border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+  transition:.18s;
+}
+.header-actions .btn-icon:hover{
+  border-color:var(--brand,#7c5cff);
+  background:var(--surface-2,#1b1e33);
+}
+.header-actions .btn-icon[hidden]{display:none}
+.ops-item .cov-img,.ops-item img{height:auto;aspect-ratio:16/10;object-fit:cover}
+
+/* Compact 8-card PK Arena grid (4x2 on desktop, scrollable on mobile) */
+.tjg-pk-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.tjg-pk-card{
+  display:flex;flex-direction:column;gap:6px;
+  padding:14px 15px;border-radius:13px;
+  background:linear-gradient(145deg,#171a30,#111322);
+  border:1px solid #272b47;
+  text-decoration:none;color:#eef0f8;
+  transition:.18s;
+}
+.tjg-pk-card:hover{border-color:#7c5cff;transform:translateY(-2px)}
+.tjg-pk-badge{font-size:11px;font-weight:700;color:#00e0c6;letter-spacing:.02em}
+.tjg-pk-badge.is-ext{color:#ffd58f}
+.tjg-pk-card h3{margin:0;font-size:15px;line-height:1.3;font-family:'Inter',sans-serif;font-weight:700;color:#fff}
+.tjg-pk-card p{margin:0;font-size:12px;line-height:1.45;color:#9aa2c0}
+
+/* Compact horizontal scrollable rail for Top 20 (matches .quick-rail) */
+.tjg-rail{
+  display:flex;gap:14px;overflow-x:auto;
+  padding:4px 0 12px;
+  scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch;
+}
+.tjg-rail-card{
+  flex:0 0 248px;
+  scroll-snap-align:start;
+  display:flex;flex-direction:column;
+  border-radius:13px;overflow:hidden;
+  background:#141524;border:1px solid #23253a;
+  text-decoration:none;color:#eef0f8;
+  transition:.18s;
+}
+.tjg-rail-card:hover{border-color:#00e0c6;transform:translateY(-2px)}
+.tjg-rail-thumb{
+  width:100%;aspect-ratio:16/9;overflow:hidden;background:#0e101c;flex-shrink:0;
+}
+.tjg-rail-thumb img{
+  display:block;width:100%;height:100%;object-fit:cover;
+}
+.tjg-rail-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.tjg-rail-tag{font-size:10.5px;font-weight:700;color:#00e0c6}
+.tjg-rail-title{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tjg-rail-sub{font-size:12px;color:#9aa2c0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+@media (max-width:1024px){
+  .tjg-pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .tjg-pk-grid{grid-template-columns:1fr}
+  .tjg-rail-card{flex:0 0 218px}
+}
