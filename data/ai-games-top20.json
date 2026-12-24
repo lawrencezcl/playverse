@@ -1,0 +1,422 @@
+[
+  {
+    "slug": "saltline",
+    "name": "Saltline",
+    "author": "realcodebear",
+    "playUrl": "https://realcodebear.github.io/saltline-fable-5.2/",
+    "sourceUrl": "https://github.com/realcodebear/saltline-fable-5.2",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "First-person shooter",
+      "Stealth",
+      "Action"
+    ],
+    "seoTitle": "Saltline — Free 3D Rainy Harbor FPS Built with AI",
+    "keywords": "three.js fps game, ai browser fps, saltline game",
+    "summary": "雨夜码头潜行 FPS，躲无人机和机械犬切中继站。",
+    "summaryEn": "Free 3D rainy harbor stealth FPS built with Claude Fable 5.2. Evade patrol drones and cut relay stations directly in your browser.",
+    "coverNote": "暗蓝雨夜码头 + 枪口/警戒红光第一人称实机图 (1200×675)",
+    "c1": "#0b1930",
+    "c2": "#103a5c",
+    "accent": "#ff5b6e"
+  },
+  {
+    "slug": "sublevel-07",
+    "name": "SUBLEVEL 07",
+    "author": "wquguru",
+    "playUrl": "https://wquguru.github.io/fable52-fps-repro/",
+    "sourceUrl": "https://github.com/wquguru/fable52-fps-repro",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "First-person shooter",
+      "Sci-Fi",
+      "Action"
+    ],
+    "seoTitle": "SUBLEVEL 07 — Play Free Sci-Fi Arena FPS Online",
+    "keywords": "browser fps three.js, sci-fi web shooter",
+    "summary": "地下变电站拿卡宾枪干翻三波悬浮无人机。",
+    "summaryEn": "Underground sci-fi substation arena FPS. Battle three waves of hovering drones with a carbine right in the browser.",
+    "coverNote": "地下科幻走廊 + 悬浮无人机瞄准准星特写 (1200×675)",
+    "c1": "#11162a",
+    "c2": "#1e324a",
+    "accent": "#00e0c6"
+  },
+  {
+    "slug": "last-return",
+    "name": "Last Return",
+    "author": "StefanKnol",
+    "playUrl": "https://last-return.sknol.com/",
+    "sourceUrl": "https://github.com/StefanKnol/Last-Return",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Horror",
+      "Exploration",
+      "WebGL"
+    ],
+    "seoTitle": "Last Return — Dark Underground Horror Scanner Game",
+    "keywords": "browser horror game, webgl indie horror",
+    "summary": "漆黑地下泵房手持扫描仪找三卷测绘资料。",
+    "summaryEn": "Atmospheric dark underground horror game. Use a handheld scanner to map flooded tunnels and recover three survey reels.",
+    "coverNote": "黑暗隧道 + 手持扫描仪绿光/轮廓线对比图 (1200×675)",
+    "c1": "#060e0b",
+    "c2": "#0d291e",
+    "accent": "#43f39d"
+  },
+  {
+    "slug": "graveyard-shift",
+    "name": "Graveyard Shift",
+    "author": "ethanplusai",
+    "playUrl": "https://zombies.ethanplus.ai",
+    "sourceUrl": "https://github.com/ethanplusai/zombies",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Zombie",
+      "First-person shooter",
+      "Survival"
+    ],
+    "seoTitle": "Graveyard Shift — Free Browser Zombie Survival FPS",
+    "keywords": "zombie browser game, free online zombie shooter",
+    "summary": "路边餐馆与加油站搜刮，扛住一波波尸潮。",
+    "summaryEn": "Nighttime diner and gas station zombie survival FPS. Scavenge gear and hold off relentless waves in your browser.",
+    "coverNote": "霓虹加油站夜景 + 尸潮逼近第一人称图 (1200×675)",
+    "c1": "#1a0e1f",
+    "c2": "#38182e",
+    "accent": "#ff7b54"
+  },
+  {
+    "slug": "sf-bay-transit-builder",
+    "name": "Boring Game",
+    "author": "jakozaur",
+    "playUrl": "https://jakozaur.github.io/sf_bay_area_transit_fable_5_2_game/",
+    "sourceUrl": "https://github.com/jakozaur/sf_bay_area_transit_fable_5_2_game",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Simulation",
+      "Builder",
+      "3D"
+    ],
+    "seoTitle": "Boring Game — Build & Drive SF Bay Area Subway in 3D",
+    "keywords": "subway builder web game, sf bay transit game",
+    "summary": "方块版旧金山湾区铺地铁、挖隧道再亲自开列车。",
+    "summaryEn": "Build and drive a voxel SF Bay Area subway network. Lay tracks, bore tunnels, and pilot trains across the bay.",
+    "coverNote": "湾区桥海方块地形 + 地铁隧道与列车俯视全景 (1200×675)",
+    "c1": "#0c2238",
+    "c2": "#1c4a6b",
+    "accent": "#ffd166"
+  },
+  {
+    "slug": "shutterpine",
+    "name": "SHUTTERPINE",
+    "author": "DQuanBui",
+    "playUrl": "https://dquanbui.github.io/shutterpine/",
+    "sourceUrl": "https://github.com/DQuanBui/shutterpine",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Horror",
+      "Mystery",
+      "3D"
+    ],
+    "seoTitle": "SHUTTERPINE — Forest Photo-Horror Browser Game",
+    "keywords": "camera horror web game, shutterpine game",
+    "summary": "山林复拍失踪摄影师照片，用闪光灯挡追踪者。",
+    "summaryEn": "Forest photo-horror mystery. Recreate a missing photographer's shots and use your camera flash to ward off the stalker.",
+    "coverNote": "迷雾松林 + 相机取景框 UI 实机图 (1200×675)",
+    "c1": "#0e1a18",
+    "c2": "#1f3530",
+    "accent": "#9be564"
+  },
+  {
+    "slug": "soccer-3d",
+    "name": "Soccer 3D",
+    "author": "ShaunPrice",
+    "playUrl": "https://shaunprice.github.io/soccer-3d/",
+    "sourceUrl": "https://github.com/ShaunPrice/soccer-3d",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Sports",
+      "Football",
+      "3D"
+    ],
+    "seoTitle": "Soccer 3D — Free 7-a-Side Browser Football Game",
+    "keywords": "3d soccer browser game, three.js football",
+    "summary": "带越位和点球规则的 3D 七人制足球，可调战术。",
+    "summaryEn": "Free 7-a-side 3D browser football game featuring offside rules, penalties, and adjustable team tactics.",
+    "coverNote": "绿茵球场斜俯视 + 球员带球射门瞬间 (1200×675)",
+    "c1": "#0a2a1a",
+    "c2": "#155736",
+    "accent": "#00e0c6"
+  },
+  {
+    "slug": "maple-run",
+    "name": "MAPLE RUN",
+    "author": "nanha0130",
+    "playUrl": "https://maple-run-fable.vercel.app",
+    "sourceUrl": "https://github.com/nanha0130/maple-run-fable",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Endless Runner",
+      "Arcade",
+      "3D"
+    ],
+    "seoTitle": "MAPLE RUN — Autumn Railway Endless Runner in 3D",
+    "keywords": "endless runner web game, autumn train runner",
+    "summary": "红叶铁轨三线切换，躲火车收金叶，配色极讨喜。",
+    "summaryEn": "Vibrant autumn railway endless runner in 3D. Switch lanes, dodge oncoming trains, and collect golden maple leaves.",
+    "coverNote": "满屏枫红铁轨 + 迎面列车高速视角 (1200×675)",
+    "c1": "#2e1112",
+    "c2": "#6b261d",
+    "accent": "#ffb347"
+  },
+  {
+    "slug": "guangzhou-drift",
+    "name": "广州漂移",
+    "author": "zhgarylu",
+    "playUrl": "https://zhgarylu.github.io/everyday-game/gz/",
+    "sourceUrl": "https://github.com/zhgarylu/everyday-game",
+    "modelTag": "回声游戏厅",
+    "genre": [
+      "Racing",
+      "Arcade",
+      "Comedy"
+    ],
+    "seoTitle": "广州漂移 — 雨夜骑电驴送外卖漂移赚小费（免费在线玩）",
+    "keywords": "广州漂移小游戏, 开源网页游戏, ai写的小游戏",
+    "summary": "中文爆梗顶流：雨夜广州骑电瓶车漂移送外卖。",
+    "summaryEn": "Drift an e-scooter through rainy neon Guangzhou streets delivering takeout for combo tips.",
+    "coverNote": "雨夜霓虹骑电驴侧滑漂移 + 小费连击字样 (1200×675)",
+    "c1": "#10132e",
+    "c2": "#2b1647",
+    "accent": "#ff4d94"
+  },
+  {
+    "slug": "leather-jacket-chip-tycoon",
+    "name": "皮衣老黄",
+    "author": "zhgarylu",
+    "playUrl": "https://zhgarylu.github.io/everyday-game/chip/",
+    "sourceUrl": "https://github.com/zhgarylu/everyday-game",
+    "modelTag": "回声游戏厅",
+    "genre": [
+      "Simulation",
+      "Strategy",
+      "Tycoon"
+    ],
+    "seoTitle": "皮衣老黄 — 12 季度经营芯片公司冲市值第一（在线试玩）",
+    "keywords": "皮衣老黄游戏, 芯片公司模拟网页游戏",
+    "summary": "科技圈社媒天然转发梗：研发扩产拼市值第一。",
+    "summaryEn": "12-quarter semiconductor tycoon simulator. Balance R&D, fab capacity, and AI hype to claim #1 market cap.",
+    "coverNote": "游戏主界面 + 市值曲线/季报数值面板 (1200×675)",
+    "c1": "#0a1f10",
+    "c2": "#163d1e",
+    "accent": "#76b900"
+  },
+  {
+    "slug": "the-tallow-deep",
+    "name": "The Tallow Deep",
+    "author": "chojondocho",
+    "playUrl": "https://chojondocho.github.io/single-html-game-bench/claudecode-opus-5-5-max.html",
+    "sourceUrl": "https://github.com/chojondocho/single-html-game-bench/blob/main/claudecode-opus-5-5-max.html",
+    "modelTag": "Claude Opus 5.5",
+    "genre": [
+      "Horror",
+      "Dungeon Crawler",
+      "WebGL"
+    ],
+    "seoTitle": "The Tallow Deep — Single-HTML 10-Floor Horror Dungeon",
+    "keywords": "single html horror game, opus 5.5 game",
+    "summary": "提灯探十层地牢，单 HTML 文件做出的恐怖质感。",
+    "summaryEn": "Explore a 10-floor lantern-lit horror dungeon built inside a single HTML file with Claude Opus 5.5.",
+    "coverNote": "昏黄提灯微光 + 幽暗石墙走廊特写 (1200×675)",
+    "c1": "#17110a",
+    "c2": "#332214",
+    "accent": "#f5b041"
+  },
+  {
+    "slug": "kurogane-iii",
+    "name": "Kurogane III",
+    "author": "HaroonBadshahAI",
+    "playUrl": "https://gemini-4-neon-3d-game-benchmark.vercel.app/",
+    "sourceUrl": "https://github.com/HaroonBadshahAI/gemini-4-neon-3d-game-benchmark",
+    "modelTag": "Gemini 4 Neon",
+    "genre": [
+      "Fighting",
+      "Action",
+      "3D"
+    ],
+    "seoTitle": "Kurogane III — Free 3D Arena Fighting Game (Gemini 4 Neon)",
+    "keywords": "3d fighting browser game, gemini 4 neon game",
+    "summary": "3D 擂台格斗锦标赛，支持打电脑或同机双人。",
+    "summaryEn": "3D arena fighting tournament built with Gemini 4 Neon. Play solo against AI or local 2-player versus.",
+    "coverNote": "3D 擂台双人对峙 + 血条与招式特效 (1200×675)",
+    "c1": "#1e0d16",
+    "c2": "#40182b",
+    "accent": "#ff4f6d"
+  },
+  {
+    "slug": "chamonix-freeride",
+    "name": "Chamonix Freeride",
+    "author": "techkwon",
+    "playUrl": "https://techkwon.github.io/neon-webgl-rematch/runs/ski/neon/",
+    "sourceUrl": "https://github.com/techkwon/neon-webgl-rematch/blob/main/runs/ski/neon/index.html",
+    "modelTag": "Gemini 4 Neon",
+    "genre": [
+      "Sports",
+      "Skiing",
+      "3D"
+    ],
+    "seoTitle": "Chamonix Freeride — First-Person 3D Ski WebGL Game",
+    "keywords": "3d ski browser game, webgl freeride ski",
+    "summary": "第一人称勃朗峰速降滑雪，转弯腾空速度感拉满。",
+    "summaryEn": "First-person 3D alpine freeride skiing in WebGL. Carve turns and launch jumps down Mont Blanc.",
+    "coverNote": "晴空雪山坡道 + 第一人称雪板高速冲刺图 (1200×675)",
+    "c1": "#0c2340",
+    "c2": "#2c6496",
+    "accent": "#8ee3ff"
+  },
+  {
+    "slug": "neon-pinball",
+    "name": "NEON PINBALL",
+    "author": "iceplantengineering",
+    "playUrl": "https://neon-pinball-263.netlify.app/",
+    "sourceUrl": "https://github.com/iceplantengineering/neon-pinball",
+    "modelTag": "GLM-5.4",
+    "genre": [
+      "Pinball",
+      "Arcade",
+      "WebGL"
+    ],
+    "seoTitle": "NEON PINBALL // CYBER ARCADE — Free Browser Pinball",
+    "keywords": "cyber pinball online, neon pinball webgl",
+    "summary": "赛博霓虹弹珠台，低门槛老少通吃、一秒上手。",
+    "summaryEn": "Cyberpunk neon pinball arcade built with GLM-5.4. Instant play, responsive flippers, and bright retro glow.",
+    "coverNote": "高饱和紫青霓虹弹珠台俯视全图 (1200×675)",
+    "c1": "#140b2e",
+    "c2": "#2f1557",
+    "accent": "#00f0ff"
+  },
+  {
+    "slug": "pelican-bike-3d",
+    "name": "Pelican on a Bicycle 3D",
+    "author": "UNLINEARITY",
+    "playUrl": "https://unlinearity.github.io/pelican-bike-3d/",
+    "sourceUrl": "https://github.com/UNLINEARITY/pelican-bike-3d",
+    "modelTag": "GLM-5.4",
+    "genre": [
+      "Casual",
+      "Comedy",
+      "3D"
+    ],
+    "seoTitle": "Pelican on a Bicycle 3D — Viral AI Benchmark Game",
+    "keywords": "pelican bike 3d, pelican riding bicycle ai",
+    "summary": "AI 圈最出圈经典梗「鹈鹕骑单车」真 3D 可玩版！",
+    "summaryEn": "The viral AI benchmark meme — a pelican riding a bicycle — turned into a fully playable 3D browser game.",
+    "coverNote": "阳光乡间公路 + 3D 鹈鹕踩单车滑稽特写 (1200×675)",
+    "c1": "#122b3a",
+    "c2": "#2b6b7a",
+    "accent": "#ffd166"
+  },
+  {
+    "slug": "dead-summer",
+    "name": "DEAD SUMMER",
+    "author": "Tetriss22",
+    "playUrl": "https://tetriss22.github.io/dead-summer/",
+    "sourceUrl": "https://github.com/Tetriss22/dead-summer",
+    "modelTag": "Claude Fable 5.2",
+    "genre": [
+      "Survival",
+      "Open World",
+      "Zombie"
+    ],
+    "seoTitle": "DEAD SUMMER — Open-World Zombie Survival in Browser",
+    "keywords": "open world zombie web game, dead summer game",
+    "summary": "末日开放世界搜刮建筑与地铁，躲追来的丧尸。",
+    "summaryEn": "Open-world post-apocalyptic zombie survival game in the browser. Loot buildings and subways while evading hordes.",
+    "coverNote": "阳光废弃街区/地铁口 + 生存 HUD 实机图 (1200×675)",
+    "c1": "#232016",
+    "c2": "#4a3f26",
+    "accent": "#f79d65"
+  },
+  {
+    "slug": "star-cat-skatepark",
+    "name": "Star-Cat Skatepark",
+    "author": "fanhhh1103",
+    "playUrl": "https://fanhhh1103.github.io/star-cat-skatepark/",
+    "sourceUrl": "https://github.com/fanhhh1103/star-cat-skatepark",
+    "modelTag": "Gemini 4 Neon",
+    "genre": [
+      "Sports",
+      "Skateboarding",
+      "3D"
+    ],
+    "seoTitle": "Star-Cat Skatepark — 3D Rooftop Cat Skating Game",
+    "keywords": "cat skateboard game, star cat skatepark",
+    "summary": "滑板猫在屋顶公园空翻磨杆连招，截图极可爱。",
+    "summaryEn": "Play as a skateboarding cat pulling flips and rail grinds across a sunset rooftop skatepark in 3D.",
+    "coverNote": "夕阳屋顶滑板坡道 + 小猫凌空翻转瞬间 (1200×675)",
+    "c1": "#26133a",
+    "c2": "#5e2c52",
+    "accent": "#ff9e7d"
+  },
+  {
+    "slug": "wanxiang-tianshu",
+    "name": "万象天枢 · 天枢坠尘",
+    "author": "Nurburgring-Zhang",
+    "playUrl": "https://nurburgring-zhang.github.io/an-infinite-world-exploration-and-fighting-game-glm-5.4/",
+    "sourceUrl": "https://github.com/Nurburgring-Zhang/an-infinite-world-exploration-and-fighting-game-glm-5.4",
+    "modelTag": "GLM-5.4",
+    "genre": [
+      "Action",
+      "RPG",
+      "Open World"
+    ],
+    "seoTitle": "万象天枢 · 天枢坠尘 — 12 城邦 36 关国产大模型 3D 动作游戏",
+    "keywords": "万象天枢游戏, glm 5.4 游戏, 国产ai 3d游戏",
+    "summary": "十二城邦 36 关大世界探索 + Boss 战，国产模型代表作。",
+    "summaryEn": "3D open-world action RPG spanning 12 citadels and 36 stages with boss battles, built with GLM-5.4.",
+    "coverNote": "古风/奇幻城邦远景 + 战斗界面实机图 (1200×675)",
+    "c1": "#151a2e",
+    "c2": "#2c3459",
+    "accent": "#f4c95d"
+  },
+  {
+    "slug": "pelican-fm",
+    "name": "Last Call on Pelican FM",
+    "author": "zephyer-zhang",
+    "playUrl": "https://zephyer-zhang.github.io/pelican-fm/",
+    "sourceUrl": "https://github.com/zephyer-zhang/pelican-fm#how-it-was-made",
+    "modelTag": "GPT-6.2 Sol/Astra",
+    "genre": [
+      "Driving",
+      "Chase",
+      "Arcade"
+    ],
+    "seoTitle": "Last Call on Pelican FM — Drive & Rewind Chase Game",
+    "keywords": "pelican fm game, gpt 6.2 browser game",
+    "summary": "驾车送磁带 + 6 秒轨迹回放甩开警察。",
+    "summaryEn": "Deliver tapes on a late-night highway chase with a 6-second trajectory rewind mechanic to outsmart police.",
+    "coverNote": "夜景电台公路追逐 + 回放残影特效 (1200×675)",
+    "c1": "#0f1526",
+    "c2": "#2b2147",
+    "accent": "#66e3ff"
+  },
+  {
+    "slug": "tiny-glade-ai",
+    "name": "Tiny Glade (AI Build)",
+    "author": "FireTable",
+    "playUrl": "https://cdn.firetable.tech/file/tiny-glade-aaa.html",
+    "sourceUrl": "https://github.com/FireTable/tiny-glade#readme",
+    "modelTag": "Gemini 4 Carbon",
+    "genre": [
+      "Builder",
+      "Cozy",
+      "3D"
+    ],
+    "seoTitle": "Tiny Glade (AI WebGL Build) — Cozy Medieval Diorama",
+    "keywords": "tiny glade browser, cozy castle builder web",
+    "summary": "在浏览器搭中世纪石墙小镇并自由漫步，治愈感极强。",
+    "summaryEn": "Cozy medieval diorama builder in WebGL. Raise stone walls, cottages, and towers then roam your village freely.",
+    "coverNote": "暖光中世纪石墙小路 + 城堡塔楼全景 (1200×675)",
+    "c1": "#1a2417",
+    "c2": "#3b4d2b",
+    "accent": "#f6c978"
+  }
+]

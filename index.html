@@ -13,6 +13,9 @@
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="theme-color" content="#0a0a12" />
 <link rel="canonical" href="https://threejsgame.com/" />
+<link rel="alternate" hreflang="en" href="https://threejsgame.com/" />
+<link rel="alternate" hreflang="zh-CN" href="https://threejsgame.com/zh" />
+<link rel="alternate" hreflang="x-default" href="https://threejsgame.com/" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
@@ -49,6 +52,7 @@
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
   <script src="/ga.js" defer></script>
+<link rel="stylesheet" href="/assets/sprint.css?v=20261224" />
 </head>
 <body>
 
@@ -78,7 +82,7 @@
       <button class="btn-icon" id="historyBtn" data-i18n-title="hdr.hist" aria-label="Recently played">🕑</button>
       <button class="btn-random" id="randomBtn" data-i18n-title="hdr.random" data-i18n="hdr.random">🎲 Surprise me</button>
       <button class="btn-icon" id="langBtn" data-i18n-title="lang.tip" aria-label="Language">中文</button>
-      <button class="btn-icon btn-install" id="installBtn" hidden data-i18n-title="hdr.install" aria-label="Install to your home screen">⤓</button>
+      <button class="btn-icon btn-install" id="installBtn" hidden data-i18n-title="hdr.install" aria-label="Install to your home screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg></button>
     </div>
   </div>
 </header>
@@ -88,7 +92,7 @@
 <div class="offline-bar" id="offlineBar" hidden data-i18n="offline.bar">📡 You are offline: the catalogue and screenshots you already saw still load, games need a connection</div>
 <div class="a2hs-banner" id="a2hsBanner" hidden>
   <span data-i18n="a2hs.text">📲 Add PLAYVERSE to your home screen: tap “Share” in Safari → “Add to Home Screen”. Next time it opens instantly and the catalogue works offline.</span>
-  <button type="button" id="a2hsClose" data-i18n-title="a2hs.close" aria-label="Dismiss install hint">✕</button>
+  <button type="button" id="a2hsClose" data-i18n-title="a2hs.close" aria-label="Dismiss install hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 </div>
 <!-- ===== Hero ===== -->
 <section class="hero" id="top">
@@ -100,7 +104,7 @@
       <h1 class="hero-title" data-i18n-html="hero.title">The whole internet’s<br /><em>best browser games</em><br />in one arcade</h1>
       <p class="hero-sub"><span data-i18n="hero.sub.pre">From GitHub open-source projects to indie makers — </span><b id="heroCount">—</b><span data-i18n="hero.sub.mid"> free browser games, sorted by genre. Play them right here, read the source whenever you want.</span></p>
       <div class="hero-search">
-        <span class="search-icon">⌕</span>
+        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
         <input type="text" id="heroSearch" data-i18n-ph="hero.search.ph" placeholder="Search a game, a genre, a tech stack…" autocomplete="off" />
         <button id="heroSearchBtn" data-i18n="hero.search.btn">Search</button>
       </div>
@@ -120,6 +124,22 @@
       <div class="art-card art-card-4"><span>👾</span></div>
       <div class="art-orbit"></div>
     </div>
+  </div>
+</section>
+
+
+<!-- ===== PK Arena: 8 same-prompt multi-model showdowns ===== -->
+<section class="quick-section" id="pkArena">
+  <div class="wrap">
+    <div class="section-head"><div><h2 class="section-title">Same-Prompt AI Model PK (8 Showdowns)</h2><p class="section-desc">Compare Claude Fable 5.2, Opus 5.5, GPT-6.2 Astra &amp; Gemini 4 side by side</p></div><a href="/zh" class="see-all">中文入口 →</a></div>
+    <div class="card-grid"><a class="pk-card" href="/compare/kart-racer-1m-10m-1h"><span class="pk-badge">3/3 Embeddable · Tab &amp; Split</span><h3>1 Minute vs 10 Minutes vs 1 Hour: AI Kart Racer Showdown</h3><p>「给同一个 AI 1 分钟、10 分钟、1 小时做卡丁车，差距到底有多大？」</p></a><a class="pk-card" href="/compare/mall-action"><span class="pk-badge">3/3 Embeddable · Tab &amp; Split</span><h3>Same Prompt, 3 AI Models: Mall Action Showdown</h3><p>「同一句商场潜入提示词：Fable 5.2 vs Opus 5.5 vs Sonnet」</p></a><a class="pk-card" href="/compare/apex-lap"><span class="pk-badge">4/4 Embeddable · Tab &amp; Split</span><h3>Same Track, 4 AI Builds: Apex Lap 3D Racing Showdown</h3><p>「赛车手视角验模型：4 版 Apex Lap 谁最像真 3A 赛道？」</p></a><a class="pk-card" href="/compare/nightshift"><span class="pk-badge">2/2 Embeddable · Tab &amp; Split</span><h3>NIGHTSHIFT Rainy Highway Racer: Fable 5.2 vs Gemini 4 Carbon</h3><p>「雨夜飙车氮气漂移：Gemini 4 Carbon 正面硬刚 Claude Fable 5.2」</p></a><a class="pk-card" href="/compare/rooftop-run"><span class="pk-badge">3/3 Embeddable · Tab &amp; Split</span><h3>Rooftop Action Showdown: 3 Playable AI Browser Builds</h3><p>「高楼屋顶跑酷/竞技谁更丝滑？三款可玩版本同屏实测」</p></a><a class="pk-card" href="/compare/lantern-drift-and-airmail"><span class="pk-badge">4/4 Embeddable · Tab &amp; Split</span><h3>Lantern Drift &amp; Sunset Airmail: Fable 5.2 vs GPT-6.2 Astra</h3><p>「同一句中文意境提示词，Fable 5.2 和 GPT-6.2 Astra 谁审美更高级？」</p></a><a class="pk-card" href="/compare/block-survival-and-gta"><span class="pk-badge">4/4 Embeddable · Tab &amp; Split</span><h3>Open-World GTA &amp; Block Survival: Neon vs Opus vs Fable</h3><p>「让大模型各自做开放世界 GTA 和方块生存，谁的世界最能玩？」</p></a><a class="pk-card" href="/compare/uno-com-escada"><span class="pk-badge ext">External Only (CSP Blocked)</span><h3>Uno com Escada: Fable 5.2 vs GPT-6.2 Astra</h3><p>「车顶绑梯子的神车竞速：Fable 5.2 vs GPT-6.2 Astra（官方直链对照）」</p></a></div>
+  </div>
+</section>
+<!-- ===== Top 20 Tier A Instant-Play Picks ===== -->
+<section class="quick-section" id="top20">
+  <div class="wrap">
+    <div class="section-head"><div><h2 class="section-title">Top 20 Tier A Instant-Play Picks</h2><p class="section-desc">Verified HTTP 200 &amp; embeddable browser games with GitHub source links</p></div><a href="#explore" class="see-all">All games →</a></div>
+    <div class="card-grid"><a class="mini-card" href="/games/saltline"><img src="/assets/ai-covers/saltline.svg" alt="Saltline" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">Saltline</span><span class="mini-card-sub">雨夜码头潜行 FPS，躲无人机和机械犬切中继站。</span></div></a><a class="mini-card" href="/games/sublevel-07"><img src="/assets/ai-covers/sublevel-07.svg" alt="SUBLEVEL 07" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">SUBLEVEL 07</span><span class="mini-card-sub">地下变电站拿卡宾枪干翻三波悬浮无人机。</span></div></a><a class="mini-card" href="/games/last-return"><img src="/assets/ai-covers/last-return.svg" alt="Last Return" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">Last Return</span><span class="mini-card-sub">漆黑地下泵房手持扫描仪找三卷测绘资料。</span></div></a><a class="mini-card" href="/games/graveyard-shift"><img src="/assets/ai-covers/graveyard-shift.svg" alt="Graveyard Shift" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">Graveyard Shift</span><span class="mini-card-sub">路边餐馆与加油站搜刮，扛住一波波尸潮。</span></div></a><a class="mini-card" href="/games/sf-bay-transit-builder"><img src="/assets/ai-covers/sf-bay-transit-builder.svg" alt="Boring Game" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">Boring Game</span><span class="mini-card-sub">方块版旧金山湾区铺地铁、挖隧道再亲自开列车。</span></div></a><a class="mini-card" href="/games/shutterpine"><img src="/assets/ai-covers/shutterpine.svg" alt="SHUTTERPINE" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">SHUTTERPINE</span><span class="mini-card-sub">山林复拍失踪摄影师照片，用闪光灯挡追踪者。</span></div></a><a class="mini-card" href="/games/soccer-3d"><img src="/assets/ai-covers/soccer-3d.svg" alt="Soccer 3D" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">Soccer 3D</span><span class="mini-card-sub">带越位和点球规则的 3D 七人制足球，可调战术。</span></div></a><a class="mini-card" href="/games/maple-run"><img src="/assets/ai-covers/maple-run.svg" alt="MAPLE RUN" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">MAPLE RUN</span><span class="mini-card-sub">红叶铁轨三线切换，躲火车收金叶，配色极讨喜。</span></div></a><a class="mini-card" href="/games/guangzhou-drift"><img src="/assets/ai-covers/guangzhou-drift.svg" alt="广州漂移" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">回声游戏厅</span><span class="mini-card-title">广州漂移</span><span class="mini-card-sub">中文爆梗顶流：雨夜广州骑电瓶车漂移送外卖。</span></div></a><a class="mini-card" href="/games/leather-jacket-chip-tycoon"><img src="/assets/ai-covers/leather-jacket-chip-tycoon.svg" alt="皮衣老黄" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">回声游戏厅</span><span class="mini-card-title">皮衣老黄</span><span class="mini-card-sub">科技圈社媒天然转发梗：研发扩产拼市值第一。</span></div></a><a class="mini-card" href="/games/the-tallow-deep"><img src="/assets/ai-covers/the-tallow-deep.svg" alt="The Tallow Deep" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Opus 5.5</span><span class="mini-card-title">The Tallow Deep</span><span class="mini-card-sub">提灯探十层地牢，单 HTML 文件做出的恐怖质感。</span></div></a><a class="mini-card" href="/games/kurogane-iii"><img src="/assets/ai-covers/kurogane-iii.svg" alt="Kurogane III" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Gemini 4 Neon</span><span class="mini-card-title">Kurogane III</span><span class="mini-card-sub">3D 擂台格斗锦标赛，支持打电脑或同机双人。</span></div></a><a class="mini-card" href="/games/chamonix-freeride"><img src="/assets/ai-covers/chamonix-freeride.svg" alt="Chamonix Freeride" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Gemini 4 Neon</span><span class="mini-card-title">Chamonix Freeride</span><span class="mini-card-sub">第一人称勃朗峰速降滑雪，转弯腾空速度感拉满。</span></div></a><a class="mini-card" href="/games/neon-pinball"><img src="/assets/ai-covers/neon-pinball.svg" alt="NEON PINBALL" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">GLM-5.4</span><span class="mini-card-title">NEON PINBALL</span><span class="mini-card-sub">赛博霓虹弹珠台，低门槛老少通吃、一秒上手。</span></div></a><a class="mini-card" href="/games/pelican-bike-3d"><img src="/assets/ai-covers/pelican-bike-3d.svg" alt="Pelican on a Bicycle 3D" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">GLM-5.4</span><span class="mini-card-title">Pelican on a Bicycle 3D</span><span class="mini-card-sub">AI 圈最出圈经典梗「鹈鹕骑单车」真 3D 可玩版！</span></div></a><a class="mini-card" href="/games/dead-summer"><img src="/assets/ai-covers/dead-summer.svg" alt="DEAD SUMMER" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Claude Fable 5.2</span><span class="mini-card-title">DEAD SUMMER</span><span class="mini-card-sub">末日开放世界搜刮建筑与地铁，躲追来的丧尸。</span></div></a><a class="mini-card" href="/games/star-cat-skatepark"><img src="/assets/ai-covers/star-cat-skatepark.svg" alt="Star-Cat Skatepark" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Gemini 4 Neon</span><span class="mini-card-title">Star-Cat Skatepark</span><span class="mini-card-sub">滑板猫在屋顶公园空翻磨杆连招，截图极可爱。</span></div></a><a class="mini-card" href="/games/wanxiang-tianshu"><img src="/assets/ai-covers/wanxiang-tianshu.svg" alt="万象天枢 · 天枢坠尘" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">GLM-5.4</span><span class="mini-card-title">万象天枢 · 天枢坠尘</span><span class="mini-card-sub">十二城邦 36 关大世界探索 + Boss 战，国产模型代表作。</span></div></a><a class="mini-card" href="/games/pelican-fm"><img src="/assets/ai-covers/pelican-fm.svg" alt="Last Call on Pelican FM" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">GPT-6.2 Sol/Astra</span><span class="mini-card-title">Last Call on Pelican FM</span><span class="mini-card-sub">驾车送磁带 + 6 秒轨迹回放甩开警察。</span></div></a><a class="mini-card" href="/games/tiny-glade-ai"><img src="/assets/ai-covers/tiny-glade-ai.svg" alt="Tiny Glade (AI Build)" loading="lazy" width="1200" height="675"/><div class="mini-card-body"><span class="mini-card-tag">Gemini 4 Carbon</span><span class="mini-card-title">Tiny Glade (AI Build)</span><span class="mini-card-sub">在浏览器搭中世纪石墙小镇并自由漫步，治愈感极强。</span></div></a></div>
   </div>
 </section>
 
@@ -240,7 +260,7 @@
     </div>
 
     <div class="search-inline">
-      <span>⌕</span>
+      <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
       <input type="text" id="inlineSearch" data-i18n-ph="inline.ph" placeholder="Search within these results…" />
     </div>
 
@@ -295,7 +315,7 @@
 <!-- ===== Game detail modal ===== -->
 <div class="modal-overlay" id="modalOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" data-i18n-aria="modal.aria" aria-label="Game details">
-    <button class="modal-close" id="modalClose" data-i18n-title="modal.close" aria-label="Close">✕</button>
+    <button class="modal-close" id="modalClose" data-i18n-title="modal.close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <div class="modal-cover" id="modalCover"></div>
     <div class="modal-body">
       <div class="modal-tags" id="modalTags"></div>
@@ -306,7 +326,7 @@
         <button class="btn-play" id="modalPlay"><span class="btn-play-ico">▶</span><span class="btn-play-label" data-i18n="modal.play">Start game</span></button>
         <button class="btn-fav" id="modalFav" data-i18n-title="modal.favTip" title="Save this game">❤️ <span id="modalFavLabel" data-i18n="modal.fav">Save</span></button>
         <button class="btn-share" id="modalShare" data-i18n="share.btn" data-i18n-title="share.tip" title="Copy a link to this game">↗ Share</button>
-        <button class="btn-embed" id="modalEmbed" data-i18n="embed.btn" data-i18n-title="embed.tip" title="Get the iframe snippet">⟨⟩ Embed on your site</button>
+        <button class="btn-embed" id="modalEmbed" data-i18n="embed.btn" data-i18n-title="embed.tip" title="Get the iframe snippet">&lt;/&gt; Embed on your site</button>
         <a class="btn-code" id="modalCode" target="_blank" rel="noopener" data-i18n="modal.code">‹/› View source</a>
       </div>
       <p class="modal-note" id="modalNote"></p>
@@ -320,11 +340,11 @@
 <!-- ===== Share / embed sheet (v1.8 P0) ===== -->
 <div class="share-overlay" id="shareOverlay" hidden>
   <div class="share-card" role="dialog" aria-modal="true" aria-label="Share this game">
-    <button class="share-close" id="shareClose" type="button" aria-label="Close">✕</button>
+    <button class="share-close" id="shareClose" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h3 class="share-head" id="shareHead"></h3>
     <div class="share-link-row">
       <input type="text" class="share-url" id="shareUrl" readonly spellcheck="false" />
-      <button type="button" class="share-btn primary" id="shareCopyBtn" data-i18n="share.copy">⧉ Copy link</button>
+      <button type="button" class="share-btn primary" id="shareCopyBtn" data-i18n="share.copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy link</button>
     </div>
     <div class="share-nets" id="shareNets">
       <button type="button" class="share-btn" id="shareNativeBtn" data-i18n="share.native">⤴ System share…</button>
@@ -342,7 +362,7 @@
         <label class="embed-sub" data-i18n="embed.label">Paste this into your HTML</label>
         <textarea class="embed-code" id="embedCode" rows="5" readonly spellcheck="false"></textarea>
         <div class="embed-actions">
-          <button type="button" class="share-btn primary" id="embedCopyBtn" data-i18n="embed.copy">⧉ Copy embed code</button>
+          <button type="button" class="share-btn primary" id="embedCopyBtn" data-i18n="embed.copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy embed code</button>
         </div>
         <p class="share-note" data-i18n="embed.note">The player keeps the game name, the author credit and one link back to PLAYVERSE — please leave all three in.</p>
       </div>
@@ -360,14 +380,14 @@
     <div class="shot-tools">
       <span class="shot-count" id="shotCount"></span>
       <button class="shot-btn shot-btn-play" id="shotPlay" type="button" data-i18n="shot.play">▶ Play</button>
-      <button class="shot-btn shot-close" id="shotClose" type="button" data-i18n-title="shot.close" aria-label="Close screenshot">✕</button>
+      <button class="shot-btn shot-close" id="shotClose" type="button" data-i18n-title="shot.close" aria-label="Close screenshot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
   </div>
   <div class="shot-stage" id="shotStage">
     <div class="shot-frame" id="shotFrame"><img id="shotImg" alt="" draggable="false" /></div>
   </div>
-  <button class="shot-nav shot-prev" id="shotPrev" type="button" data-i18n-title="shot.prev" aria-label="Previous">‹</button>
-  <button class="shot-nav shot-next" id="shotNext" type="button" data-i18n-title="shot.next" aria-label="Next">›</button>
+  <button class="shot-nav shot-prev" id="shotPrev" type="button" data-i18n-title="shot.prev" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="shot-nav shot-next" id="shotNext" type="button" data-i18n-title="shot.next" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
   <p class="shot-hint" data-i18n="shot.hint">Double-tap to zoom · pinch · drag to look around · ← → to page</p>
 </div>
 
@@ -383,7 +403,7 @@
       <button class="pt-btn" id="playerNewTab" data-i18n="player.newtab" data-i18n-title="player.newtabTip" title="Open in a new tab">↗ New tab</button>
       <button class="pt-btn pt-btn-help" id="playerHelp" data-i18n="player.help" data-i18n-title="player.helpTip" title="Switch to the interstitial page instead">Won’t load?</button>
       <button class="pt-btn" id="playerDead" data-i18n="player.dead" data-i18n-title="player.deadTip" title="Tell us this game no longer works">Report broken</button>
-      <button class="pt-btn" id="playerClose" data-i18n-title="player.close" title="Close">✕</button>
+      <button class="pt-btn" id="playerClose" data-i18n-title="player.close" title="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
   </div>
   <div class="player-stage" id="playerStage">
@@ -416,7 +436,7 @@
         <button class="drawer-tab active" data-tab="fav" data-i18n="drawer.fav">❤️ My favorites</button>
         <button class="drawer-tab" data-tab="hist" data-i18n="drawer.hist">🕑 Recently played</button>
       </div>
-      <button class="drawer-close" id="drawerClose" data-i18n-title="drawer.close" aria-label="Close">✕</button>
+      <button class="drawer-close" id="drawerClose" data-i18n-title="drawer.close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <!-- v1.7 FEAT-01: sync code panel (pure client-side export / import) -->
     <div class="sync-panel" id="syncPanel" hidden>
@@ -435,7 +455,7 @@
 <!-- ===== Privacy policy ===== -->
 <div class="legal-overlay" id="legalOverlay" hidden>
   <div class="legal-card" role="dialog" aria-modal="true" data-i18n-aria="legal.title" aria-label="Privacy policy">
-    <button class="legal-close" id="legalClose" data-i18n-title="modal.close" aria-label="Close">✕</button>
+    <button class="legal-close" id="legalClose" data-i18n-title="modal.close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h2 data-i18n="legal.title">Privacy policy</h2>
     <p data-i18n="legal.intro">PLAYVERSE is a free, open-source directory of browser games. We take your privacy seriously, so this page says exactly what the site collects and what it never touches.</p>
     <h3 data-i18n="legal.h1">1. Local storage</h3>

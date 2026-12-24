@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PLAYVERSE game cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#13162b"/>
+      <stop offset="55%" stop-color="#1b1440"/>
+      <stop offset="100%" stop-color="#0b1d26"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="22%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#00e0c6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00e0c6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="72%" r="46%">
+      <stop offset="0%" stop-color="#7c5cff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glow1)"/>
+  <rect width="1200" height="675" fill="url(#glow2)"/>
+  <g opacity="0.14" stroke="#8b93b5" stroke-width="1">
+    <path d="M0 135H1200M0 270H1200M0 405H1200M0 540H1200"/>
+    <path d="M200 0V675M400 0V675M600 0V675M800 0V675M1000 0V675"/>
+  </g>
+  <g transform="translate(600,310)">
+    <circle r="74" fill="#0f1224" stroke="#00e0c6" stroke-width="3" opacity="0.92"/>
+    <polygon points="-22,-32 36,0 -22,32" fill="#00e0c6"/>
+  </g>
+  <text x="600" y="452" text-anchor="middle" fill="#eef0f8" font-family="Inter,system-ui,sans-serif" font-size="38" font-weight="800" letter-spacing="4">PLAYVERSE</text>
+  <text x="600" y="492" text-anchor="middle" fill="#8b93b5" font-family="Inter,system-ui,sans-serif" font-size="18" letter-spacing="2">PLAYABLE WEBGL / THREE.JS ARCADE</text>
+</svg>

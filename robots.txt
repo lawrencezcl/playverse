@@ -1,39 +1,32 @@
 # PLAYVERSE — a game directory wants to be read. Everything is crawlable except
-# three URL patterns that are not pages:
-#   /embed/g-<id>  chrome-less player document (the indexable URL is /games/g-<id>)
+# non-page endpoints:
 #   /api/*         anonymous analytics collector
 #   /*?g=<id>      SPA play deep link: same 200 shell as / and canonical /, not a page
-#                  (2026-12-18 GPTBot wasted 7,431 sampled hits following detail-page ?g= links)
-# The AI-crawler groups are spelled out so answer engines get the same rules even
-# if they ignore "User-agent: *" — that is the GEO entry point here.
+# Note: /embed/* is intentionally NOT disallowed so Googlebot can read its
+# X-Robots-Tag: noindex, nofollow response header.
 
 User-agent: *
 Allow: /
-Disallow: /embed/
 Disallow: /api/
 Disallow: /*?g=
 
 User-agent: GPTBot
 Allow: /
-Disallow: /embed/
 Disallow: /api/
 Disallow: /*?g=
 
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /embed/
 Disallow: /api/
 Disallow: /*?g=
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /embed/
 Disallow: /api/
 Disallow: /*?g=
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /embed/
 Disallow: /api/
 Disallow: /*?g=
 

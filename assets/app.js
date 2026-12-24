@@ -637,8 +637,10 @@
       if (state.engine !== '全部' && g.engine !== state.engine) return false;
       if (state.playableOnly && !g.playUrl) return false;
       if (q) {
-        var blob = (g.name + ' ' + (g.nameEn || '') + ' ' + g.fullName + ' ' + (g.desc || '') + ' ' + catWords(g) + ' ' +
-          g.engine + ' ' + (g.topics || []).join(' ')).toLowerCase();
+        var tags = (g.tags || g.topics || []).join(' ');
+        var blob = (g.name + ' ' + (g.nameEn || '') + ' ' + (g.slug || '') + ' ' + (g.owner || '') + ' ' +
+          (g.fullName || '') + ' ' + (g.summary || '') + ' ' + (g.desc || '') + ' ' + (g.model || g.modelTag || '') + ' ' +
+          catWords(g) + ' ' + (g.engine || '') + ' ' + tags).toLowerCase();
         if (blob.indexOf(q) === -1) return false;
       }
       return true;
@@ -1087,10 +1089,31 @@
 
   // ============ Embed / Player (R-01): #/play/<id>, iframe with sandbox + timeout fallback ============
   var Player = (function () {
-    var timer = null, playStart = 0, activeGame = null, frame = null;
+    var timer = null, play60Timer = null, play60Sent = false, playStart = 0, activeGame = null, frame = null;
     var pausedAt = 0, pausedTotal = 0;      // visibility/blur pause accounting
     var CAP_SEC = 30 * 60;                  // 30min hard cap -> cap=true
     var started = false;                    // true only after the iframe really loaded
+
+    function gaSlug(g) { return (g && (g.slug || ('g-' + g.id))) || ''; }
+    function gaTier(g) { return (g && g.tier) || (g && g.aiPick ? 'A' : (canEmbed(g) ? 'A' : 'B')); }
+    function gaModel(g) { return (g && (g.modelTag || g.model || '')) || ''; }
+    function gaHost(url) { try { return new URL(url).hostname; } catch (e) { return ''; } }
+    function tjg(ev, params) { if (typeof window.tjgTrack === 'function') window.tjgTrack(ev, params); }
+
+    function clearPlay60() { if (play60Timer) { clearInterval(play60Timer); play60Timer = null; } }
+    function startPlay60(g) {
+      clearPlay60(); play60Sent = false;
+      play60Timer = setInterval(function () {
+        if (!activeGame || !started || !playStart || play60Sent) return;
+        if (document.visibilityState === 'hidden') return;
+        var ms = Date.now() - playStart - pausedTotal - (pausedAt ? Date.now() - pausedAt : 0);
+        if (ms >= 60000) {
+          play60Sent = true;
+          clearPlay60();
+          tjg('play_60s', { game_slug: gaSlug(g), tier: gaTier(g) });
+        }
+      }, 2000);
+    }
 
     function pause() { if (playStart && !pausedAt) pausedAt = Date.now(); }
     function resume() { if (pausedAt) { pausedTotal += Date.now() - pausedAt; pausedAt = 0; } }
@@ -1099,7 +1122,7 @@
     function onFocus() { if (activeGame) resume(); }
 
     function open(g) {
-      activeGame = g; playStart = 0; pausedAt = 0; pausedTotal = 0; started = false;
+      activeGame = g; playStart = 0; pausedAt = 0; pausedTotal = 0; started = false; clearPlay60(); play60Sent = false;
       el('playerTitle').textContent = displayName(g);
       // credit bar: in embed mode this is the only thing that ties the frame back to us
       var brand = el('playerBrand');
@@ -1127,7 +1150,9 @@
         var loading = el('playerLoading'); if (loading) loading.style.display = 'none';
         // play_start fires only after a successful iframe load; embed reflects the real data state
         Tracker.push('play_start', { game_id: g.id, mode: 'iframe', embed: canEmbed(g) ? 'allow' : 'unknown' });
+        tjg('game_start', { game_slug: gaSlug(g), tier: gaTier(g), model_tag: gaModel(g) });
         playStart = Date.now(); pausedAt = 0; pausedTotal = 0; started = true;
+        startPlay60(g);
         FavHist.addHistory(g.id);
       });
       el('playerStage').appendChild(frame);
@@ -1139,7 +1164,7 @@
       AdSlots.renderAll();
     }
     function fallback(g, reason) {
-      clearTimeout(timer); if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      clearTimeout(timer); clearPlay60(); if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
       Tracker.push('error', { type: 'iframe_' + reason, game_id: g.id, message: reason });
       // route to handoff page; Handoff.open reports redirect_go => still counts as in-site 承接
       location.hash = '#/go/' + g.id;
@@ -1154,7 +1179,7 @@
           mode: 'iframe', end_reason: reason || 'user_exit', cap: capped || undefined
         });
       }
-      clearTimeout(timer); activeGame = null; playStart = 0; frame = null; pausedAt = 0; pausedTotal = 0; started = false;
+      clearTimeout(timer); clearPlay60(); activeGame = null; playStart = 0; frame = null; pausedAt = 0; pausedTotal = 0; started = false; play60Sent = false;
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
@@ -1162,7 +1187,12 @@
       el('playerStage').innerHTML = '';
     }
     function newTab() {
-      if (activeGame) { Tracker.push('outbound_click', { game_id: activeGame.id, target: 'new_tab' }); window.open(safeUrl(activeGame.playUrl), '_blank', 'noopener'); }
+      if (activeGame) {
+        var u = safeUrl(activeGame.playUrl);
+        Tracker.push('outbound_click', { game_id: activeGame.id, target: 'new_tab' });
+        tjg('outbound_play', { game_slug: gaSlug(activeGame), host: gaHost(u) });
+        window.open(u, '_blank', 'noopener,noreferrer');
+      }
     }
     function reportDead() {
       if (!activeGame) return;
@@ -1198,9 +1228,14 @@
     }
     function go() {
       if (!activeGame) return;
+      var u = safeUrl(activeGame.playUrl);
       Tracker.push('external_jump', { game_id: activeGame.id, dwell_sec: Math.round((Date.now() - entered) / 1000) });
       Tracker.push('outbound_click', { game_id: activeGame.id, target: 'handoff' });
-      window.open(safeUrl(activeGame.playUrl), '_blank', 'noopener');
+      if (typeof window.tjgTrack === 'function') {
+        var host = ''; try { host = new URL(u).hostname; } catch (e) {}
+        window.tjgTrack('outbound_play', { game_slug: activeGame.slug || ('g-' + activeGame.id), host: host });
+      }
+      window.open(u, '_blank', 'noopener,noreferrer');
     }
     function close() { activeGame = null; el('handoffLayer').hidden = true; document.body.style.overflow = ''; }
     return { open: open, go: go, close: close, get active() { return activeGame; } };
@@ -1848,10 +1883,31 @@
     el('sortFilter').addEventListener('change', function () { state.sort = el('sortFilter').value; state.shown = PAGE_SIZE; renderGrid(); Tracker.push('filter_change', { filter_type: 'sort', value: state.sort }); });
     el('playableOnly').addEventListener('change', function () { state.playableOnly = el('playableOnly').checked; state.shown = PAGE_SIZE; renderGrid(); });
 
+    var searchingAll = false;
+    function ensureSearchPool(cb) {
+      if (!DataLoader.hasMore() || searchingAll) { cb && cb(); return; }
+      searchingAll = true;
+      function step() {
+        if (!DataLoader.hasMore()) { searchingAll = false; cb && cb(); return; }
+        DataLoader.loadNext(function () {
+          renderGrid();
+          setTimeout(step, 0);
+        });
+      }
+      step();
+    }
     function doSearch(v) {
       state.query = v; state.shown = PAGE_SIZE; renderGrid();
       el('explore').scrollIntoView({ behavior: 'smooth' });
-      Tracker.push('search', { keyword: v, result_count: filtered().length });
+      var q = (v || '').trim();
+      if (q && DataLoader.hasMore()) {
+        ensureSearchPool(function () {
+          renderGrid();
+          Tracker.push('search', { keyword: v, result_count: filtered().length });
+        });
+      } else {
+        Tracker.push('search', { keyword: v, result_count: filtered().length });
+      }
       SearchHist.push(v);
     }
     SearchHist.render();
@@ -1860,7 +1916,12 @@
     var inlineT;
     el('inlineSearch').addEventListener('input', function () {
       clearTimeout(inlineT); var v = el('inlineSearch').value;
-      inlineT = setTimeout(function () { state.query = v; state.shown = PAGE_SIZE; renderGrid(); }, 180);
+      inlineT = setTimeout(function () {
+        state.query = v; state.shown = PAGE_SIZE; renderGrid();
+        if ((v || '').trim() && filtered().length === 0 && DataLoader.hasMore()) {
+          ensureSearchPool(function () { renderGrid(); });
+        }
+      }, 180);
     });
 
     el('randomBtn').addEventListener('click', function () { rollDice(); });
@@ -2013,16 +2074,15 @@
     // deep links (legacy ?g / ?s, plus ?play) + hash route
     try {
       var params = new URLSearchParams(window.location.search);
-      var gParam = params.get('g');
-      if (gParam) {
-        var gid = +gParam;
+      var legacyId = params.get('g');
+      if (legacyId && /^\d+$/.test(legacyId)) {
+        var gid = +legacyId;
         var target = FavHist.byId(gid);
-        if (target) openModal(target.id);
-        else {
-          // long-tail deep link: the redirect tells us which chunk holds it
+        location.hash = '#/play/' + legacyId;
+        if (!target) {
           var cParam = +(params.get('c') || 0);
           if (cParam > 0) DataLoader.loadChunk(cParam, function () {
-            var t = FavHist.byId(gid); if (t) openModal(t.id);
+            var t = FavHist.byId(gid); if (t) Player.open(t);
           });
         }
       }

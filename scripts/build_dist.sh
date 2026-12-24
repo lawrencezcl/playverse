@@ -9,9 +9,10 @@ cd "$ROOT"
 rm -rf dist
 mkdir -p dist/data dist/data/extra
 
-cp index.html 404.html robots.txt sitemap.xml llms.txt _headers _redirects dist/
+cp index.html 404.html robots.txt sitemap.xml llms.txt _headers _redirects ga.js dist/
 cp manifest.webmanifest sw.js dist/
 cp -R assets category games dist/
+if [ -d compare ]; then cp -R compare dist/; fi
 # First-party remakes: players stay on this origin instead of jumping to author sites.
 if [ -d play ]; then cp -R play dist/; fi
 # Play JS/CSS keep fixed names, and the zone Browser Cache TTL can hold them for
@@ -39,7 +40,7 @@ PY
 # zh twins from scripts/seo.py (--lang zh): the Chinese UI is runtime-only on the SPA,
 # but a crawler/answer engine needs real Chinese URLs to cite.
 if [ -d zh ]; then cp -R zh dist/; fi
-cp data/games.js data/ai-games.js data/ops.json data/ads.json dist/data/
+cp data/games.js data/ai-games.js data/ai-games-top20.json data/ops.json data/ads.json dist/data/
 
 # Webmaster verification files. Search Console, Bing and Baidu all insist the
 # token file must be served from the site root, but this script ships an

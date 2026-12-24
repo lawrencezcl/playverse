@@ -34,7 +34,7 @@ CAT_SLUG = {
 CAT_EN = {
     "动作冒险": "Action & Adventure", "解谜益智": "Puzzle", "策略战棋": "Strategy",
     "角色扮演": "RPG", "射击": "Shooter", "竞速体育": "Racing & Sports",
-    "休闲街机": "Casual & Arcade", "模拟经营": "Simulation", "3D": "3D Games",
+    "休闲街机": "Casual & Arcade", "模拟经营": "Simulation", "3D": "3D",
     "多人在线": "Multiplayer", "儿童教育": "Kids & Education", "其他": "Others",
 }
 
@@ -60,14 +60,15 @@ def engine_of(g, lang):
     return ENGINE_EN.get(e, e) if lang == "en" else e
 
 def _cover_file(g):
-    """Cover filename, but only if the JPEG is actually on disk.
+    """Cover filename, but only if the JPEG is actually on disk and non-empty.
 
     covers.json is rewritten by the capture pipeline, so a stale id -> filename
     entry is possible; pointing an indexed page at a missing image is worse than
     the branded fallback.
     """
     c = g.get("cover")
-    return c if c and os.path.exists(os.path.join(ASSETS, "covers", c)) else ""
+    p = os.path.join(ASSETS, "covers", c) if c else ""
+    return c if p and os.path.exists(p) and os.path.getsize(p) > 0 else ""
 
 def og_name(lang="en"):
     """Branded fallback share image. A Chinese-baked card on an English page (or the
@@ -481,7 +482,10 @@ def category_pages(games, lang, zh_page_ids, planned_urls, alts, out_files):
 <meta property="og:url" content="%s"/>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
 <script type="application/ld+json">%s</script>
-<link rel="stylesheet" href="/assets/category.css?v=20261216"/></head><body>
+<link rel="stylesheet" href="/assets/category.css?v=20261216"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
+<script src="/ga.js" defer></script>
+<script src="/assets/img-fallback.js" defer></script></head><body>
 <header><div class="wrap"><a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a></div></header>
 <div class="hero"><div class="wrap"><div class="crumb"><a href="/">%s</a> / %s</div>
 <h1>%s</h1><p class="desc">%s</p></div></div>
@@ -650,7 +654,7 @@ def game_pages(games, lang, pages, core_ids, zh_page_ids, planned_urls, alts, ou
         # followed one `?g=` link per detail page -- 8,432 duplicate home URLs for
         # 8,432 pages. `nofollow` stops link-following; robots.txt also disallows
         # `/*?g=`. Humans still get the same one-click in-site Play button.
-        play_btn = '<a class="btn btn-play" href="%s/?g=%s" rel="nofollow">%s</a>' % (SITE, g["id"], c["play"])
+        play_btn = '<a class="btn btn-play" href="%s/#/play/%s">%s</a>' % (SITE, g["id"], c["play"])
         _topics = [t for t in (g.get("topics") or []) if t and len(t) < 24][:6]
         tags = '<span>%s</span><span>%s</span><span>%s</span>%s%s' % (
             esc(cat_disp(g["category"], lang)), esc(engine_of(g, lang)), esc(g["language"] or "JavaScript"),
@@ -725,7 +729,10 @@ def game_pages(games, lang, pages, core_ids, zh_page_ids, planned_urls, alts, ou
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"/>
 <script type="application/ld+json">%s</script>
 <script type="application/ld+json">%s</script>
-<link rel="stylesheet" href="/assets/detail.css?v=20261216"/></head><body>
+<link rel="stylesheet" href="/assets/detail.css?v=20261216"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BW79VEHFB8"></script>
+<script src="/ga.js" defer></script>
+<script src="/assets/img-fallback.js" defer></script></head><body>
 <header><div class="wrap"><a class="brand" href="/">PLAY<b>VERSE</b><small>threejsgame.com</small></a></div></header>
 <div class="wrap"><div class="crumb"><a href="/">%s</a> / <a href="%s">%s</a> / %s</div>
 <img class="cover" src="%s" alt="%s" width="960" height="540" fetchpriority="high" decoding="async"/>
@@ -782,13 +789,13 @@ def game_pages(games, lang, pages, core_ids, zh_page_ids, planned_urls, alts, ou
 # ---------- robots / sitemap ----------
 def robots():
     """robots.txt is a generated file: the rules belong here, not in an editor session on
-    the checkout — a hand-written /embed/ rule was wiped by the next seo.py run."""
+    the checkout — a hand-written rule would be wiped by the next seo.py run."""
     groups = [
-        ("*", ["/embed/", "/api/", "/*?g="]),
-        ("GPTBot", ["/embed/", "/api/", "/*?g="]),
-        ("OAI-SearchBot", ["/embed/", "/api/", "/*?g="]),
-        ("PerplexityBot", ["/embed/", "/api/", "/*?g="]),
-        ("ClaudeBot", ["/embed/", "/api/", "/*?g="]),
+        ("*", ["/api/", "/*?g="]),
+        ("GPTBot", ["/api/", "/*?g="]),
+        ("OAI-SearchBot", ["/api/", "/*?g="]),
+        ("PerplexityBot", ["/api/", "/*?g="]),
+        ("ClaudeBot", ["/api/", "/*?g="]),
     ]
     out = []
     for ua, dis in groups:
@@ -796,13 +803,11 @@ def robots():
         out += ["Disallow: %s" % d for d in dis]
         out.append("")
     txt = ("# PLAYVERSE — a game directory wants to be read. Everything is crawlable except\n"
-           "# three URL patterns that are not pages:\n"
-           "#   /embed/g-<id>  chrome-less player document (the indexable URL is /games/g-<id>)\n"
+           "# non-page endpoints:\n"
            "#   /api/*         anonymous analytics collector\n"
            "#   /*?g=<id>      SPA play deep link: same 200 shell as / and canonical /, not a page\n"
-           "#                  (2026-12-18 GPTBot wasted 7,431 sampled hits following detail-page ?g= links)\n"
-           "# The AI-crawler groups are spelled out so answer engines get the same rules even\n"
-           '# if they ignore "User-agent: *" — that is the GEO entry point here.\n\n'
+           "# Note: /embed/* is intentionally NOT disallowed so Googlebot can read its\n"
+           "# X-Robots-Tag: noindex, nofollow response header.\n\n"
            + "\n".join(out).rstrip() + "\n\nSitemap: %s/sitemap.xml\n" % SITE)
     # Google-Extended opts out of Gemini training while staying in normal search.
     txt += "\nUser-agent: Google-Extended\nDisallow: /\n"

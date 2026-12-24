@@ -65,6 +65,9 @@
 /games/*
   Cache-Control: public, max-age=3600
 
+/compare/*
+  Cache-Control: public, max-age=3600
+
 /category/*
   Cache-Control: public, max-age=3600
 
